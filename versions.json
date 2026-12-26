@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "3.5",
+      "name": "Patch notes",
+      "date": "2026-12-26",
+      "file": "v3.5.html",
+      "size": 10988959,
+      "notes": "Patch notes on the main menu"
+    },
+    {
       "id": "3.4",
       "name": "Versions menu",
       "date": "2026-12-26",
@@ -9,5 +17,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "3.4"
+  "latest": "3.5"
 }
