@@ -1,0 +1,13 @@
+{
+  "versions": [
+    {
+      "id": "3.4",
+      "name": "Versions menu",
+      "date": "2026-12-26",
+      "file": "v3.4.html",
+      "size": 10987993,
+      "notes": "Super Nova, new wave art"
+    }
+  ],
+  "latest": "3.4"
+}
