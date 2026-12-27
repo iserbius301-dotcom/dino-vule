@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.02",
+      "name": "Safer downloads on phones",
+      "date": "2026-12-28",
+      "file": "v4.02.html",
+      "size": 11295340,
+      "notes": "Downloads stream to a file (no out-of-memory on weak phones), app asks for more memory"
+    },
+    {
       "id": "4.01",
       "name": "Phone touch abilities fix",
       "date": "2026-12-28",
@@ -65,5 +73,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.01"
+  "latest": "4.02"
 }
