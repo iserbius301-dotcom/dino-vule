@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "3.8",
+      "name": "Wall as one picture",
+      "date": "2026-12-27",
+      "file": "v3.8.html",
+      "size": 11293329,
+      "notes": "Fence is one stretched picture, no repeating"
+    },
+    {
       "id": "3.7",
       "name": "Stone fence, loading screen, main menu button",
       "date": "2026-12-27",
@@ -33,5 +41,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "3.7"
+  "latest": "3.8"
 }
