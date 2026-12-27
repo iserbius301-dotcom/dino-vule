@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "3.6",
+      "name": "Arena, wall and less lag",
+      "date": "2026-12-27",
+      "file": "v3.6.html",
+      "size": 10995921,
+      "notes": "5x5 arena with a stone wall, faster drawing, patch notes history"
+    },
+    {
       "id": "3.5",
       "name": "Patch notes",
       "date": "2026-12-26",
@@ -17,5 +25,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "3.5"
+  "latest": "3.6"
 }
