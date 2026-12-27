@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "3.7",
+      "name": "Stone fence, loading screen, main menu button",
+      "date": "2026-12-27",
+      "file": "v3.7.html",
+      "size": 11171566,
+      "notes": "Wall picture fence, loading bar, main menu button, less lag"
+    },
+    {
       "id": "3.6",
       "name": "Arena, wall and less lag",
       "date": "2026-12-27",
@@ -25,5 +33,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "3.6"
+  "latest": "3.7"
 }
