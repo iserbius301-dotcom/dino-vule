@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.0",
+      "name": "Sound button on main screen",
+      "date": "2026-12-27",
+      "file": "v4.0.html",
+      "size": 11294671,
+      "notes": "Sound on/off button on the main screen, remembers the choice"
+    },
+    {
       "id": "3.9",
       "name": "Wall not stretched",
       "date": "2026-12-27",
@@ -49,5 +57,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "3.9"
+  "latest": "4.0"
 }
