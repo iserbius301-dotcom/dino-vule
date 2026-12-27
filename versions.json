@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.01",
+      "name": "Phone touch abilities fix",
+      "date": "2026-12-28",
+      "file": "v4.01.html",
+      "size": 11295128,
+      "notes": "Ability buttons work by touch on Android phones"
+    },
+    {
       "id": "4.0",
       "name": "Sound button on main screen",
       "date": "2026-12-27",
@@ -57,5 +65,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.0"
+  "latest": "4.01"
 }
