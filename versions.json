@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.03",
+      "name": "New spike art",
+      "date": "2026-12-28",
+      "file": "v4.03.html",
+      "size": 11312571,
+      "notes": "Bone spike picture for the first boss"
+    },
+    {
       "id": "4.02",
       "name": "Safer downloads on phones",
       "date": "2026-12-28",
@@ -73,5 +81,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.02"
+  "latest": "4.03"
 }
