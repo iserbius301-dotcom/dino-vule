@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.04",
+      "name": "Serbian translation",
+      "date": "2026-12-28",
+      "file": "v4.04.html",
+      "size": 11312960,
+      "notes": "All in-game text translated to Serbian"
+    },
+    {
       "id": "4.03",
       "name": "New spike art",
       "date": "2026-12-28",
@@ -81,5 +89,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.03"
+  "latest": "4.04"
 }
