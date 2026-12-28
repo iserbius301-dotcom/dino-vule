@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.13",
+      "name": "Rang lista",
+      "date": "2026-12-28",
+      "file": "v4.13.html",
+      "size": 12295885,
+      "notes": "Rang lista sa imenima i ocene od 1 do 5"
+    },
+    {
       "id": "4.12",
       "name": "Ocene igre",
       "date": "2026-12-28",
@@ -153,5 +161,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.12"
+  "latest": "4.13"
 }
