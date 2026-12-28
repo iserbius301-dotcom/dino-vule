@@ -609,7 +609,7 @@ for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(stick
 // ---------- joystick, gamepad and TV remote ----------
 const pad={x:0,y:0,held:false};
 let usingPad=!!window.IS_TV, focusI=0;
-const buttons=()=>state==='play'?[]:[...$(state).querySelectorAll('button')].filter(b=>!b.hidden);
+const buttons=()=>state==='play'?[]:[...$(state).querySelectorAll('button')].filter(b=>!b.hidden).sort((a,b)=>(b.id==='playBtn')-(a.id==='playBtn'));   // PLAY is always the first one
 function paintFocus(){
   document.querySelectorAll('.focus').forEach(b=>b.classList.remove('focus'));
   document.documentElement.classList.toggle('pad',usingPad);
