@@ -35,17 +35,17 @@
   .tv #menuBtns{left:3vw;top:3vh}
   #menuBtns button.art{--h:inherit;height:var(--h);width:auto;min-width:calc(var(--h)*4.6);font-size:calc(var(--h)*.35);background:none;border:1px solid transparent;border-image:var(--art-stone) 48% 12.3% fill/calc(var(--h)*.48) calc(var(--h)*.5) stretch}
   #rateBtn small{font-size:calc(var(--h)*.24);font-weight:700}#rateBtn small:empty{display:none}
-  #hardBtn{position:absolute;left:64.4%;top:63.9%;width:19%;max-width:19vh;min-width:64px;aspect-ratio:300/263;transform:translate(-50%,-50%);padding:0;border:0;background:var(--art-skull-off) center/100% 100% no-repeat;box-shadow:none;border-radius:24%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+  #hardBtn{position:absolute;z-index:2;left:max(12px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:13.3vh;height:11.66vh;padding:0;border:0;background:var(--art-skull-off) center/100% 100% no-repeat;box-shadow:none;border-radius:24%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
   #hardBtn.on{background-image:var(--art-skull-on);filter:drop-shadow(0 0 12px #6dff5a) drop-shadow(0 4px 6px rgba(0,0,0,.45))}
-  #hardBtn:active{transform:translate(-50%,-46%)}#hardBtn.focus{transform:translate(-50%,-50%) scale(1.06)}
-  #hardBtn span{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:4px;padding:2px 10px;border-radius:10px;background:rgba(40,8,4,.85);color:#ffe9a8;font-size:clamp(11px,2.9vh,20px);white-space:nowrap}
+  .tv #hardBtn{left:3vw;bottom:3vh}
+  #hardBtn span{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:8px;padding:2px 10px;border-radius:10px;background:rgba(40,8,4,.85);color:#ffe9a8;font-size:clamp(11px,2.9vh,20px);white-space:nowrap}
   #hardBtn span:empty{display:none}
   [hidden]{display:none!important}
   @media (max-aspect-ratio:1/1){
     #playBtn{position:relative;bottom:auto;margin:18px auto 0;--h:min(84px,21vw)}
     #menuBtns{grid-template-columns:1fr 1fr;left:8px;right:8px;--h:min(48px,12.4vw);gap:8px}
     #menuBtns button.art{min-width:0;font-size:min(16px,4vw)}
-    #hardBtn{width:88px;max-width:none}
+    #hardBtn{width:62px;height:54px}
     #howTo{display:block;margin-top:20px}
   }
   .cards{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%;max-width:640px}
@@ -139,7 +139,7 @@
   <div id="musicHint" hidden>🎵 Dodirni za muziku</div>
   <div id="titleBox"><img id="titleArt" alt="Dino Vule! Vuk spava u dino odelu među prijateljskim dinosaurusima"></div>
   <button class="art" id="playBtn" disabled>Učitavanje…</button>
-  <button id="hardBtn" aria-pressed="false" aria-label="Težak režim"><span id="hardTxt"></span></button>
+  <button id="hardBtn" aria-pressed="false" aria-label="Hardcore režim"><span id="hardTxt"></span></button>
   <div id="menuBtns">
     <button class="art" id="boardBtn" hidden>🏆 Rang lista</button>
     <button class="art" id="rateBtn" hidden>⭐ Oceni igru<small id="rateSum"></small></button>
@@ -153,7 +153,7 @@
 <div class="screen" id="patches" hidden><h2>📜 Patch notes</h2><div id="patchBox"></div><div class="row"><button class="art" id="patchBack">◀ Nazad</button></div></div>
 <div class="screen" id="rate" hidden><h2>⭐ Oceni igru</h2><p id="rateInfo"></p><div id="stars"></div><div class="row"><button class="art" id="rateSend">Pošalji ocenu</button><button class="art" id="rateBack">◀ Nazad</button></div><p id="rateNote">Čuvaju se samo broj zvezdica i nasumična oznaka uređaja, bez imena.</p></div>
 <div class="screen" id="over" hidden><h2 id="overTitle"></h2><p id="overInfo"></p><input id="overName" type="text" maxlength="14" placeholder="Tvoje ime" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Ime za rang listu"><div id="letters"></div><div class="row"><button class="art" id="overSave">💾 Sačuvaj</button><button class="art" id="overSkip">Preskoči</button></div></div>
-<div class="screen" id="board" hidden><h2>🏆 Rang lista</h2><p id="boardInfo"></p><div id="boardList"></div><div class="row"><button class="art" id="boardBack">▶ Dalje</button></div></div>
+<div class="screen" id="board" hidden><h2 id="boardTitle">🏆 Rang lista</h2><p id="boardInfo"></p><div id="boardList"></div><div class="row"><button class="art" id="boardBack">▶ Dalje</button><button class="art" id="boardSwap">💀 Hardcore lista</button></div></div>
 <div class="screen" id="vers" hidden><h2>⚙ Verzije</h2><p id="versInfo"></p><div id="versList"></div><div class="row"><button class="art" id="versRefresh">↻ Osveži</button><button class="art" id="versBack">◀ Nazad</button></div></div>
 <div class="screen" id="levelup" hidden><h2>⭐ Nova moć! ⭐</h2><div class="cards" id="cards"></div></div>
 <div class="screen" id="paused" hidden><h2>Pauza</h2><button class="art main" id="resumeBtn">▶</button><button class="art" id="restartBtn">Počni ispočetka</button><button class="art" id="menuBtn">🏠 Glavni meni</button></div>
@@ -210,7 +210,7 @@ const ANIM = {};
 for(const [k,a] of Object.entries(ART_FILES.anims)){const img=mkImg();img.src=a.src;ANIM[k]={...a,img}}
 const SCENE = __D.scene;
 for(const [k,v] of [['play','play'],['stone','stone'],['gold','gold'],['skull-on','skullOn'],['skull-off','skullOff']]){document.documentElement.style.setProperty('--art-'+k,`url(${SCENE.ui[v]})`);mkImg().src=SCENE.ui[v]}
-$('titleArt').src=SCENE.title; $('titleBox').appendChild($('hardBtn')); $('backdrop').style.backgroundImage=`url(${SCENE.title})`; mkImg().src=SCENE.title;
+$('titleArt').src=SCENE.title; $('backdrop').style.backgroundImage=`url(${SCENE.title})`; mkImg().src=SCENE.title;
 const place=()=>{const tall=innerWidth<=innerHeight;($(tall?'menu':'titleBox')).insertBefore($('playBtn'),tall?$('howTo'):null)};
 addEventListener('resize',place); place();
 $('winImg').src=ART_FILES.screens.ability; $('napImg').src=ART_FILES.screens.sleep;
@@ -511,7 +511,7 @@ function beamHit(){
     const rx=e.x-o.x,ry=e.y-o.y,k=Math.max(0,Math.min(beamLen(b),rx*dx+ry*dy));
     if(Math.hypot(rx-dx*k,ry-dy*k)<e.r+st.w/2){
       if(b.ticks%3===1)burst(e.x,e.y,'#8ff6ff',e.type==='boss'?6:3);
-      let dmg=e.type==='boss'?e.def.hp*st.boss:st.small;
+      let dmg=e.type==='boss'?(e.def.base||e.def.hp)*st.boss:st.small;
       if(e.type==='boss'&&e.hp-dmg<e.def.hp*1e-4)dmg=e.hp;      // the last tick finishes it exactly
       hurt(e,dmg,true);
       if(e.hp>0)e.hit=b.ticks%3===1?.07:-.3;                     // a quick white flash now and then, not a constant one
@@ -558,7 +558,7 @@ function fresh(){return{
   hard:HARD,
   t:0, x:0, y:0, face:1, moving:false, walk:0,
   hp:HARD?1:DESIGN.hearts, maxHp:HARD?1:DESIGN.hearts, safe:0,
-  lv:1, xp:0, need:6, pow:{}, charge:0, beam:null, ready:false,
+  lv:1, xp:0, need:HARD?12:6, pow:{}, charge:0, beam:null, ready:false,
   enemies:[], fallen:[], shots:[], gems:[], bits:[], rings:[], buddies:[], discs:[],
   spawnIn:.5, shootIn:.6, throwing:null, roaring:null, nc:0, nready:false, nova:null, fx:[], boss:null, nextEventAt:null, stampede:null, egg:null, bag:[], bossI:0, nextBossAt:DESIGN.firstBossAt, restFrom:0, hazards:[], winAt:0, popped:0, banner:'', bannerT:0,
 }}
@@ -679,15 +679,16 @@ addEventListener('pointerdown',e=>{
 if(window.IS_TV){document.documentElement.classList.add('tv')}
 
 $('playBtn').onclick=start;
-$('hardBtn').onclick=()=>{HARD=!HARD;$('hardBtn').classList.toggle('on',HARD);$('hardBtn').setAttribute('aria-pressed',HARD);$('hardTxt').textContent=HARD?'Samo 1 srce!':'';$('playBtn').textContent=HARD?'Jesi li siguran?':'▶ IGRAJ';beep(HARD?90:420,.25,'sawtooth',.06,HARD?-40:120)};
+$('hardBtn').onclick=()=>{HARD=!HARD;$('hardBtn').classList.toggle('on',HARD);$('hardBtn').setAttribute('aria-pressed',HARD);$('hardTxt').textContent=HARD?'HARDCORE · 1 srce':'';$('playBtn').textContent=HARD?'Jesi li siguran?':'▶ IGRAJ';beep(HARD?90:420,.25,'sawtooth',.06,HARD?-40:120)};
 $('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start);
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.18';
+const VERSION='4.19';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 const PATCHES=[
+ {v:'4.19',n:['Lobanja za hardcore režim je sada u donjem levom uglu menija i 30% manja','Hardcore: moći su duplo skuplje, a bosovi imaju duplo više života, pa im je potreban ceo Blast Wave','Posebna hardcore rang lista (top 15); prebacuje se dugmetom na rang listi']},
  {v:'4.18',n:['Nova dugmad: žuto IGRAJ, kamena dugmad u gornjem levom uglu menija (sva iste veličine) i zlatna dugmad u igri','Težak režim: lobanja na glavnom meniju; Vule ima samo jedno srce i nema moći Dodatno srce, a dugme za igru pita „Jesi li siguran?“','U meniju se džojstikom ide u sva četiri smera']},
  {v:'4.17',n:['Kad se izgube sva srca, igra je gotova (Vule više ne može da se probudi i nastavi)','Posle kraja igre ili pobede upis imena se otvara sam, ako je rezultat u top 15','Izbačena su dugmad za testiranje iz pauze','Poeni: dinosaurus 10, boss 1.000, više nema oduzimanja za dremku']},
  {v:'4.16',n:['Rang lista sada prikazuje 15 najboljih, a ime se upisuje ako je rezultat u top 15','Ime se kuca ručno: dodirni polje i koristi tastaturu telefona ili računara; na TV-u se biraju slova džojstikom','Polje za ime je na početku uvek prazno; može i ćirilica, na listi se piše latinicom']},
@@ -787,55 +788,61 @@ $('overName').addEventListener('input',()=>{if(overBusy)return;nameNow=cleanName
 $('overName').addEventListener('blur',()=>{$('overName').value=nameNow});
 for(const c of [...LETTERS,'␣','⌫']){const b=document.createElement('button');b.textContent=c;if(c==='␣')b.setAttribute('aria-label','Razmak');if(c==='⌫')b.setAttribute('aria-label','Obriši');b.onclick=()=>typeName(c);$('letters').appendChild(b)}
 const TOP_N=15;
-let TOP=null, finishing=false, boardNote='';                                     // the fifteen best results, one per name, as last read
-function loadTop(){
-  return rateCall('scores.json?orderBy=%22s%22&limitToLast=300').then(d=>{
-    const all=Object.entries(d||{}).filter(e=>e[1]&&typeof e[1].s==='number'&&typeof e[1].n==='string').map(([id,v])=>({id,n:cleanName(v.n).trim()||'?',s:v.s,w:v.w===true})).sort((a,b)=>b.s-a.s);
-    const seen=new Set();return TOP=all.filter(e=>!seen.has(e.n)&&seen.add(e.n)).slice(0,TOP_N);
+const TOPS={};                                                     // the fifteen best results of each list, one per name, as last read
+let finishing=false, boardNote='', boardHard=false;
+const topOf=hard=>TOPS[hard?'h':'n'];
+function loadTop(hard){
+  return rateCall(hard?'scores.json?orderBy=%22%24key%22&startAt=%22h%22':'scores.json?orderBy=%22s%22&limitToLast=300').then(d=>{
+    const all=Object.entries(d||{}).filter(e=>(e[0][0]==='h')===!!hard&&e[1]&&typeof e[1].s==='number'&&typeof e[1].n==='string').map(([id,v])=>({id,n:cleanName(v.n).trim()||'?',s:v.s,w:v.w===true})).sort((a,b)=>b.s-a.s);
+    const seen=new Set();return TOPS[hard?'h':'n']=all.filter(e=>!seen.has(e.n)&&seen.add(e.n)).slice(0,TOP_N);
   });
 }
-const inTop=s=>TOP.length<TOP_N||s>TOP[TOP_N-1].s;
+const inTop=(s,t)=>t.length<TOP_N||s>t[TOP_N-1].s;
 const canScore=()=>RATE_ON&&G&&!G.sent&&score()>=500;
 // every way out of a game goes through here: a result in the top fifteen gets a name first, then on to whatever was asked for
 function finish(next){
   if(finishing)return;
   if(!RATE_ON||!G||G.asked||score()<100)return next();
   // a result that does not go on the list says why, instead of silently disappearing
-  const no=why=>{G.asked=true;myEntry=null;boardNote='Tvoj rezultat: '+nice(score())+'. '+why;openBoard(next)};
+  const no=why=>{G.asked=true;myEntry=null;boardNote='Tvoj rezultat: '+nice(score())+'. '+why;openBoard(next,G.hard)};
   if(!canScore())return no('Za listu treba bar 500 poena.');
-  const from=state,go=()=>{finishing=false;if(state!==from)return;if(!TOP||inTop(score()))askName(next);else no('Nije ušao u top 15. Probaj opet!')};
-  finishing=true;Promise.race([loadTop(),new Promise(r=>setTimeout(r,2500))]).then(go,go);      // no internet: use what was read before, never keep a child waiting
+  const from=state,go=()=>{finishing=false;if(state!==from)return;const t=topOf(G.hard);if(!t||inTop(score(),t))askName(next);else no('Nije ušao u top 15. Probaj opet!')};
+  finishing=true;Promise.race([loadTop(G.hard),new Promise(r=>setTimeout(r,2500))]).then(go,go);      // no internet: use what was read before, never keep a child waiting
 }
 function askName(next){
   G.asked=true;                                                  // once per game
   const won=G.bossI>=DESIGN.bosses.length;
-  overNext=next;myEntry={id:[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,'0')).join(''),s:score(),w:won};
+  overNext=next;myEntry={hard:!!G.hard,id:(G.hard?'h':'')+[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,'0')).join(''),s:score(),w:won};
   show('over');$('overTitle').textContent=(won?'🏆 Pobeda! ':G.hp<=0?'😴 Kraj igre! ':'')+'Rezultat: '+nice(myEntry.s);
-  $('overInfo').textContent=(TOP?'Ušao si u top 15! ':'')+(window.IS_TV?'Upiši ime slovima ispod.':'Dodirni polje i ukucaj ime, ili koristi slova ispod.')+' Svi ga vide.';nameNow='';$('overName').value='';focusI=0;paintFocus();
+  $('overInfo').textContent=(topOf(G.hard)?'Ušao si u '+(G.hard?'hardcore ':'')+'top 15! ':'')+(window.IS_TV?'Upiši ime slovima ispod.':'Dodirni polje i ukucaj ime, ili koristi slova ispod.')+' Svi ga vide.';nameNow='';$('overName').value='';focusI=0;paintFocus();
 }
 $('overSkip').onclick=()=>{if(overBusy)return;const f=overNext;overNext=null;f&&f()};
 $('overSave').onclick=()=>{
   if(overBusy||!myEntry)return;
   const n=nameNow.trim();if(!n){$('overInfo').textContent='Prvo upiši ime.';return}
-  const old=TOP&&TOP.find(e=>e.n===n);if(old&&old.s>=myEntry.s){$('overInfo').textContent=n+' već ima bolji rezultat: '+nice(old.s)+'. Upiši drugo ime ili preskoči.';return}
+  const old=(topOf(myEntry.hard)||[]).find(e=>e.n===n);if(old&&old.s>=myEntry.s){$('overInfo').textContent=n+' već ima bolji rezultat: '+nice(old.s)+'. Upiši drugo ime ili preskoči.';return}
   $('overName').blur();$('overName').value=n;
   overBusy=true;$('overInfo').textContent='Čuvam…';
-  const path='scores/'+myEntry.id+'.json',ok=()=>{overBusy=false;if(G)G.sent=true;const f=overNext;overNext=null;openBoard(f)};
+  const path='scores/'+myEntry.id+'.json',ok=()=>{overBusy=false;if(G)G.sent=true;const f=overNext;overNext=null;openBoard(f,myEntry.hard)};
   rateCall(path,{method:'PUT',body:JSON.stringify({n,s:myEntry.s,w:myEntry.w})}).then(ok,err=>rateCall(path).then(d=>{if(!d)throw 0;ok()}).catch(()=>{   // the answer may have been lost: look whether it is there
     overBusy=false;$('overInfo').textContent=/^40[013]$/.test(err&&err.message)?'Baza je odbila upis (greška '+err.message+').':'Čuvanje nije uspelo. Proveri internet i probaj ponovo.'}));
 };
-function openBoard(next){
+function openBoard(next,hard){
+  boardHard=!!hard;$('boardTitle').textContent=boardHard?'💀 Hardcore lista':'🏆 Rang lista';$('boardSwap').textContent=boardHard?'🏆 Obična lista':'💀 Hardcore lista';
   const note=boardNote;boardNote='';
   boardNext=next||(()=>show('menu'));show('board');$('boardList').textContent='';$('boardInfo').textContent='Učitavam…';
   $('boardBack').textContent=next?'▶ Dalje':'◀ Nazad';
-  loadTop().then(top=>{
+  const mine=boardHard;
+  loadTop(mine).then(top=>{
+    if(mine!==boardHard)return;                                  // the other list was opened meanwhile
     $('boardList').textContent='';
     top.forEach((e,i)=>{const r=document.createElement('div'),a=document.createElement('b'),n=document.createElement('span'),s=document.createElement('b');
-      a.textContent=['🥇','🥈','🥉'][i]||i+1+'.';n.textContent=e.n+(e.w?' 👑':'');s.textContent=nice(e.s);if(myEntry&&e.n===nameNow.trim())r.className='me';r.append(a,n,s);$('boardList').appendChild(r)});
-    $('boardInfo').textContent=note||(top.length?'Dino 10 · boss 1.000'+(top.some(e=>e.w)?' · 👑 pobedio T-Reksa':''):'Još nema rezultata. Budi prvi!');
-  }).catch(()=>{$('boardInfo').textContent=(note?note+' ':'')+'Rang lista trenutno nije dostupna.'});
+      a.textContent=['🥇','🥈','🥉'][i]||i+1+'.';n.textContent=e.n+(e.w?' 👑':'');s.textContent=nice(e.s);if(myEntry&&myEntry.hard===mine&&e.n===nameNow.trim())r.className='me';r.append(a,n,s);$('boardList').appendChild(r)});
+    $('boardInfo').textContent=note||(top.length?(mine?'1 srce · duplo jači bosovi · duplo skuplje moći':'Dino 10 · boss 1.000')+(top.some(e=>e.w)?' · 👑 pobedio T-Reksa':''):'Još nema rezultata. Budi prvi!');
+  }).catch(()=>{if(mine===boardHard)$('boardInfo').textContent=(note?note+' ':'')+'Rang lista trenutno nije dostupna.'});
 }
 $('boardBtn').hidden=!RATE_ON;$('boardBtn').onclick=()=>{myEntry=null;openBoard()};
+$('boardSwap').onclick=()=>{const f=boardNext,back=$('boardBack').textContent;openBoard(f,!boardHard);boardNext=f;$('boardBack').textContent=back;focusI=buttons().indexOf($('boardSwap'));paintFocus()};
 $('boardBack').onclick=()=>{const f=boardNext;boardNext=null;(f||(()=>show('menu')))()};
 const NATIVE=()=>typeof Android!=='undefined'&&Android.info;
 if(NATIVE())$('versBtn').hidden=false;
@@ -1012,7 +1019,7 @@ function drawStampedeArrow(){                                       // big red a
   ctx.lineJoin='round';ctx.lineWidth=12;ctx.strokeStyle='#3b0a06';ctx.stroke();ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.stroke();ctx.fillStyle='#ff2a1c';ctx.fill();ctx.restore();
 }
 function spawnBoss(){
-  const d=DESIGN.bosses[G.bossI];
+  const b0=DESIGN.bosses[G.bossI], d=G.hard?{...b0,hp:b0.hp*2,base:b0.hp}:b0;      // hardcore: twice the health
   // arrives from the side on wide screens and from above on tall ones
   const wide=W>H; let side=Math.random()<.5?-1:1;
   let x=G.x+(wide?side*(W/S/2+90):0), y=G.y-(wide?0:side*(H/S/2+90));
@@ -1115,7 +1122,7 @@ function throwToys(th){
   beep(330,.06,'triangle',.05,-120);
 }
 function levelUp(){
-  G.xp-=G.need;G.lv++;G.need=Math.min(90,G.need+6);
+  G.xp-=G.need;G.lv++;G.need=G.hard?Math.min(180,G.need+12):Math.min(90,G.need+6);       // hardcore: powers cost twice as much
   const pool=POWERS.filter(p=>P(p.id)<p.max&&!(G.hard&&p.id==='heart'));
   if(pool.length<2){G.hp=Math.min(G.maxHp,G.hp+1);return}   // every power is full: just heal, no interruption
   const picks=pool.map(p=>[Math.random(),p]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(a=>a[1]);
@@ -1424,7 +1431,7 @@ function hud(){
   const bw=Math.min(420,W-70),bx=(W-bw)/2,by=H-30-my;
   const def=DESIGN.bosses[Math.min(G.bossI,DESIGN.bosses.length-1)];
   if(G.boss){
-    bar(bx,by,bw,14,G.boss.hp/def.hp,'#ff5a48');
+    bar(bx,by,bw,14,G.boss.hp/G.boss.def.hp,'#ff5a48');
     ctx.font='900 18px ui-rounded,system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#3b2410';ctx.fillStyle='#fff';
     ctx.strokeText(def.name,W/2,by-16);ctx.fillText(def.name,W/2,by-16);
     // little arrow picture at the screen edge when the boss is out of view
@@ -1502,7 +1509,7 @@ const LD_BASE=window.LD_BASE||0;
 waitForAssets(f=>{const v=LD_BASE+(1-LD_BASE)*f;$('ldFill').style.width=(v*100).toFixed(0)+'%';$('ldTxt').textContent='Učitavanje… '+(v*100|0)+'%'}).then(()=>{
   $('ldFill').style.width='100%';$('ldTxt').textContent='Učitavanje… 100%';
   READY=true;
-  setTimeout(()=>{$('loader').classList.add('done');setTimeout(()=>$('loader').remove(),500);go();rateLoad();if(RATE_ON)loadTop().catch(()=>{})},150);
+  setTimeout(()=>{$('loader').classList.add('done');setTimeout(()=>$('loader').remove(),500);go();rateLoad();if(RATE_ON){loadTop(false).catch(()=>{});loadTop(true).catch(()=>{})}},150);
 });
 
 Object.assign(window,{padMove,padButton,padBack,appPause});

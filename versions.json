@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.19",
+      "name": "Hardcore režim i lista",
+      "date": "2026-12-28",
+      "file": "v4.19.html",
+      "size": 12521921,
+      "notes": "Hardcore: duplo jači bosovi, duplo skuplje moći, posebna lista"
+    },
+    {
       "id": "4.18",
       "name": "Novi meni i težak režim",
       "date": "2026-12-28",
@@ -201,5 +209,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.18"
+  "latest": "4.19"
 }
