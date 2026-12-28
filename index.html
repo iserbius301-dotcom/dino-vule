@@ -658,10 +658,11 @@ $('playBtn').onclick=start;$('againBtn').onclick=()=>finish(start);$('restartBtn
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.13';
+const VERSION='4.14';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 const PATCHES=[
+ {v:'4.14',n:['Ime se na kraju igre upisuje samo ako je rezultat ušao u top 10','Ako ime već ima bolji rezultat na listi, igra to kaže i nudi da se upiše drugo']},
  {v:'4.13',n:['Rang lista 🏆 na glavnom meniju: 10 najboljih rezultata svih igrača preko interneta','Na kraju igre (pobeda, Glavni meni ili Počni ispočetka) upisuje se ime, dodirom, tastaturom ili džojstikom','Poeni: dinosaurus 10, boss 1.000, svaka dremka −500; vide se u igri gore levo','Igre u kojima je korišćeno dugme za testiranje ne ulaze na rang listu','Ocena igre je sada od 1 do 5 zvezdica']},
  {v:'4.12',n:['Novo dugme ⭐ Oceni igru na glavnom meniju: od 0 do 5 zvezdica, jedna ocena po uređaju','Ispod dugmeta se vide prosek, broj ocena i broj igrača koji su probali igru','Aplikacija sada pamti da li je zvuk isključen (ranije je to radilo samo u pregledaču)','Za ocenjivanje u aplikaciji treba instalirati APK 4.12 ili noviji']},
  {v:'4.11',n:['Novi dijamanti: ljubičasti, zeleni i plavi, sa animacijom; boja je nasumična, a vredniji su ista slika samo veća','Novi događaj: Dino jaje! Pojavi se u blizini na 45 sekundi; Vule ga gađa igračkama, jaje puca u tri koraka i iz njega izleti 26 dijamanata','Blast Wave i Super Nova takođe razbijaju jaje','Kad je jaje van ekrana, sličica jajeta na ivici pokazuje gde je','Događaji se smenjuju nasumičnim redom i nijedan se ne ponavlja dok ne prođu svi','U pauzi su dugmad za testiranje oba događaja']},
@@ -751,19 +752,34 @@ function typeName(c){
   nameNow=c==='⌫'?nameNow.slice(0,-1):cleanName(nameNow+(c==='␣'?' ':c));$('overName').textContent=nameNow||'_';
 }
 for(const c of [...LETTERS,'␣','⌫']){const b=document.createElement('button');b.textContent=c;if(c==='␣')b.setAttribute('aria-label','Razmak');if(c==='⌫')b.setAttribute('aria-label','Obriši');b.onclick=()=>typeName(c);$('letters').appendChild(b)}
-// every way out of a game goes through here: first the name for the list, then on to whatever was asked for
+let TOP=null, finishing=false;                                     // the ten best results, one per name, as last read
+function loadTop(){
+  return rateCall('scores.json?orderBy=%22s%22&limitToLast=100').then(d=>{
+    const all=Object.entries(d||{}).filter(e=>e[1]&&typeof e[1].s==='number'&&typeof e[1].n==='string').map(([id,v])=>({id,n:cleanName(v.n).trim()||'?',s:v.s,w:v.w===true})).sort((a,b)=>b.s-a.s);
+    const seen=new Set();return TOP=all.filter(e=>!seen.has(e.n)&&seen.add(e.n)).slice(0,10);
+  });
+}
+const inTop=s=>TOP.length<10||s>TOP[9].s;
+const canScore=()=>RATE_ON&&G&&!G.tested&&!G.sent&&score()>=500;
+// every way out of a game goes through here: a result in the top ten gets a name first, then on to whatever was asked for
 function finish(next){
-  if(!RATE_ON||!G||G.tested||G.sent||score()<500)return next();
+  if(finishing)return;
+  if(!canScore())return next();
+  const from=state,go=()=>{finishing=false;if(state!==from)return;if(TOP&&inTop(score()))askName(next);else next()};
+  finishing=true;Promise.race([loadTop(),new Promise(r=>setTimeout(r,2500))]).then(go,go);      // no internet: use what was read before, never keep a child waiting
+}
+function askName(next){
   const won=G.bossI>=DESIGN.bosses.length;
   overNext=next;myEntry={id:[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,'0')).join(''),s:score(),w:won};
   show('over');$('overTitle').textContent=(won?'🏆 Pobeda! ':'')+'Rezultat: '+nice(myEntry.s);
-  $('overInfo').textContent='Upiši ime ili nadimak. Svi ga vide na rang listi.';typeName('');
+  $('overInfo').textContent='Ušao si u top 10! Upiši ime ili nadimak, svi ga vide.';typeName('');
   const b=buttons();focusI=nameNow?b.indexOf($('overSave')):0;paintFocus();
 }
 $('overSkip').onclick=()=>{if(overBusy)return;const f=overNext;overNext=null;f&&f()};
 $('overSave').onclick=()=>{
   if(overBusy||!myEntry)return;
   const n=nameNow.trim();if(!n){$('overInfo').textContent='Prvo upiši ime.';return}
+  const old=TOP&&TOP.find(e=>e.n===n);if(old&&old.s>=myEntry.s){$('overInfo').textContent=n+' već ima bolji rezultat: '+nice(old.s)+'. Upiši drugo ime ili preskoči.';return}
   overBusy=true;$('overInfo').textContent='Čuvam…';try{localStorage.setItem('vuleName',n)}catch(e){}
   const path='scores/'+myEntry.id+'.json',ok=()=>{overBusy=false;if(G)G.sent=true;const f=overNext;overNext=null;openBoard(f)};
   rateCall(path,{method:'PUT',body:JSON.stringify({n,s:myEntry.s,w:myEntry.w})}).then(ok,()=>rateCall(path).then(d=>{if(!d)throw 0;ok()}).catch(()=>{   // the answer may have been lost: look whether it is there
@@ -772,9 +788,7 @@ $('overSave').onclick=()=>{
 function openBoard(next){
   boardNext=next||(()=>show('menu'));show('board');$('boardList').textContent='';$('boardInfo').textContent='Učitavam…';
   $('boardBack').textContent=next?'▶ Dalje':'◀ Nazad';
-  rateCall('scores.json?orderBy=%22s%22&limitToLast=100').then(d=>{
-    const all=Object.entries(d||{}).filter(e=>e[1]&&typeof e[1].s==='number'&&typeof e[1].n==='string').map(([id,v])=>({id,n:cleanName(v.n)||'?',s:v.s,w:v.w===true})).sort((a,b)=>b.s-a.s);
-    const seen=new Set(),top=all.filter(e=>!seen.has(e.n)&&seen.add(e.n)).slice(0,10);           // the best result of every name
+  loadTop().then(top=>{
     $('boardList').textContent='';
     top.forEach((e,i)=>{const r=document.createElement('div'),a=document.createElement('b'),n=document.createElement('span'),s=document.createElement('b');
       a.textContent=['🥇','🥈','🥉'][i]||i+1+'.';n.textContent=e.n+(e.w?' 👑':'');s.textContent=nice(e.s);if(myEntry&&e.n===nameNow.trim())r.className='me';r.append(a,n,s);$('boardList').appendChild(r)});
@@ -1444,7 +1458,7 @@ const LD_BASE=window.LD_BASE||0;
 waitForAssets(f=>{const v=LD_BASE+(1-LD_BASE)*f;$('ldFill').style.width=(v*100).toFixed(0)+'%';$('ldTxt').textContent='Učitavanje… '+(v*100|0)+'%'}).then(()=>{
   $('ldFill').style.width='100%';$('ldTxt').textContent='Učitavanje… 100%';
   READY=true;
-  setTimeout(()=>{$('loader').classList.add('done');setTimeout(()=>$('loader').remove(),500);go();rateLoad()},150);
+  setTimeout(()=>{$('loader').classList.add('done');setTimeout(()=>$('loader').remove(),500);go();rateLoad();if(RATE_ON)loadTop().catch(()=>{})},150);
 });
 
 Object.assign(window,{padMove,padButton,padBack,appPause});
