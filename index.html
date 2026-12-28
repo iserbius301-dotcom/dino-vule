@@ -35,7 +35,6 @@
   #menuBtns{position:absolute;z-index:2;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));display:grid;gap:.9vh;--h:10.2vh}
   .tv #menuBtns{left:3vw;top:3vh}
   #menuBtns button.art{--h:inherit;height:var(--h);width:auto;min-width:calc(var(--h)*4.6);font-size:calc(var(--h)*.35);background:none;border:1px solid transparent;border-image:var(--art-stone) 48% 12.3% fill/calc(var(--h)*.48) calc(var(--h)*.5) stretch}
-  #rateBtn small{font-size:calc(var(--h)*.24);font-weight:700}#rateBtn small:empty{display:none}
   #hardBtn{position:absolute;z-index:2;left:max(12px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:13.3vh;height:11.66vh;padding:0;border:0;background:var(--art-skull-off) center/100% 100% no-repeat;box-shadow:none;border-radius:24%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
   #hardBtn.on{background-image:var(--art-skull-on);filter:drop-shadow(0 0 12px #6dff5a) drop-shadow(0 4px 6px rgba(0,0,0,.45))}
   .tv #hardBtn{left:3vw;bottom:3vh}
@@ -65,18 +64,13 @@
     .card .txt{left:34%;right:12%;top:17%;bottom:17%;align-items:flex-start;text-align:left}
   }
   .corner{position:fixed;top:max(10px,env(safe-area-inset-top));width:48px;height:48px;font-size:22px;border-radius:14px;padding:0;box-shadow:0 3px 0 #3b2410}
-  #rateBtn small{display:block;font-size:12px;font-weight:700}#rateBtn small:empty{display:none}
-  #stars{display:flex;gap:min(10px,1.6vw);justify-content:center}
-  #stars button{font-size:min(44px,9vw);line-height:1;width:min(76px,14.5vw);height:min(76px,14.5vw);padding:0;color:#b9b39c;background:#f4efdc}
-  #stars button.on{color:#ff9d00;background:#fff3b8}
-  #rate p{margin:0;max-width:92vw;text-align:center}#rate #rateNote{font-size:13px;opacity:.8}
   #over,#board{gap:min(1.6vh,12px);padding:10px}#over h2,#board h2{font-size:clamp(22px,min(7vw,7vh),40px)}#over p,#board p{margin:0}
   #overName{font:900 clamp(22px,7vh,40px)/1.1 ui-monospace,monospace;letter-spacing:.12em;color:#fff;background:rgba(0,0,0,.35);border:4px solid #ffd84a;border-radius:14px;padding:4px 18px;min-width:min(70vw,360px);min-height:1.2em}
   #overName{box-sizing:border-box;width:min(80vw,380px);text-align:center;text-transform:uppercase;outline:none}#overName:focus{border-color:#fff}#overName::placeholder{color:rgba(255,255,255,.45);letter-spacing:.03em;text-transform:none}
   #letters{display:grid;grid-template-columns:repeat(11,1fr);gap:min(6px,1vw);width:min(94vw,640px)}
   #letters button{font-size:clamp(16px,4.6vh,26px);padding:0;height:clamp(36px,11vh,54px);border-width:3px;border-radius:12px}
   @media (orientation:portrait){#letters{grid-template-columns:repeat(7,1fr)}#letters button{height:min(12vw,54px);font-size:min(6vw,26px)}}
-  .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}#over button.art,#board button.art,#rate button.art{--h:min(50px,13vh)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}#over button.art,#board button.art{--h:min(50px,13vh)}
   #boardList{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,auto);grid-auto-columns:minmax(0,1fr);gap:6px 10px;width:min(96vw,1000px)}
   #boardList:empty{display:none}
   #boardList div{display:flex;gap:10px;align-items:center;background:rgba(18,42,26,.92);border:3px solid #2f6a3f;border-radius:12px;padding:4px 10px;font-size:clamp(14px,min(4.4vh,2vw),22px);font-weight:800;min-width:0}
@@ -147,29 +141,28 @@
 
 <div class="screen" id="menu">
   <div id="backdrop"></div>
-  <div id="musicHint" hidden>🎵 Dodirni za muziku</div>
+  <div id="musicHint" hidden data-en="🎵 Tap for music">🎵 Dodirni za muziku</div>
   <div id="titleBox"><img id="titleArt" alt="Dino Vule! Vuk spava u dino odelu među prijateljskim dinosaurusima"></div>
-  <button class="art" id="playBtn" disabled>Učitavanje…</button>
+  <button class="art" id="playBtn" data-en="▶ PLAY" data-sr="▶ IGRAJ" disabled>…</button>
   <button id="hardBtn" aria-pressed="false" aria-label="Hardcore režim"><span id="hardTxt"></span></button>
   <div id="menuBtns">
-    <button class="art" id="boardBtn">🏆 Rang lista</button>
-    <button class="art" id="rateBtn">⭐ Oceni igru<small id="rateSum"></small></button>
+    <button class="art" id="boardBtn" data-en="🏆 High scores">🏆 Rang lista</button>
+    <button class="art" id="langBtn">🌐 Jezik: Srpski</button>
     <button class="art" id="patchBtn">📜 Patch notes</button>
     <button class="art" id="soundBtn">🔊 Zvuk: UKLJUČEN</button>
-    <button class="art" id="versBtn" hidden>⚙ Verzije</button>
+    <button class="art" id="versBtn" hidden data-en="⚙ Versions">⚙ Verzije</button>
   </div>
   <small id="verTag"></small>
-  <p id="howTo">Prevuci prst, koristi strelice ili džojstik da trčiš.</p>
+  <p id="howTo" data-en="Drag your finger, or use the arrow keys or a joystick to run.">Prevuci prst, koristi strelice ili džojstik da trčiš.</p>
 </div>
-<div class="screen" id="patches" hidden><h2>📜 Patch notes</h2><div id="patchBox"></div><div class="row"><button class="art" id="patchBack">◀ Nazad</button></div></div>
-<div class="screen" id="rate" hidden><h2>⭐ Oceni igru</h2><p id="rateInfo"></p><div id="stars"></div><div class="row"><button class="art" id="rateSend">Pošalji ocenu</button><button class="art" id="rateNew" hidden>➕ Novi igrač</button><button class="art" id="rateBack">◀ Nazad</button></div><p id="rateNote">Čuvaju se samo broj zvezdica i nasumična oznaka uređaja, bez imena.</p></div>
-<div class="screen" id="over" hidden><h2 id="overTitle"></h2><p id="overInfo"></p><input id="overName" type="text" maxlength="14" placeholder="Tvoje ime" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Ime za rang listu"><div id="letters"></div><div class="row"><button class="art" id="overSave">💾 Sačuvaj</button><button class="art" id="overSkip">Preskoči</button></div></div>
+<div class="screen" id="patches" hidden><h2>📜 Patch notes</h2><div id="patchBox"></div><div class="row"><button class="art" id="patchBack" data-en="◀ Back">◀ Nazad</button></div></div>
+<div class="screen" id="over" hidden><h2 id="overTitle"></h2><p id="overInfo"></p><input id="overName" type="text" maxlength="14" placeholder="Tvoje ime" data-enph="Your name" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Ime za rang listu"><div id="letters"></div><div class="row"><button class="art" id="overSave" data-en="💾 Save">💾 Sačuvaj</button><button class="art" id="overSkip" data-en="Skip">Preskoči</button></div></div>
 <div class="screen" id="board" hidden><h2 id="boardTitle">🏆 Rang lista</h2><p id="boardInfo"></p><div id="boardList"></div><div class="row"><button class="art" id="boardBack">▶ Dalje</button><button class="art" id="boardSwap">💀 Hardcore lista</button></div></div>
-<div class="screen" id="vers" hidden><h2>⚙ Verzije</h2><p id="versInfo"></p><div id="versList"></div><div class="row"><button class="art" id="versRefresh">↻ Osveži</button><button class="art" id="versBack">◀ Nazad</button></div></div>
-<div class="screen" id="levelup" hidden><h2>⭐ Nova moć! ⭐</h2><div class="cards" id="cards"></div></div>
-<div class="screen" id="paused" hidden><h2>Pauza</h2><button class="art main" id="resumeBtn">▶</button><button class="art" id="restartBtn">Počni ispočetka</button><button class="art" id="menuBtn">🏠 Glavni meni</button></div>
-<div class="screen" id="nap" hidden><h2>😴 Kraj igre!</h2><img class="hero" id="napImg" alt="Vuk spava u dino odelu"><p id="napInfo"></p><button class="art main" id="napAgain">▶ OPET</button><button class="art" id="napMenu">🏠 Glavni meni</button></div>
-<div class="screen" id="win" hidden><h1>🏆<br>Heroj džungle!</h1><img class="hero" id="winImg" alt="Vuk pobednik"><h2 id="winStars"></h2><button class="art main" id="againBtn">▶ OPET</button><button class="art" id="winMenuBtn">🏠 Glavni meni</button></div>
+<div class="screen" id="vers" hidden><h2 data-en="⚙ Versions">⚙ Verzije</h2><p id="versInfo"></p><div id="versList"></div><div class="row"><button class="art" id="versRefresh" data-en="↻ Refresh">↻ Osveži</button><button class="art" id="versBack" data-en="◀ Back">◀ Nazad</button></div></div>
+<div class="screen" id="levelup" hidden><h2 data-en="⭐ New power! ⭐">⭐ Nova moć! ⭐</h2><div class="cards" id="cards"></div></div>
+<div class="screen" id="paused" hidden><h2 data-en="Paused">Pauza</h2><button class="art main" id="resumeBtn">▶</button><button class="art" id="restartBtn" data-en="Start over">Počni ispočetka</button><button class="art" id="menuBtn" data-en="🏠 Main menu">🏠 Glavni meni</button></div>
+<div class="screen" id="nap" hidden><h2 data-en="😴 Game over!">😴 Kraj igre!</h2><img class="hero" id="napImg" alt="Vuk spava u dino odelu"><p id="napInfo"></p><button class="art main" id="napAgain" data-en="▶ AGAIN">▶ OPET</button><button class="art" id="napMenu" data-en="🏠 Main menu">🏠 Glavni meni</button></div>
+<div class="screen" id="win" hidden><h1>🏆<br><span data-en="Hero of the jungle!">Heroj džungle!</span></h1><img class="hero" id="winImg" alt="Vuk pobednik"><h2 id="winStars"></h2><button class="art main" id="againBtn" data-en="▶ AGAIN">▶ OPET</button><button class="art" id="winMenuBtn" data-en="🏠 Main menu">🏠 Glavni meni</button></div>
 
 <script>
 // if anything goes wrong, say so on screen instead of leaving a silent, frozen menu
@@ -177,10 +170,13 @@ window.addEventListener('error',e=>{let d=document.getElementById('errBox');if(!
 addEventListener('unhandledrejection',e=>{window.dispatchEvent(new ErrorEvent('error',{message:String(e.reason&&e.reason.stack||e.reason)}))});
 (async()=>{
 const __D={};
-{let n=0;const setL=()=>{const v=++n/5*.4;const f=document.getElementById('ldFill'),t=document.getElementById('ldTxt');if(f)f.style.width=(v*100)+'%';if(t)t.textContent='Učitavanje… '+(v*100|0)+'%'};
+{let n=0,EN=false;try{EN=localStorage.getItem('vuleLang')==='en'}catch(e){}const setL=()=>{const v=++n/5*.4;const f=document.getElementById('ldFill'),t=document.getElementById('ldTxt');if(f)f.style.width=(v*100)+'%';if(t)t.textContent=EN?'Loading… '+(v*100|0)+'%':'Učitavanje… '+(v*100|0)+'%'};
 await Promise.all(['art','scene','dinos','boss','toys'].map(async k=>{const r=await fetch(k+'.json');if(!r.ok)throw new Error('could not load '+k+'.json ('+r.status+')');__D[k]=await r.json();setL()}));
 window.LD_BASE=.4}
 // ===== DESIGN SHEET: the numbers and names you can change =====
+// ===== LANGUAGE: every text is written as T('srpski','english') =====
+let LANG='sr';try{if(localStorage.getItem('vuleLang')==='en')LANG='en'}catch(e){}
+const T=(sr,en)=>LANG==='en'?en:sr, nameOf=d=>LANG==='en'&&d.en||d.name;
 const DESIGN = {
   heroSpeed: 185, hearts: 3, safeSeconds: 2,
   firstBossAt: 80,        // seconds until the first boss
@@ -188,12 +184,12 @@ const DESIGN = {
   // bosses arrive in this order; the last one wins the game
   // hp = toy hits, every = seconds between tricks, r = how big it is to hit
   bosses: [
-    {kind:'stego',   name:'Šiljko',        hp:60,  speed:38, r:62, every:4.5, tricks:['spikes']},
-    {kind:'anky',    name:'Kamenko',       hp:80,  speed:32, r:60, every:3.5, tricks:['rocks']},
-    {kind:'brachio', name:'Veliki Tup',    hp:100, speed:34, r:66, every:5,   tricks:['stomp']},
-    {kind:'queen',   name:'Nebeska Kraljica', hp:120, speed:52, r:58, every:5.5, tricks:['babies']},
-    {kind:'horns',   name:'Kapetan Rogovi', hp:150, speed:36, r:62, every:4.5, tricks:['charge']},
-    {kind:'boss',    name:'T-Reks Kralj',  hp:220, speed:44, r:70, every:4.5, tricks:['charge','babies']},
+    {kind:'stego',   name:'Šiljko', en:'Spike',        hp:60,  speed:38, r:62, every:4.5, tricks:['spikes']},
+    {kind:'anky',    name:'Kamenko', en:'Rocky',       hp:80,  speed:32, r:60, every:3.5, tricks:['rocks']},
+    {kind:'brachio', name:'Veliki Tup', en:'Big Stomp',    hp:100, speed:34, r:66, every:5,   tricks:['stomp']},
+    {kind:'queen',   name:'Nebeska Kraljica', en:'Sky Queen', hp:120, speed:52, r:58, every:5.5, tricks:['babies']},
+    {kind:'horns',   name:'Kapetan Rogovi', en:'Captain Horns', hp:150, speed:36, r:62, every:4.5, tricks:['charge']},
+    {kind:'boss',    name:'T-Reks Kralj', en:'T-Rex King',  hp:220, speed:44, r:70, every:4.5, tricks:['charge','babies']},
   ],
   enemies: {
     raptor: {hp:1, speed:52, r:24, from:0,  gem:1, name:'Velociraptor'},
@@ -207,21 +203,21 @@ const DESIGN = {
   },
 };
 const POWERS = [
-  {id:'coco',  ico:'🧸', name:'Više igračaka', tip:'Baci još jednu', max:4},
-  {id:'fast',  ico:'⚡', name:'Brze ruke',     tip:'Baca brže', max:4},
-  {id:'leaf',  ico:'🍃', name:'Lisni vrtlog',  tip:'Više i veće lišće', max:4},
-  {id:'wave',  ico:'🌊', name:'Mega talas',    tip:'Širi talas, brže punjenje', max:4},
-  {id:'buddy', ico:'🐕', name:'Korgi pomagač',  tip:n=>n?'Frizbi pogađa još 2 dina':'Pas baca frizbi na dinose', max:4},
-  {id:'roar',  ico:'🌟', name:'Super Nova',    tip:'Veći prasak, brže punjenje', max:3},
-  {id:'shoes', ico:'👟', name:'Super patike',  tip:'Trči brže', max:3},
-  {id:'magnet',ico:'🧲', name:'Magnet za dijamante', tip:'Dijamanti lete do tebe', max:3},
-  {id:'clover',ico:'🍀', name:'Detelina sreće',   tip:n=>`${5*(n+1)}% šanse za dodatni dijamant`, max:4},
-  {id:'tooth', ico:'🦷', name:'T-Reksov zub',     tip:n=>`${5*(n+1)}% šanse za dvostruku štetu`, max:4},
-  {id:'ice',   ico:'❄️', name:'Ledene grudve',    tip:n=>`${5*(n+1)}% šanse da igračka zaledi dinosa`, max:4},
-  {id:'hunter',ico:'🏹', name:'Lovac na bosseve', tip:n=>`+${10*(n+1)}% štete bossevima i mini bossevima`, max:4},
-  {id:'rocket',ico:'🚀', name:'Igračka raketa',   tip:n=>`Sama nađe metu, na svakih ${12-2*n} s`, max:4},
-  {id:'batt',  ico:'🔋', name:'Baterija',         tip:'Svaki dinos puni Mega talas i Super Novu', max:3},
-  {id:'heart', ico:'❤️', name:'Dodatno srce',  tip:'Još jedno srce', max:5},
+  {id:'coco',  ico:'🧸', name:'Više igračaka', en:'More Toys', tip:()=>T('Baci još jednu','Throw one more'), max:4},
+  {id:'fast',  ico:'⚡', name:'Brze ruke', en:'Quick Hands',     tip:()=>T('Baca brže','Throws faster'), max:4},
+  {id:'leaf',  ico:'🍃', name:'Lisni vrtlog', en:'Leaf Spinner',  tip:()=>T('Više i veće lišće','More and bigger leaves'), max:4},
+  {id:'wave',  ico:'🌊', name:'Mega talas', en:'Mega Wave',    tip:()=>T('Širi talas, brže punjenje','Wider wave, charges faster'), max:4},
+  {id:'buddy', ico:'🐕', name:'Korgi pomagač', en:'Corgi Helper',  tip:n=>n?T('Frizbi pogađa još 2 dina','The frisbee hits 2 more dinos'):T('Pas baca frizbi na dinose','A dog throws a frisbee at dinos'), max:4},
+  {id:'roar',  ico:'🌟', name:'Super Nova',    tip:()=>T('Veći prasak, brže punjenje','Bigger blast, charges faster'), max:3},
+  {id:'shoes', ico:'👟', name:'Super patike', en:'Super Shoes',  tip:()=>T('Trči brže','Run faster'), max:3},
+  {id:'magnet',ico:'🧲', name:'Magnet za dijamante', en:'Gem Magnet', tip:()=>T('Dijamanti lete do tebe','Gems fly to you'), max:3},
+  {id:'clover',ico:'🍀', name:'Detelina sreće', en:'Lucky Clover',   tip:n=>T(`${5*(n+1)}% šanse za dodatni dijamant`,`${5*(n+1)}% chance of an extra gem`), max:4},
+  {id:'tooth', ico:'🦷', name:'T-Reksov zub', en:'T-Rex Tooth',     tip:n=>T(`${5*(n+1)}% šanse za dvostruku štetu`,`${5*(n+1)}% chance of double damage`), max:4},
+  {id:'ice',   ico:'❄️', name:'Ledene grudve', en:'Snowballs',    tip:n=>T(`${5*(n+1)}% šanse da igračka zaledi dinosa`,`${5*(n+1)}% chance that a toy freezes a dino`), max:4},
+  {id:'hunter',ico:'🏹', name:'Lovac na bosseve', en:'Boss Hunter', tip:n=>T(`+${10*(n+1)}% štete bossevima i mini bossevima`,`+${10*(n+1)}% damage to bosses and mini bosses`), max:4},
+  {id:'rocket',ico:'🚀', name:'Igračka raketa', en:'Toy Rocket',   tip:n=>T(`Sama nađe metu, na svakih ${12-2*n} s`,`Finds its own target, every ${12-2*n} s`), max:4},
+  {id:'batt',  ico:'🔋', name:'Baterija', en:'Battery',         tip:()=>T('Svaki dinos puni Mega talas i Super Novu','Every dino charges Mega Wave and Super Nova'), max:3},
+  {id:'heart', ico:'❤️', name:'Dodatno srce', en:'Extra Heart',  tip:()=>T('Još jedno srce','One more heart'), max:5},
 ];
 const ASSET_IMGS=[];const mkImg=()=>{const i=new Image();ASSET_IMGS.push(i);return i};
 // Vuk's animations: idle, walk, run, throw and ability (the roar). All face right.
@@ -401,7 +397,8 @@ function novaStatsOld(){const L=P('roar');return L?{reach:150+90*L, dmg:4, boss:
 // then channels for 5 seconds while he stands still and steers the wave in any direction. 50 hits, one every 0.1 s:
 // every little dino dies in one hit and a boss loses 4% of its health per hit, so a full wave on a boss does 200% (it could kill it twice).
 const WAVE_WIND=.1, WAVE_GROW=.12, WAVE_TIME=5, WAVE_FADE=.25, WAVE_TICK=.1, WAVE_TICKS=50;
-function waveStats(){const L=P('wave');return {w:60+20*L, cd:15-L, len:760, boss:.04, small:999}}
+function waveStats(){const L=P('wave');return {w:60+20*L, cd:HARDON()?60-4*L:15-L, len:760, boss:HARDON()?.01:.04, small:999}}      // boss: part of his health for each of the 50 hits (normal 200% in all, hardcore 50%)
+function HARDON(){return !!(G&&G.hard)}
 function beamOrigin(){const b=G.beam,A=ANIM.cast;return {x:G.x+b.face*A.fx, y:G.y+46+A.fy}}
 function startBeam(){
   if(!G||state!=='play'||G.beam||G.nova||G.winAt||G.charge<waveStats().cd)return;
@@ -417,7 +414,7 @@ function startBeam(){
 // ---------- Super Nova (button X): a ring of light bursts out of Vule. Every little dino it touches is gone at once,
 // bosses are stunned for 2 seconds (no damage) and every gem on the field flies to him. Ready every 10 s (Super Nova power-up: -1 s per level, bigger ring).
 const NOVA_BURST=.24, NOVA_POSE=.66, NOVA_RING=.05;
-function novaStats(){const L=P('roar');return {R:340+60*L, cd:10-L, stun:2}}
+function novaStats(){const L=P('roar');return {R:340+60*L, cd:HARDON()?30-3*L:10-L, stun:2}}
 function startNova(){
   if(!G||state!=='play'||G.beam||G.nova||G.winAt||G.nc<novaStats().cd)return;
   G.nc=0;G.nready=false;G.throwing=null;
@@ -433,7 +430,7 @@ function stepNova(dt){
     if(!n.burst&&n.t>=NOVA_BURST){
       n.burst=true;
       G.fx.push({x:G.x,y:G.y+20,t:0,R:st.R,r:0,hit:new Set(),stun:st.stun});
-      for(const g of G.gems)g.pull=true;                         // every gem on the field comes to him
+      if(!G.hard)for(const g of G.gems)g.pull=true;                         // every gem on the field comes to him
       burst(G.x,G.y+20,'#9fe8ff',16);beep(90,.5,'sawtooth',.09,-50);beep(420,.35,'triangle',.06,500);
     }
     if(n.t>=NOVA_POSE)G.nova=null;
@@ -536,7 +533,7 @@ function beamHit(){
     const rx=e.x-o.x,ry=e.y-o.y,k=Math.max(0,Math.min(beamLen(b),rx*dx+ry*dy));
     if(Math.hypot(rx-dx*k,ry-dy*k)<e.r+st.w/2){
       if(b.ticks%3===1)burst(e.x,e.y,'#8ff6ff',e.type==='boss'?6:3);
-      let dmg=e.type==='boss'?(e.def.base||e.def.hp)*st.boss:e.mini?.5:st.small;
+      let dmg=e.type==='boss'?e.def.hp*st.boss:e.mini?.5:st.small;
       if(e.type==='boss'&&e.hp-dmg<e.def.hp*1e-4)dmg=e.hp;      // the last tick finishes it exactly
       hurt(e,dmg,true);
       if(e.hp>0)e.hit=b.ticks%3===1?.07:-.3;                     // a quick white flash now and then, not a constant one
@@ -590,7 +587,7 @@ function fresh(){return{
 const P=id=>G.pow[id]||0;
 function prune(a,keep){let j=0;for(let i=0;i<a.length;i++){const v=a[i];if(keep(v))a[j++]=v}a.length=j;return a}
 
-const screens=['menu','patches','rate','over','board','vers','levelup','paused','nap','win'];
+const screens=['menu','patches','over','board','vers','levelup','paused','nap','win'];
 function show(name){
   state=name||'play';redraw=3;
   screens.forEach(s=>$(s).hidden=s!==name);
@@ -604,7 +601,6 @@ function show(name){
 function start(){
   if(!READY)return;
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
-  ratePlayed();
   G=fresh();MUSIC.game.currentTime=0;show(null);tune([523,659,784]);
 }
 
@@ -676,7 +672,7 @@ function padButton(name){
   if(state!=='play'){paintFocus();buttons()[focusI]?.click()}      // A / OK: the highlighted button
 }
 function padBack(){
-  if(state==='vers'||state==='patches'||state==='rate'){show('menu');return 'stay'}
+  if(state==='vers'||state==='patches'){show('menu');return 'stay'}
   if(state==='play'){show('paused');return 'stay'}
   if(state==='paused'){show(null);return 'stay'}
   if(state==='nap'){$('napMenu').click();return 'stay'}
@@ -703,25 +699,34 @@ addEventListener('pointerdown',e=>{
   usingPad=false;paintFocus()});
 if(window.IS_TV){document.documentElement.classList.add('tv')}
 
+function setLang(l){                                               // all texts that stand in the page itself; the rest asks T() when it is drawn
+  LANG=l==='en'?'en':'sr';document.documentElement.lang=LANG==='en'?'en':'sr';
+  document.querySelectorAll('[data-en]').forEach(e=>{if(e.dataset.sr==null)e.dataset.sr=e.textContent;e.textContent=T(e.dataset.sr,e.dataset.en)});
+  const n=$('overName');if(n.dataset.srph==null)n.dataset.srph=n.placeholder;n.placeholder=T(n.dataset.srph,n.dataset.enph);
+  $('langBtn').textContent=T('🌐 Jezik: Srpski','🌐 Language: English');hardLabel();if($('soundBtn'))soundLabel();
+}
+const soundLabel=()=>{$('soundBtn').textContent=muted?T('🔇 Zvuk: ISKLJUČEN','🔇 Sound: OFF'):T('🔊 Zvuk: UKLJUČEN','🔊 Sound: ON')};
+const hardLabel=()=>{$('hardTxt').textContent=HARD?T('HARDCORE · 1 srce','HARDCORE · 1 heart'):'';$('playBtn').textContent=HARD?T('Jesi li siguran?','Are you sure?'):T('▶ IGRAJ','▶ PLAY')};
+$('langBtn').onclick=e=>{setLang(LANG==='en'?'sr':'en');try{localStorage.setItem('vuleLang',LANG)}catch(x){}e.currentTarget.blur();beep(660,.1,'triangle',.05,120)};
 $('playBtn').onclick=start;
-$('hardBtn').onclick=()=>{HARD=!HARD;$('hardBtn').classList.toggle('on',HARD);$('hardBtn').setAttribute('aria-pressed',HARD);$('hardTxt').textContent=HARD?'HARDCORE · 1 srce':'';$('playBtn').textContent=HARD?'Jesi li siguran?':'▶ IGRAJ';beep(HARD?90:420,.25,'sawtooth',.06,HARD?-40:120)};
+$('hardBtn').onclick=()=>{HARD=!HARD;$('hardBtn').classList.toggle('on',HARD);$('hardBtn').setAttribute('aria-pressed',HARD);hardLabel();beep(HARD?90:420,.25,'sawtooth',.06,HARD?-40:120)};
 $('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start);
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.30';
+const VERSION='4.31';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 // everything new since 4.0 in one text, by category: a new change is added to its category here (older versions are listed one by one below)
 const NEWS=[
- {c:'⚔️ Vule i moći',n:['Šest novih moći: Detelina sreće, T-Reksov zub, Ledene grudve, Lovac na bosseve, Igračka raketa i Baterija','🍀 Detelina sreće: 5, 10, 15, pa 20% šanse da pobeđeni dinosaurus ispusti još jedan dijamant','🦷 T-Reksov zub: 5, 10, 15, pa 20% šanse da igračka nanese dvostruku štetu','❄️ Ledene grudve: 5, 10, 15, pa 20% šanse da igračka zaledi dinosaurusa na 2 sekunde; boss i mini boss samo uspore na 1 sekundu','🏹 Lovac na bosseve: +10, 20, 30, pa 40% štete bossevima i mini bossevima (igračke, lišće, frizbi i raketa)','🚀 Igračka raketa: na 12, 10, 8, pa 6 sekundi sama nađe metu i eksplodira, šteta 5 svima u blizini; boss joj je uvek prva meta','🔋 Baterija: svaki pobeđeni dinosaurus puni Blast Wave i Super Novu za 0,1, 0,2, pa 0,3 sekunde','Domet bacanja je upola manji: 215 umesto 430','Igračka staje na prvom dinosaurusu kog pogodi, i kad gađa bosa, i ne leti iza svoje mete','Korgi pomagač zamenjuje Dino drugara: baca crveni frizbi na najbližeg dinosaurusa (domet oko 420, šteta 2)','Frizbi se odbija na sledeće dinose; svaki nivo dodaje 2 mete: 1, 3, 5, pa 7','Postoji samo jedan Korgi, najviši nivo je 4']},
- {c:'💀 Hardcore režim',n:['Uključuje se lobanjom u donjem levom uglu menija, a dugme za igru tada pita „Jesi li siguran?“','Vule ima samo jedno srce i nema moći Dodatno srce','Moći su duplo skuplje','Bosovi imaju duplo više života, pa je za svakog potreban ceo Blast Wave','Svaki boss ima nov napad: Šiljko dva talasa šiljaka, Kamenko kotrljanje sa odbijanjem o ogradu, Veliki Tup prsten sa jednim prolazom, Nebeska Kraljica obrušavanje sa neba, Kapetan Rogovi tri zaleta zaredom, a T-Reks Kralj riku od koje padaju stene','Bes: na pola života boss pocrveni i napada oko 30% češće','Svaki nov napad se najavi: crvena staza ili krug pokazuje opasnost, a zeleni prolaz siguran put','Ima svoju rang listu']},
- {c:'🎲 Događaji',n:['Četiri nova događaja: Meteorska kiša, Gusta magla, Drevno svetilište i Izgubljena kutija igračaka','Meteorska kiša: 15 sekundi padaju meteoriti na mesta označena crvenim krugom. Pogađaju i Vuleta i dinosauruse','Gusta magla: 20 sekundi se vidi samo prostor oko Vuleta, a dinosaurusi izranjaju iz magle','Drevno svetilište: ako Vule ostane u krugu 8 sekundi, dobija nasumičnu moć. Dok stoji u njemu dolazi više dinosaurusa, a kad izađe vreme se polako vraća','Izgubljena kutija igračaka: otvara se posle 12 pogodaka i daje nasumičnu moć i 15 dijamanata','Događaji dolaze mnogo češće, sa kratkom pauzom od oko 9 sekundi između njih','Stampedo: jedan veliki i dva mala Centrosaurusa protrče preko ekrana u trouglu. Najave ih poruka i crvena strelica','Stampedo ne može da se povredi ni zaustavi: Vuletu uzima jedno srce, a male dinose zgazi','Dino jaje: stoji u blizini 45 sekundi, puca u tri koraka i iz njega izleti 26 dijamanata. Razbijaju ga igračke, Blast Wave i Super Nova','Swarm: gomila malih brzih dinosaurusa stvori se daleko i juri Vuleta. Dovoljan je po jedan pogodak, a crvena strelica pokazuje odakle dolaze','Mini boss: jedan od tri, Spinosaurus, Carnotaurus ili Styracosaurus, malo veći od ostalih. Treba mu 15 udaraca (30 u hardcore režimu) i ostavlja 5 velikih dijamanata','Dolaze u nasumično vreme između bosova, a nijedan se ne ponavlja dok ne prođu svi']},
+ {c:'⚔️ Vule i moći',n:['Dok traje Mega talas, traka iznad Vuleta pokazuje koliko je još ostalo','Šest novih moći: Detelina sreće, T-Reksov zub, Ledene grudve, Lovac na bosseve, Igračka raketa i Baterija','🍀 Detelina sreće: 5, 10, 15, pa 20% šanse da pobeđeni dinosaurus ispusti još jedan dijamant','🦷 T-Reksov zub: 5, 10, 15, pa 20% šanse da igračka nanese dvostruku štetu','❄️ Ledene grudve: 5, 10, 15, pa 20% šanse da igračka zaledi dinosaurusa na 2 sekunde; boss i mini boss samo uspore na 1 sekundu','🏹 Lovac na bosseve: +10, 20, 30, pa 40% štete bossevima i mini bossevima (igračke, lišće, frizbi i raketa)','🚀 Igračka raketa: na 12, 10, 8, pa 6 sekundi sama nađe metu i eksplodira, šteta 5 svima u blizini; boss joj je uvek prva meta','🔋 Baterija: svaki pobeđeni dinosaurus puni Mega talas i Super Novu za 0,1, 0,2, pa 0,3 sekunde','Domet bacanja je upola manji: 215 umesto 430','Igračka staje na prvom dinosaurusu kog pogodi, i kad gađa bosa, i ne leti iza svoje mete','Korgi pomagač zamenjuje Dino drugara: baca crveni frizbi na najbližeg dinosaurusa (domet oko 420, šteta 2)','Frizbi se odbija na sledeće dinose; svaki nivo dodaje 2 mete: 1, 3, 5, pa 7','Postoji samo jedan Korgi, najviši nivo je 4']},
+ {c:'💀 Hardcore režim',n:['Uključuje se lobanjom u donjem levom uglu menija, a dugme za igru tada pita „Jesi li siguran?“','Vule ima samo jedno srce i nema moći Dodatno srce','Moći su duplo skuplje','Bosovi imaju duplo više života','Mega talas se puni 60 sekundi, a svaki nivo skraćuje za 4. Ceo talas skida 50% zdravlja bosa','Super Nova se puni 30 sekundi, a svaki nivo skraćuje za 3. I dalje ošamuti bosa, ali ne skuplja dijamante','Svaki boss ima nov napad: Šiljko dva talasa šiljaka, Kamenko kotrljanje sa odbijanjem o ogradu, Veliki Tup prsten sa jednim prolazom, Nebeska Kraljica obrušavanje sa neba, Kapetan Rogovi tri zaleta zaredom, a T-Reks Kralj riku od koje padaju stene','Bes: na pola života boss pocrveni i napada oko 30% češće','Svaki nov napad se najavi: crvena staza ili krug pokazuje opasnost, a zeleni prolaz siguran put','Ima svoju rang listu']},
+ {c:'🎲 Događaji',n:['Četiri nova događaja: Meteorska kiša, Gusta magla, Drevno svetilište i Izgubljena kutija igračaka','Meteorska kiša: 15 sekundi padaju meteoriti na mesta označena crvenim krugom. Pogađaju i Vuleta i dinosauruse','Gusta magla: 20 sekundi se vidi samo prostor oko Vuleta, a dinosaurusi izranjaju iz magle','Drevno svetilište: ako Vule ostane u krugu 8 sekundi, dobija nasumičnu moć. Dok stoji u njemu dolazi više dinosaurusa, a kad izađe vreme se polako vraća','Izgubljena kutija igračaka: otvara se posle 12 pogodaka i daje nasumičnu moć i 15 dijamanata','Događaji dolaze mnogo češće, sa kratkom pauzom od oko 9 sekundi između njih','Stampedo: jedan veliki i dva mala Centrosaurusa protrče preko ekrana u trouglu. Najave ih poruka i crvena strelica','Stampedo ne može da se povredi ni zaustavi: Vuletu uzima jedno srce, a male dinose zgazi','Dino jaje: stoji u blizini 36 sekundi, puca u tri koraka i iz njega izleti 26 dijamanata. Razbijaju ga igračke, Mega talas i Super Nova','Swarm: gomila malih brzih dinosaurusa stvori se daleko i juri Vuleta. Dovoljan je po jedan pogodak, a crvena strelica pokazuje odakle dolaze','Mini boss: jedan od tri, Spinosaurus, Carnotaurus ili Styracosaurus, malo veći od ostalih. Treba mu 15 udaraca (30 u hardcore režimu) i ostavlja 5 velikih dijamanata','Dolaze u nasumično vreme između bosova, a nijedan se ne ponavlja dok ne prođu svi']},
  {c:'🏁 Tok igre i poeni',n:['Partija je upola kraća, oko 10 minuta: prvi boss dolazi posle 1 minut i 20 sekundi, a sledeći oko minut posle pobede','Dinosaurusa je mnogo više, a moći se dobijaju brže, pa ih se do T-Reksa skupi oko 50 (u hardcore režimu oko 30)','Kad se izgube sva srca, igra je gotova','Poeni: dinosaurus 10, boss 1.000. Vide se u igri gore levo','Brojač pobeđenih dinosaurusa je u donjem levom uglu']},
- {c:'🏆 Rang lista i ocene',n:['Rang lista preko interneta: 15 najboljih, posebno za običnu i za hardcore igru','Na kraju igre se upisuje ime ako je rezultat u top 15 i ima bar 500 poena; ako nije, igra kaže zašto','Ime se kuca tastaturom, a na TV-u džojstikom. Može i ćirilica, na listi se piše latinicom','Za svako ime se pamti najbolji rezultat','Od verzije 4.25 obe rang liste kreću iz početka','⭐ Oceni igru: od 1 do 5 zvezdica. Na istom uređaju može da oceni više igrača, dugmetom ➕ Novi igrač. Vide se prosek, broj ocena i broj igrača']},
- {c:'🎨 Izgled',n:['Nove kartice za izbor moći: kamen, lišće i pergament','Svaka moć ima svoju nacrtanu sliku umesto emojija, i na karticama i na dugmadima za Blast Wave i Super Novu','Nacrtani efekti umesto starih: list, raketa sa živim plamenom, eksplozija, led oko zaleđenog dinosaurusa i pahulje oko usporenog bosa','Nove oznake na zemlji: crveni krug za kamenje, vatreni za meteorite, crvena staza, zeleni bezbedan prolaz, tirkizni krug i zlatni brojač svetilišta','Ispod i iza kamene ograde se nastavlja ista podloga kao u areni, umesto tamne pozadine','Dijamanti u tri boje, ljubičasti, zeleni i plavi, sa animacijom; vredniji su veći','Korgi ima animacije za mirovanje, hod i napad','Šiljko, prvi boss, baca nove koštane šiljke','Nova dugmad: žuto IGRAJ, kamena u meniju i zlatna u igri']},
- {c:'🎮 Meni i upravljanje',n:['Cela igra je na srpskom, i imena bosova: Šiljko, Kamenko, Veliki Tup, Nebeska Kraljica, Kapetan Rogovi i T-Reks Kralj','Dugmad u meniju su gore levo i sva su iste veličine','U meniju se džojstikom ide u sva četiri smera','Zvuk se isključuje na glavnom meniju i igra to pamti','Patch notes su od verzije 4.0 jedan tekst, podeljen po kategorijama']},
- {c:'🔧 Aplikacija i ispravke',n:['Nova ikonica aplikacije: Vule jaše T-Reksa (vidi se kad se instalira APK 4.26 ili noviji)','Na Android telefonu dugmad za Blast Wave i Super Novu rade na dodir','Preuzimanje novih verzija troši manje memorije, pa ne puca na slabijim telefonima']},
+ {c:'🏆 Rang lista',n:['Rang lista preko interneta: 15 najboljih, posebno za običnu i za hardcore igru','Na kraju igre se upisuje ime ako je rezultat u top 15 i ima bar 500 poena; ako nije, igra kaže zašto','Ime se kuca tastaturom, a na TV-u džojstikom. Može i ćirilica, na listi se piše latinicom','Za svako ime se pamti najbolji rezultat','Od verzije 4.25 obe rang liste kreću iz početka']},
+ {c:'🎨 Izgled',n:['Nove kartice za izbor moći: kamen, lišće i pergament','Svaka moć ima svoju nacrtanu sliku umesto emojija, i na karticama i na dugmadima za Mega talas i Super Novu','Nacrtani efekti umesto starih: list, raketa sa živim plamenom, eksplozija, led oko zaleđenog dinosaurusa i pahulje oko usporenog bosa','Crvena staza pokazuje kuda će bos da se zaleti','Ispod i iza kamene ograde se nastavlja ista podloga kao u areni, umesto tamne pozadine','Dijamanti u tri boje, ljubičasti, zeleni i plavi, sa animacijom; vredniji su veći','Korgi ima animacije za mirovanje, hod i napad','Šiljko, prvi boss, baca nove koštane šiljke','Nova dugmad: žuto IGRAJ, kamena u meniju i zlatna u igri']},
+ {c:'🎮 Meni i upravljanje',n:['Igra je na srpskom ili engleskom: jezik se bira na glavnom meniju i igra ga pamti','Ocenjivanje igre je izbačeno','Dugmad u meniju su gore levo i sva su iste veličine','U meniju se džojstikom ide u sva četiri smera','Zvuk se isključuje na glavnom meniju i igra to pamti','Patch notes su od verzije 4.0 jedan tekst, podeljen po kategorijama']},
+ {c:'🔧 Aplikacija i ispravke',n:['Nova ikonica aplikacije: Vule jaše T-Reksa (vidi se kad se instalira APK 4.26 ili noviji)','Na Android telefonu dugmad za Mega talas i Super Novu rade na dodir','Preuzimanje novih verzija troši manje memorije, pa ne puca na slabijim telefonima']},
 ];
 const PATCHES=[
  {v:'3.9',n:['Zid se ne razvlači: slika zida se lepi komad do komada u svojoj pravoj proporciji, a poslednji komad se samo preseče']},
@@ -731,80 +736,43 @@ const PATCHES=[
  {v:'3.5',n:['Selekcija power upa je sada preko džojstika i X dugmeta','A dugme je sada Blast Wave ability','Dodati upgrejdovi za Blast Wave','X dugme je sada Super Nova','Dodati upgrejdovi za Super Novu','Patch notes na glavnom meniju']},
  {v:'3.4',n:['Dodat meni ⚙ Verzije: igra se može ažurirati i birati verzija direktno na TV-u preko interneta']},
 ];
+const NEWS_EN=[
+ {c:'⚔️ Vule and his powers',n:['While the Mega Wave lasts, a bar above Vule shows how much of it is left','Six new powers: Lucky Clover, T-Rex Tooth, Snowballs, Boss Hunter, Toy Rocket and Battery','🍀 Lucky Clover: 5, 10, 15, then 20% chance that a beaten dinosaur drops one more gem','🦷 T-Rex Tooth: 5, 10, 15, then 20% chance that a toy does double damage','❄️ Snowballs: 5, 10, 15, then 20% chance that a toy freezes a dinosaur for 2 seconds; bosses and mini bosses only slow down for 1 second','🏹 Boss Hunter: +10, 20, 30, then 40% damage to bosses and mini bosses (toys, leaves, frisbee and rocket)','🚀 Toy Rocket: every 12, 10, 8, then 6 seconds it finds a target and blows up, 5 damage to everyone near; a boss is always its first target','🔋 Battery: every beaten dinosaur charges Mega Wave and Super Nova by 0.1, 0.2, then 0.3 seconds','The throwing range is half as long: 215 instead of 430','A toy stops at the first dinosaur it hits, bosses included, and does not fly past its target','The Corgi Helper replaces the Dino Buddy: it throws a red frisbee at the nearest dinosaur (range about 420, damage 2)','The frisbee bounces on to more dinosaurs; every level adds 2 targets: 1, 3, 5, then 7','There is only one Corgi, the highest level is 4']},
+ {c:'💀 Hardcore mode',n:['The skull at the bottom left of the menu turns it on, and the play button then asks “Are you sure?”','Vule has only one heart and cannot get Extra Heart','Powers cost twice as much','Bosses have twice as much health','Mega Wave needs 60 seconds to charge, 4 less with every level. A full wave takes 50% of a boss\'s health','Super Nova needs 30 seconds to charge, 3 less with every level. It still stuns bosses, but does not collect gems','Every boss has a new attack: Spike two rings of spikes, Rocky a roll that bounces off the fence, Big Stomp a ring with a single gap, Sky Queen a dive from the sky, Captain Horns three charges in a row, and T-Rex King a roar that makes rocks fall','Rage: at half health a boss turns red and attacks about 30% more often','Every new attack is announced: a red lane or circle shows the danger, green shows the safe way','It has its own high score list']},
+ {c:'🎲 Events',n:['Four new events: Meteor shower, Thick fog, Ancient shrine and Lost toy chest','Meteor shower: for 15 seconds meteors fall on spots marked with a red circle. They hit both Vule and the dinosaurs','Thick fog: for 20 seconds you only see what is close to Vule, and dinosaurs step out of the fog','Ancient shrine: if Vule stays in the circle for 8 seconds he gets a random power. More dinosaurs come while he stands there, and the time slowly runs back when he leaves','Lost toy chest: opens after 12 hits and gives a random power and 15 gems','Events come much more often, with a short break of about 9 seconds between them','Stampede: one big and two small Centrosaurus run across the screen in a triangle. A message and a red arrow announce them','A stampede cannot be hurt or stopped: it takes one heart from Vule and flattens small dinosaurs','Dino egg: lies near by for 36 seconds, cracks in three steps and 26 gems fly out. Toys, Mega Wave and Super Nova break it','Swarm: a crowd of small quick dinosaurs appears far away and runs after Vule. One hit is enough for each, and a red arrow shows where they come from','Mini boss: one of three, Spinosaurus, Carnotaurus or Styracosaurus, a little bigger than the others. Takes 15 hits (30 in hardcore) and drops 5 big gems','They come at random times between bosses, and none repeats until all have been played']},
+ {c:'🏁 Game flow and points',n:['A game is half as long, about 10 minutes: the first boss comes after 1 minute 20 seconds, the next about a minute after each win','There are many more dinosaurs and powers come faster, about 50 of them before the T-Rex (about 30 in hardcore)','When all hearts are gone, the game is over','Points: dinosaur 10, boss 1,000. They are shown at the top left','The number of beaten dinosaurs is at the bottom left']},
+ {c:'🏆 High scores',n:['Online list: the best 15, separate for the normal and the hardcore game','At the end you enter a name if the score is in the top 15 and at least 500 points; if not, the game says why','The name is typed on a keyboard, on a TV with the joystick. Cyrillic works too and is shown in Latin letters','Every name keeps its best score','Both lists started over with version 4.25']},
+ {c:'🎨 Looks',n:['New cards for choosing powers: stone, leaves and parchment','Every power has its own painted picture instead of an emoji, on the cards and on the Mega Wave and Super Nova buttons','Painted effects: leaf, rocket with a living flame, explosion, ice around a frozen dinosaur and snowflakes around a slowed boss','A red lane shows where a boss is about to charge','The same ground continues under and behind the stone fence, instead of a dark background','Gems in three colours, purple, green and blue, with animation; the more valuable ones are bigger','The Corgi has animations for standing, walking and attacking','Spike, the first boss, throws new bone spikes','New buttons: a yellow PLAY, stone ones in the menu and golden ones in the game']},
+ {c:'🎮 Menu and controls',n:['The game is in Serbian or English: choose the language in the main menu and the game remembers it','Rating the game has been removed','The menu buttons are at the top left and all the same size','The joystick moves in all four directions in the menu','Sound can be turned off in the main menu and the game remembers it','Since version 4.0 the patch notes are one text, split by category']},
+ {c:'🔧 App and fixes',n:['New app icon: Vule riding the T-Rex (you see it after installing APK 4.26 or newer)','On Android phones the Mega Wave and Super Nova buttons work by touch','Downloading new versions uses less memory, so it does not crash on weaker phones']},
+];
+const PATCHES_EN={
+ '3.9':['The wall is no longer stretched: its picture is laid piece by piece in its true proportions, and only the last piece is cut'],
+ '3.8':['The wall around the arena is now one picture stretched along the whole side, without repeats and seams','The wall is a little thicker (200) so the picture looks better'],
+ '3.7':['The fence around the arena is now a picture of a stone wall and cannot be crossed','Loading screen with a bar: the main menu appears only when all pictures and music are ready','The 🏠 Main menu button in the pause (and at the end of a game) goes back to the main menu; Back on a TV opens the pause','Less lag: on a TV the game is drawn in a lower resolution and lowers it further when it slows down','Less stutter: the lists of dinosaurs, gems and effects are no longer rebuilt every frame','A frozen screen (pause, choosing a power) is not drawn 60 times a second','All pictures are decoded in advance, so the start of a game does not stall'],
+ '3.6':['The arena is no longer endless: it is about 5x5 screens and closed in by a stone wall','The grass is now a separate layer behind the game that only moves, instead of being drawn every frame','Dinosaurs appear only inside the arena (a boss comes from the side that has room)','Less lag on TV: the game is drawn in a lower resolution and lowers it further if it still lags','The double glow of Mega Wave and Super Nova is off on TV','What is off the screen is not drawn, and hearts are drawn faster','Faster collision checks between dinosaurs','The patch notes in the main menu now open the history of all patches'],
+ '3.5':['Powers are now chosen with the joystick and the X button','The A button is now the Mega Wave','Upgrades for the Mega Wave','The X button is now the Super Nova','Upgrades for the Super Nova','Patch notes in the main menu'],
+ '3.4':['New menu ⚙ Versions: the game can be updated, and a version chosen, right on the TV over the internet'],
+};
 function renderPatches(){
-  $('patchBox').innerHTML='<h3>Šta je novo od 4.0 do '+VERSION+'</h3>'+NEWS.map(p=>'<button class="pb now"><b>'+p.c+'</b><ul>'+p.n.map(t=>'<li>'+t+'</li>').join('')+'</ul></button>').join('')+'<h3>Starije verzije</h3>'+PATCHES.map(p=>'<button class="pb'+(p.v===VERSION?' now':'')+'"><b>Verzija '+p.v+(p.v===VERSION?' · ova verzija':'')+'</b><ul>'+p.n.map(t=>'<li>'+t+'</li>').join('')+'</ul></button>').join('');
+  $('patchBox').innerHTML='<h3>'+T('Šta je novo od 4.0 do ','What is new from 4.0 to ')+VERSION+'</h3>'+T(NEWS,NEWS_EN).map(p=>'<button class="pb now"><b>'+p.c+'</b><ul>'+p.n.map(t=>'<li>'+t+'</li>').join('')+'</ul></button>').join('')+'<h3>'+T('Starije verzije','Older versions')+'</h3>'+PATCHES.map(p=>'<button class="pb'+(p.v===VERSION?' now':'')+'"><b>'+T('Verzija ','Version ')+p.v+'</b><ul>'+T(p.n,PATCHES_EN[p.v]).map(t=>'<li>'+t+'</li>').join('')+'</ul></button>').join('');
 }
 $('patchBtn').onclick=()=>{show('patches');renderPatches();focusI=0;paintFocus()};
 $('patchBack').onclick=()=>show('menu');
-// ---------- star ratings: one per device, kept in the Firebase database (rules there allow writing each entry only once) ----------
-const RATE_DB='https://dino-vule-default-rtdb.europe-west1.firebasedatabase.app/';
-const RATE_ON=!window.NO_RATE;                                    // the claude.ai page may not talk to other sites, so it has no ratings
-const RATE={id:null,mine:null,pick:null,sum:null,busy:false,known:false};
-try{
-  if(typeof Android!=='undefined'){if(Android.device)RATE.id=String(Android.device())}      // apps older than 4.12 cannot remember who they are
-  else{RATE.id=localStorage.getItem('vuleDevice');if(!RATE.id){RATE.id=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('vuleDevice',RATE.id);if(localStorage.getItem('vuleDevice')!==RATE.id)RATE.id=null}}
-}catch(e){RATE.id=null}
-if(RATE.id&&!/^[A-Za-z0-9-]{8,37}$/.test(RATE.id))RATE.id=null;
-RATE.keeps=!!RATE.id;                                             // false: an old app or a private window; it may rate, but is not counted as a player
-if(!RATE.id)RATE.id='t'+Array.from({length:22},()=>'0123456789abcdef'[Math.random()*16|0]).join('');
-RATE.slot=1;RATE.list={};                                         // several people can rate on one phone or TV: the first is the label itself, the others label-2, label-3 ...
-const slotId=n=>RATE.id+(n>1?'-'+n:'');
-function nextSlot(){let n=1;while(n<=9&&slotId(n) in RATE.list)n++;return n}
-
-function rateCall(path,opt){                                      // resolves to the data, or throws
-  return Promise.race([fetch(RATE_DB+path,opt).then(r=>{if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json()}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),9000))]);
+// ---------- the database of the high score lists (Firebase; its rules allow writing each entry only once) ----------
+const DB_URL='https://dino-vule-default-rtdb.europe-west1.firebasedatabase.app/';
+const DB_ON=!window.NO_RATE;                                      // the claude.ai page may not talk to other sites, so it has no lists
+function dbCall(path,opt){                                      // resolves to the data, or throws
+  return Promise.race([fetch(DB_URL+path,opt).then(r=>{if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json()}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),9000))]);
 }
-const plural=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c);
-function rateLoad(){
-  if(!RATE_ON)return Promise.resolve(false);
-  return Promise.all([rateCall('ratings.json'),rateCall('players.json?shallow=true')]).then(([r,p])=>{
-    const v=Object.entries(r||{}).filter(e=>typeof e[1]==='number'&&e[1]>=1&&e[1]<=5);
-    RATE.list=r||{};if(!RATE.fresh&&slotId(1) in RATE.list){RATE.slot=nextSlot()-1;RATE.mine=RATE.list[slotId(RATE.slot)]}
-    RATE.known=true;RATE.played=!!(p&&RATE.id&&p[RATE.id]);
-    const n=v.length,avg=n?v.reduce((s,e)=>s+e[1],0)/n:0,pl=Object.keys(p||{}).length;
-    RATE.sum=(n?avg.toFixed(1).replace('.',',')+' · ':'')+plural(n,'ocena','ocene','ocena')+' · '+plural(pl,'igrač','igrača','igrača');
-    ratePaint();return true;
-  },()=>false);
-}
-function ratePaint(){
-  $('rateSum').textContent=RATE.sum||'';
-  const shown=RATE.mine!=null?RATE.mine:RATE.pick;
-  [...$('stars').children].forEach((b,i)=>b.classList.toggle('on',shown!=null&&i<shown));
-  $('rateSend').hidden=RATE.mine!=null;$('rateNew').hidden=RATE.mine==null||nextSlot()>9;
-}
-function rateSay(t){$('rateInfo').textContent=t}
-function rateIntro(){
-  rateSay(RATE.mine!=null?'Hvala! Tvoja ocena: '+RATE.mine+' ★':RATE.fresh?'Novi igrač: izaberi od 1 do 5 zvezdica, pa pošalji.':'Izaberi od 1 do 5 zvezdica, pa pošalji.');
-}
-for(let i=1;i<=5;i++){const b=document.createElement('button');b.textContent='★';b.setAttribute('aria-label',plural(i,'zvezdica','zvezdice','zvezdica'));
-  b.onclick=()=>{if(RATE.mine!=null||RATE.busy)return;RATE.pick=i;ratePaint();rateSay('Tvoja ocena: '+plural(i,'zvezdica','zvezdice','zvezdica')+'. Pritisni „Pošalji ocenu“.')};$('stars').appendChild(b)}
-$('rateNew').onclick=()=>{                                         // somebody else on the same device
-  if(RATE.busy)return;RATE.fresh=true;RATE.slot=nextSlot();RATE.mine=null;RATE.pick=null;ratePaint();rateIntro();focusI=0;paintFocus();
-};
-$('rateBtn').onclick=()=>{if(!RATE_ON)return elsewhere();show('rate');RATE.fresh=false;RATE.pick=null;ratePaint();rateIntro();rateLoad().then(ok=>{if(RATE.pick==null&&!RATE.busy){if(ok)rateIntro();else rateSay('Ocene trenutno ne mogu da se učitaju, ali možeš da pokušaš da pošalješ svoju.')}})};
-$('rateBack').onclick=()=>show('menu');
-function elsewhere(){                                             // this copy of the game has no ratings: link to the one that has
-  show('rate');$('stars').hidden=$('rateSend').hidden=$('rateNew').hidden=$('rateNote').hidden=true;$('rateInfo').textContent='Ocene i rang lista rade na sajtu igre: ';
-  const a=document.createElement('a');a.href='https://iserbius301-dotcom.github.io/dino-vule/';a.target='_blank';a.rel='noopener';a.textContent='iserbius301-dotcom.github.io/dino-vule';a.style.cssText='color:#ffd84a;font-weight:800;user-select:text;-webkit-user-select:text';$('rateInfo').appendChild(a);
-}
-$('rateSend').onclick=()=>{
-  if(RATE.busy||RATE.mine!=null)return;
-  if(RATE.pick==null)return rateSay('Prvo izaberi zvezdice.');
-  RATE.busy=true;rateSay('Šaljem…');const n=RATE.pick;
-  const put=tries=>rateCall('ratings/'+slotId(RATE.slot)+'.json',{method:'PUT',body:String(n)}).then(()=>{RATE.list[slotId(RATE.slot)]=n;return true},err=>
-    rateCall('ratings.json').then(r=>{                             // refused or unclear: look what is there, and take the next free place if this one is used
-      RATE.list=r||{};if(slotId(RATE.slot) in RATE.list&&tries>0&&/^40[13]$/.test(err.message)){RATE.slot=nextSlot();return put(tries-1)}
-      if(RATE.list[slotId(RATE.slot)]===n)return true;throw err}));
-  put(3).then(()=>{RATE.mine=n;RATE.fresh=true;ratePlayed();rateIntro();beep(880,.12,'triangle',.06,200);return rateLoad()},
-    err=>rateSay(/^40[013]$/.test(err&&err.message)?'Baza je odbila ocenu (greška '+err.message+').':'Slanje nije uspelo. Proveri internet i probaj ponovo.')).then(()=>{RATE.busy=false;ratePaint();if(state==='rate'){focusI=buttons().length-1;paintFocus()}});
-};
-function ratePlayed(){                                            // counts this device once, the first time someone presses play
-  if(!RATE_ON||!RATE.keeps||RATE.played)return;
-  RATE.played=true;rateCall('players/'+RATE.id+'.json',{method:'PUT',body:'true'}).catch(()=>{if(!RATE.known)RATE.played=false});
+function elsewhere(){                                             // this copy of the game has no lists: link to the one that has
+  show('board');$('boardTitle').textContent=T('🏆 Rang lista','🏆 High scores');$('boardList').textContent='';$('boardSwap').hidden=true;boardNext=null;$('boardBack').textContent=T('◀ Nazad','◀ Back');
+  $('boardInfo').textContent=T('Rang lista radi na sajtu igre: ','The high score lists are on the game site: ');
+  const a=document.createElement('a');a.href='https://iserbius301-dotcom.github.io/dino-vule/';a.target='_blank';a.rel='noopener';a.textContent='iserbius301-dotcom.github.io/dino-vule';a.style.cssText='color:#ffd84a;font-weight:800;user-select:text;-webkit-user-select:text';$('boardInfo').appendChild(a);
 }
 // ---------- high scores: a public list in the same database; names are typed by whoever played ----------
 const score=()=>G?Math.max(0,G.popped*10+G.bossI*1000):0;
-const nice=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.');
+const nice=n=>String(n).replace(/\B(?=(\d{3})+$)/g,T('.',','));
 const NAME_MAX=10, LETTERS='ABCČĆDĐEFGHIJKLMNOPQRSŠTUVWXYZŽ';
 let nameNow='', overNext=null, boardNext=null, overBusy=false, myEntry=null;
 const CYR={А:'A',Б:'B',В:'V',Г:'G',Д:'D',Ђ:'Đ',Е:'E',Ж:'Ž',З:'Z',И:'I',Ј:'J',К:'K',Л:'L',Љ:'LJ',М:'M',Н:'N',Њ:'NJ',О:'O',П:'P',Р:'R',С:'S',Т:'T',Ћ:'Ć',У:'U',Ф:'F',Х:'H',Ц:'C',Ч:'Č',Џ:'DŽ',Ш:'Š'};
@@ -817,63 +785,63 @@ $('overName').readOnly=!!window.IS_TV;                           // on a TV the 
 $('overName').addEventListener('pointerdown',()=>{$('overName').readOnly=!!window.IS_TV});
 $('overName').addEventListener('input',()=>{if(overBusy)return;nameNow=cleanName($('overName').value)});
 $('overName').addEventListener('blur',()=>{$('overName').value=nameNow});
-for(const c of [...LETTERS,'␣','⌫']){const b=document.createElement('button');b.textContent=c;if(c==='␣')b.setAttribute('aria-label','Razmak');if(c==='⌫')b.setAttribute('aria-label','Obriši');b.onclick=()=>typeName(c);$('letters').appendChild(b)}
+for(const c of [...LETTERS,'␣','⌫']){const b=document.createElement('button');b.textContent=c;if(c==='␣')b.setAttribute('aria-label',T('Razmak','Space'));if(c==='⌫')b.setAttribute('aria-label',T('Obriši','Delete'));b.onclick=()=>typeName(c);$('letters').appendChild(b)}
 const TOP_N=15;
 const SEASON='2';
 const TOPS={};                                                     // the fifteen best results of each list, one per name, as last read
 let finishing=false, boardNote='', boardHard=false;
 const topOf=hard=>TOPS[hard?'h':'n'];
 function loadTop(hard){
-  return rateCall('scores.json?orderBy=%22%24key%22&startAt=%22'+(hard?'h':'n')+SEASON+'%22&endAt=%22'+(hard?'h':'n')+SEASON+'~%22').then(d=>{
+  return dbCall('scores.json?orderBy=%22%24key%22&startAt=%22'+(hard?'h':'n')+SEASON+'%22&endAt=%22'+(hard?'h':'n')+SEASON+'~%22').then(d=>{
     const all=Object.entries(d||{}).filter(e=>e[0].startsWith((hard?'h':'n')+SEASON)&&e[1]&&typeof e[1].s==='number'&&typeof e[1].n==='string').map(([id,v])=>({id,n:cleanName(v.n).trim()||'?',s:v.s,w:v.w===true})).sort((a,b)=>b.s-a.s);
     const seen=new Set();return TOPS[hard?'h':'n']=all.filter(e=>!seen.has(e.n)&&seen.add(e.n)).slice(0,TOP_N);
   });
 }
 const inTop=(s,t)=>t.length<TOP_N||s>t[TOP_N-1].s;
-const canScore=()=>RATE_ON&&G&&!G.sent&&score()>=500;
+const canScore=()=>DB_ON&&G&&!G.sent&&score()>=500;
 // every way out of a game goes through here: a result in the top fifteen gets a name first, then on to whatever was asked for
 function finish(next){
   if(finishing)return;
-  if(!RATE_ON||!G||G.asked||score()<100)return next();
+  if(!DB_ON||!G||G.asked||score()<100)return next();
   // a result that does not go on the list says why, instead of silently disappearing
-  const no=why=>{G.asked=true;myEntry=null;boardNote='Tvoj rezultat: '+nice(score())+'. '+why;openBoard(next,G.hard)};
-  if(!canScore())return no('Za listu treba bar 500 poena.');
-  const from=state,go=()=>{finishing=false;if(state!==from)return;const t=topOf(G.hard);if(!t||inTop(score(),t))askName(next);else no('Nije ušao u top 15. Probaj opet!')};
+  const no=why=>{G.asked=true;myEntry=null;boardNote=T('Tvoj rezultat: ','Your score: ')+nice(score())+'. '+why;openBoard(next,G.hard)};
+  if(!canScore())return no(T('Za listu treba bar 500 poena.','You need at least 500 points for the list.'));
+  const from=state,go=()=>{finishing=false;if(state!==from)return;const t=topOf(G.hard);if(!t||inTop(score(),t))askName(next);else no(T('Nije ušao u top 15. Probaj opet!','Not in the top 15. Try again!'))};
   finishing=true;Promise.race([loadTop(G.hard),new Promise(r=>setTimeout(r,2500))]).then(go,go);      // no internet: use what was read before, never keep a child waiting
 }
 function askName(next){
   G.asked=true;                                                  // once per game
   const won=G.bossI>=DESIGN.bosses.length;
   overNext=next;myEntry={hard:!!G.hard,id:(G.hard?'h':'n')+SEASON+[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,'0')).join(''),s:score(),w:won};
-  show('over');$('overTitle').textContent=(won?'🏆 Pobeda! ':G.hp<=0?'😴 Kraj igre! ':'')+'Rezultat: '+nice(myEntry.s);
-  $('overInfo').textContent=(topOf(G.hard)?'Ušao si u '+(G.hard?'hardcore ':'')+'top 15! ':'')+(window.IS_TV?'Upiši ime slovima ispod.':'Dodirni polje i ukucaj ime, ili koristi slova ispod.')+' Svi ga vide.';nameNow='';$('overName').value='';focusI=0;paintFocus();
+  show('over');$('overTitle').textContent=(won?T('🏆 Pobeda! ','🏆 Victory! '):G.hp<=0?T('😴 Kraj igre! ','😴 Game over! '):'')+T('Rezultat: ','Score: ')+nice(myEntry.s);
+  $('overInfo').textContent=(topOf(G.hard)?T('Ušao si u ','You made the ')+(G.hard?'hardcore ':'')+'top 15! ':'')+(window.IS_TV?T('Upiši ime slovima ispod.','Enter your name with the letters below.'):T('Dodirni polje i ukucaj ime, ili koristi slova ispod.','Tap the box and type your name, or use the letters below.'))+T(' Svi ga vide.',' Everyone can see it.');nameNow='';$('overName').value='';focusI=0;paintFocus();
 }
 $('overSkip').onclick=()=>{if(overBusy)return;const f=overNext;overNext=null;f&&f()};
 $('overSave').onclick=()=>{
   if(overBusy||!myEntry)return;
-  const n=nameNow.trim();if(!n){$('overInfo').textContent='Prvo upiši ime.';return}
-  const old=(topOf(myEntry.hard)||[]).find(e=>e.n===n);if(old&&old.s>=myEntry.s){$('overInfo').textContent=n+' već ima bolji rezultat: '+nice(old.s)+'. Upiši drugo ime ili preskoči.';return}
+  const n=nameNow.trim();if(!n){$('overInfo').textContent=T('Prvo upiši ime.','Enter a name first.');return}
+  const old=(topOf(myEntry.hard)||[]).find(e=>e.n===n);if(old&&old.s>=myEntry.s){$('overInfo').textContent=n+T(' već ima bolji rezultat: ',' already has a better score: ')+nice(old.s)+T('. Upiši drugo ime ili preskoči.','. Enter another name or skip.');return}
   $('overName').blur();$('overName').value=n;
-  overBusy=true;$('overInfo').textContent='Čuvam…';
+  overBusy=true;$('overInfo').textContent=T('Čuvam…','Saving…');
   const path='scores/'+myEntry.id+'.json',ok=()=>{overBusy=false;if(G)G.sent=true;const f=overNext;overNext=null;openBoard(f,myEntry.hard)};
-  rateCall(path,{method:'PUT',body:JSON.stringify({n,s:myEntry.s,w:myEntry.w})}).then(ok,err=>rateCall(path).then(d=>{if(!d)throw 0;ok()}).catch(()=>{   // the answer may have been lost: look whether it is there
-    overBusy=false;$('overInfo').textContent=/^40[013]$/.test(err&&err.message)?'Baza je odbila upis (greška '+err.message+').':'Čuvanje nije uspelo. Proveri internet i probaj ponovo.'}));
+  dbCall(path,{method:'PUT',body:JSON.stringify({n,s:myEntry.s,w:myEntry.w})}).then(ok,err=>dbCall(path).then(d=>{if(!d)throw 0;ok()}).catch(()=>{   // the answer may have been lost: look whether it is there
+    overBusy=false;$('overInfo').textContent=/^40[013]$/.test(err&&err.message)?T('Baza je odbila upis (greška ','The list refused the entry (error ')+err.message+').':T('Čuvanje nije uspelo. Proveri internet i probaj ponovo.','Saving failed. Check the internet and try again.')}));
 };
 function openBoard(next,hard){
-  boardHard=!!hard;$('boardTitle').textContent=boardHard?'💀 Hardcore lista':'🏆 Rang lista';$('boardSwap').textContent=boardHard?'🏆 Obična lista':'💀 Hardcore lista';
+  boardHard=!!hard;$('boardTitle').textContent=boardHard?T('💀 Hardcore lista','💀 Hardcore list'):T('🏆 Rang lista','🏆 High scores');$('boardSwap').hidden=false;$('boardSwap').textContent=boardHard?T('🏆 Obična lista','🏆 Normal list'):T('💀 Hardcore lista','💀 Hardcore list');
   const note=boardNote;boardNote='';
-  boardNext=next||(()=>show('menu'));show('board');$('boardList').textContent='';$('boardInfo').textContent='Učitavam…';
-  $('boardBack').textContent=next?'▶ Dalje':'◀ Nazad';
+  boardNext=next||(()=>show('menu'));show('board');$('boardList').textContent='';$('boardInfo').textContent=T('Učitavam…','Loading…');
+  $('boardBack').textContent=next?T('▶ Dalje','▶ Next'):T('◀ Nazad','◀ Back');
   const mine=boardHard;
   loadTop(mine).then(top=>{
     if(mine!==boardHard)return;                                  // the other list was opened meanwhile
     $('boardList').textContent='';
     top.forEach((e,i)=>{const r=document.createElement('div'),a=document.createElement('b'),n=document.createElement('span'),s=document.createElement('b');
       a.textContent=['🥇','🥈','🥉'][i]||i+1+'.';n.textContent=e.n+(e.w?' 👑':'');s.textContent=nice(e.s);if(myEntry&&myEntry.hard===mine&&e.n===nameNow.trim())r.className='me';r.append(a,n,s);$('boardList').appendChild(r)});
-    $('boardInfo').textContent=note||(top.length?(mine?'1 srce · duplo jači bosovi · duplo skuplje moći':'Dino 10 · boss 1.000')+(top.some(e=>e.w)?' · 👑 pobedio T-Reksa':''):'Još nema rezultata. Budi prvi!');
-  }).catch(()=>{if(mine===boardHard)$('boardInfo').textContent=(note?note+' ':'')+'Rang lista trenutno nije dostupna.'});
+    $('boardInfo').textContent=note||(top.length?(mine?T('1 srce · duplo jači bosovi · duplo skuplje moći','1 heart · bosses twice as tough · powers cost double'):T('Dino 10 · boss 1.000','Dino 10 · boss 1,000'))+(top.some(e=>e.w)?T(' · 👑 pobedio T-Reksa',' · 👑 beat the T-Rex'):''):T('Još nema rezultata. Budi prvi!','No scores yet. Be the first!'));
+  }).catch(()=>{if(mine===boardHard)$('boardInfo').textContent=(note?note+' ':'')+T('Rang lista trenutno nije dostupna.','The high score list is not available right now.')});
 }
-$('boardBtn').onclick=()=>{if(!RATE_ON)return elsewhere();myEntry=null;openBoard()};
+$('boardBtn').onclick=()=>{if(!DB_ON)return elsewhere();myEntry=null;openBoard()};
 $('boardSwap').onclick=()=>{const f=boardNext,back=$('boardBack').textContent;openBoard(f,!boardHard);boardNext=f;$('boardBack').textContent=back;focusI=buttons().indexOf($('boardSwap'));paintFocus()};
 $('boardBack').onclick=()=>{const f=boardNext;boardNext=null;(f||(()=>show('menu')))()};
 const NATIVE=()=>typeof Android!=='undefined'&&Android.info;
@@ -884,25 +852,25 @@ function renderVers(){
   const info=versInfo(), box=$('versList');box.innerHTML='';
   const row=(html,cls,fn)=>{const b=document.createElement('button');b.innerHTML=html;if(cls)b.className=cls;b.onclick=fn;box.appendChild(b);return b};
   const cur=info.cur;
-  row('Ugrađena verzija <small>v'+info.app+(cur==='builtin'?' · trenutno igraš':' · dodirni da se vratiš na nju')+'</small>',cur==='builtin'?'cur':'',()=>{if(cur==='builtin')show('menu');else Android.use('builtin')});
+  row(T('Ugrađena verzija','Built-in version')+' <small>v'+info.app+(cur==='builtin'?T(' · trenutno igraš',' · playing now'):T(' · dodirni da se vratiš na nju',' · tap to go back to it'))+'</small>',cur==='builtin'?'cur':'',()=>{if(cur==='builtin')show('menu');else Android.use('builtin')});
   info.list.forEach((v,i)=>{
     const dl=versDl[v.id], mb=v.size?' · '+(v.size/1048576).toFixed(1)+' MB':'';
-    let st=v.have?(cur===v.id?'trenutno igraš':'dodirni da igraš'):(dl&&dl.st==='run'?'preuzimanje '+dl.pct+'%':dl&&dl.st==='err'?'preuzimanje nije uspelo, dodirni da probaš ponovo':'dodirni da preuzmeš'+mb);
+    let st=v.have?(cur===v.id?T('trenutno igraš','playing now'):T('dodirni da igraš','tap to play')):(dl&&dl.st==='run'?T('preuzimanje ','downloading ')+dl.pct+'%':dl&&dl.st==='err'?T('preuzimanje nije uspelo, dodirni da probaš ponovo','download failed, tap to try again'):T('dodirni da preuzmeš','tap to download')+mb);
     const isNew=!v.have&&i===0&&cur!==v.id;
-    const b=row((isNew?'⭐ NOVO · ':'')+'Verzija '+v.id+(v.name?' — '+v.name:'')+'<small>'+st+(v.notes?' · '+v.notes:'')+'</small>',cur===v.id?'cur':isNew?'new':'',()=>{
+    const b=row((isNew?T('⭐ NOVO · ','⭐ NEW · '):'')+T('Verzija ','Version ')+v.id+(T(v.name,v.name_en)?' — '+T(v.name,v.name_en):'')+'<small>'+st+(T(v.notes,v.notes_en)?' · '+T(v.notes,v.notes_en):'')+'</small>',cur===v.id?'cur':isNew?'new':'',()=>{
       if(cur===v.id)return show('menu');
       if(v.have)return Android.use(v.id);
       if(dl&&dl.st==='run')return;
       versDl[v.id]={pct:0,st:'run'};Android.get(v.id);renderVers();
     });
   });
-  if(!info.list.length)$('versInfo').textContent=$('versInfo').textContent||'Još nema drugih verzija.';
+  if(!info.list.length)$('versInfo').textContent=$('versInfo').textContent||T('Još nema drugih verzija.','No other versions yet.');
   focusI=Math.min(focusI,buttons().length-1);paintFocus();
 }
-window.openVersions=()=>{if(!NATIVE())return;show('vers');$('versInfo').textContent='Proveravam nove verzije…';focusI=0;renderVers();Android.refresh()};
+window.openVersions=()=>{if(!NATIVE())return;show('vers');$('versInfo').textContent=T('Proveravam nove verzije…','Checking for new versions…');focusI=0;renderVers();Android.refresh()};
 window.onVers=r=>{
   const n=versInfo().list.length;
-  $('versInfo').textContent=r==='ok'?(n?'Izaberi verziju za igru':'Još nema drugih verzija'):'Nema interneta — prikazane su verzije sačuvane na ovom uređaju';
+  $('versInfo').textContent=r==='ok'?(n?T('Izaberi verziju za igru','Choose a version to play'):T('Još nema drugih verzija','No other versions yet')):T('Nema interneta — prikazane su verzije sačuvane na ovom uređaju','No internet: showing the versions saved on this device');
   if(state==='vers')renderVers();
 };
 window.onDl=(id,pct,st)=>{
@@ -912,16 +880,17 @@ window.onDl=(id,pct,st)=>{
 };
 $('versBtn').onclick=()=>openVersions();
 $('versBack').onclick=()=>show('menu');
-$('versRefresh').onclick=()=>{$('versInfo').textContent='Proveravam nove verzije…';Android.refresh()};
+$('versRefresh').onclick=()=>{$('versInfo').textContent=T('Proveravam nove verzije…','Checking for new versions…');Android.refresh()};
 $('pauseBtn').onclick=e=>{show('paused');e.currentTarget.blur()};
 $('resumeBtn').onclick=()=>show(null);
 const toMenu=()=>{G=null;btnCache.k='';show('menu')};
 $('napAgain').onclick=()=>finish(start);$('napMenu').onclick=()=>finish(toMenu);
 $('menuBtn').onclick=()=>finish(toMenu);$('winMenuBtn').onclick=()=>finish(toMenu);
-function setMuted(m){muted=m;if(m)waveSound(false);$('muteBtn').textContent=m?'🔇':'🔊';$('soundBtn').textContent=m?'🔇 Zvuk: ISKLJUČEN':'🔊 Zvuk: UKLJUČEN';try{localStorage.setItem('vuleMuted',m?'1':'0')}catch(e){}music()}
+function setMuted(m){muted=m;if(m)waveSound(false);$('muteBtn').textContent=m?'🔇':'🔊';soundLabel();try{localStorage.setItem('vuleMuted',m?'1':'0')}catch(e){}music()}
 $('muteBtn').onclick=e=>{setMuted(!muted);e.currentTarget.blur()};
 $('soundBtn').onclick=e=>{setMuted(!muted);e.currentTarget.blur()};        // the same switch on the main screen (works with the TV remote too)
 try{if(localStorage.getItem('vuleMuted')==='1')setMuted(true)}catch(e){}
+setLang(LANG);
 
 // ---------- game rules ----------
 function burst(x,y,col,n=9){for(let i=0;i<n;i++){const a=rand(0,6.28),v=rand(50,170);G.bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(.3,.6),col})}}
@@ -975,8 +944,6 @@ function stepRockets(dt){
   for(const p of G.pops)p.t+=dt;prune(G.pops,p=>p.t<.8);
 }
 const fxFrame=(k,f,x,y,w,h)=>{const A=FX[k];if(!A.img.naturalWidth)return;ctx.imageSmoothingEnabled=true;ctx.drawImage(A.img,f*A.w,0,A.w,A.h,x,y,w,h);ctx.imageSmoothingEnabled=false};
-const fxRing=(k,x,y,rx,ry,a=1,turn=0)=>{const I=FX[k].img;if(!I.naturalWidth)return;ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y);if(turn)ctx.rotate(turn);ctx.imageSmoothingEnabled=true;ctx.drawImage(I,-rx,-ry,rx*2,ry*2);ctx.restore();ctx.imageSmoothingEnabled=false};
-const fxFill=(x,y,R,k)=>{ctx.fillStyle='rgba(255,60,40,.16)';ctx.beginPath();ctx.arc(x,y,R*.9,0,6.29);ctx.fill();ctx.fillStyle='rgba(255,60,40,.3)';ctx.beginPath();ctx.arc(x,y,R*.9*Math.min(1,k),0,6.29);ctx.fill()};      // fills up until the hit
 function fxLane(k,x,L,w){                                          // a painted lane from x to x+L: the round ends keep their shape, only the middle stretches
   const A=FX[k],I=A.img,c=24,e=c*w/A.h;if(!I.naturalWidth)return;ctx.imageSmoothingEnabled=true;
   ctx.drawImage(I,0,0,c,A.h,x,-w/2,e,w);ctx.drawImage(I,c,0,A.w-2*c,A.h,x+e,-w/2,L-2*e,w);ctx.drawImage(I,A.w-c,0,c,A.h,x+L-e,-w/2,e,w);ctx.imageSmoothingEnabled=false;
@@ -990,6 +957,11 @@ function drawRockets(vis){
   }
   ctx.imageSmoothingEnabled=false;
   for(const b of G.booms)fxFrame('boom',Math.min(7,b.t/.075|0),b.x-122,b.y-118,244,244);
+}
+function drawWaveBar(){                                            // above his head: what is left of the 5 seconds
+  const b=G.beam;if(!b)return;const k=Math.max(0,Math.min(1,1-(b.t-WAVE_WIND)/WAVE_TIME)),w=124,x=G.x-w/2,y=G.y-104;
+  ctx.fillStyle='#1b1208';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-4,y-4,w+8,22,8):ctx.rect(x-4,y-4,w+8,22);ctx.fill();ctx.fillStyle='#12384f';ctx.fillRect(x,y,w,14);
+  ctx.fillStyle=k<.25?'#ffd84a':'#4fe3ff';ctx.fillRect(x,y,w*k,14);ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(x,y+2,w*k,4);
 }
 function drawPops(vis){
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
@@ -1058,7 +1030,7 @@ const nearSpot=(d0,d1,m)=>{let x=0,y=0;for(let i=0;i<20;i++){const a=rand(0,6.28
 function randomPower(){                                            // a present: one random power, without choosing
   const pool=POWERS.filter(p=>P(p.id)<p.max&&!(G.hard&&p.id==='heart'));
   if(!pool.length){G.hp=Math.min(G.maxHp,G.hp+1);G.banner='❤️ +1';G.bannerT=2.5;return}
-  const p=pool[Math.random()*pool.length|0];grantPower(p);G.banner=p.name+'!';G.bannerIco={id:p.id,text:G.banner};G.bannerT=3.5;tune([523,659,784,1047,1319]);
+  const p=pool[Math.random()*pool.length|0];grantPower(p);G.banner=nameOf(p)+'!';G.bannerIco={id:p.id,text:G.banner};G.bannerT=3.5;tune([523,659,784,1047,1319]);
 }
 function grantPower(p){
   G.pow[p.id]=P(p.id)+1;
@@ -1068,7 +1040,7 @@ function grantPower(p){
 const evFrame=(k,f,x,y,z)=>{const A=EV[k],h=A.img.naturalHeight;if(!h)return;ctx.imageSmoothingEnabled=true;ctx.drawImage(A.img,f*h,0,h,h,x,y,z,z);ctx.imageSmoothingEnabled=false};
 // Meteor shower: for 15 s rocks fall from the sky; a red circle shows each spot 1.4 s before. They hurt Vuk and the dinos alike.
 const METEOR={time:15,every:.42,warn:1.4,r:66,dmg:5};
-function startMeteor(){G.meteor={t:0,next:.8,n:0,list:[]};G.banner='Meteorska kiša!';G.bannerT=2.5;tune([392,330,262,196])}
+function startMeteor(){G.meteor={t:0,next:.8,n:0,list:[]};G.banner=T('Meteorska kiša!','Meteor shower!');G.bannerT=2.5;tune([392,330,262,196])}
 function stepMeteor(dt){
   const M=G.meteor;M.t+=dt;M.next-=dt;
   if(M.t<METEOR.time&&M.next<=0){
@@ -1090,7 +1062,8 @@ function drawMeteorGround(vis){
   const C=EV.crater,w=150;
   for(const c of G.craters)if(vis(c.x,c.y)&&C.img.naturalWidth){const h=w*C.img.naturalHeight/C.img.naturalWidth;ctx.globalAlpha=Math.min(1,(7-c.t)/1.5);ctx.imageSmoothingEnabled=true;ctx.drawImage(C.img,c.x-w/2,c.y-h/2,w,h);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1}
   if(G.meteor)for(const m of G.meteor.list)if(!m.hit&&vis(m.x,m.y)){
-    fxFill(m.x,m.y,METEOR.r,m.t/METEOR.warn);fxRing('fire',m.x,m.y,METEOR.r*1.19,METEOR.r*1.19,1,m.t*1.2);
+    ctx.fillStyle='rgba(255,60,40,.24)';ctx.strokeStyle='#ff4a36';ctx.lineWidth=5;ctx.beginPath();ctx.arc(m.x,m.y,METEOR.r,0,6.29);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(m.x,m.y,METEOR.r*Math.min(1,m.t/METEOR.warn),0,6.29);ctx.fill();
   }
 }
 function drawMeteors(vis){
@@ -1102,7 +1075,7 @@ function drawMeteors(vis){
 }
 // Thick fog: for 20 s he sees only what is close to him; dinos step out of the fog.
 const FOG_TIME=20, FOG_R=250;
-function startFog(){G.fog={t:0};G.banner='Gusta magla!';G.bannerT=2.5;tune([220,208,196,185])}
+function startFog(){G.fog={t:0};G.banner=T('Gusta magla!','Thick fog!');G.bannerT=2.5;tune([220,208,196,185])}
 let fogCv=null,fogPat=null;
 function drawFog(){                                                // painted small and stretched: soft and cheap, also on a TV
   const f=G.fog;if(!f)return;
@@ -1120,7 +1093,7 @@ function drawFog(){                                                // painted sm
 }
 // Ancient shrine: stay inside the stone circle for 8 s while more dinos come; the reward is a random power. Stepping out does not start it over, the time slowly runs back.
 const SHRINE={need:8,life:32,z:480,rx:178,ry:88};
-function startShrine(){G.shrine={...nearSpot(330,430,260),t:0,p:0,on:false,done:null};G.banner='Drevno svetilište! Stani u krug';G.bannerT=3;tune([330,392,494,659])}
+function startShrine(){G.shrine={...nearSpot(330,430,260),t:0,p:0,on:false,done:null};G.banner=T('Drevno svetilište! Stani u krug','Ancient shrine! Stand in the circle');G.bannerT=3;tune([330,392,494,659])}
 function stepShrine(dt){
   const s=G.shrine;s.t+=dt;
   if(s.done!=null){if((s.done+=dt)>1.6)G.shrine=null;return}
@@ -1134,16 +1107,17 @@ function drawShrine(){                                             // lies on th
   if(s.done==null&&!s.on&&s.t>SHRINE.life-5&&(s.t*6|0)%2)return;     // blinks before it goes away
   ctx.globalAlpha=s.done!=null?Math.max(0,1-Math.max(0,s.done-.6)):Math.min(1,s.t*2);
   evFrame(s.on?'sh1':'sh0',s.t/.12%8|0,s.x-z/2,s.y-z*.6,z);
-  fxRing('teal',s.x,s.y,SHRINE.rx,SHRINE.ry,s.on?1:.5);ctx.globalAlpha=1;
+  ctx.globalAlpha=1;
+  if(s.p>0&&s.done==null){ctx.lineCap='round';ctx.lineWidth=16;ctx.strokeStyle='rgba(10,50,50,.55)';ctx.beginPath();ctx.ellipse(s.x,s.y,SHRINE.rx,SHRINE.ry,0,0,6.29);ctx.stroke();
+    ctx.lineWidth=10;ctx.strokeStyle='#5ff5e0';ctx.beginPath();ctx.ellipse(s.x,s.y,SHRINE.rx,SHRINE.ry,0,-1.571,-1.571+6.283*s.p/SHRINE.need);ctx.stroke();ctx.lineCap='butt'}
 }
 function drawShrineCount(){
   const s=G.shrine;if(!s||s.p<=0||s.done!=null)return;
-  const y=s.y-232,R=66,t=Math.ceil(SHRINE.need-s.p);fxRing('dial',s.x,y,R,R);
-  ctx.lineWidth=R*.115;ctx.strokeStyle='#fff7b0';ctx.beginPath();ctx.arc(s.x,y,R*.775,-1.571,-1.571+6.283*s.p/SHRINE.need);ctx.stroke();      // the time runs round inside the golden frame
-  ctx.font='900 54px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=9;ctx.strokeStyle='#0c3d3d';ctx.fillStyle='#fff';ctx.strokeText(t,s.x,y+3);ctx.fillText(t,s.x,y+3);
+  ctx.font='900 58px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=11;ctx.strokeStyle='#0c3d3d';ctx.fillStyle='#8ffcec';
+  const y=s.y-190,t=Math.ceil(SHRINE.need-s.p);ctx.strokeText(t,s.x,y);ctx.fillText(t,s.x,y);
 }
 // Lost toy chest: 12 toys open it. Inside: a random power and 15 gems. It uses the same place as the egg, so everything that cracks the egg opens it too.
-function startBox(){G.egg={egg:true,box:true,...nearSpot(340,460,120),t:0,hp:12,max:12,hit:0,wob:9,burst:null,r:56};G.banner='Izgubljena kutija igračaka!';G.bannerT=3;tune([523,587,659,784])}
+function startBox(){G.egg={egg:true,box:true,...nearSpot(340,460,120),t:0,hp:12,max:12,hit:0,wob:9,burst:null,r:56};G.banner=T('Izgubljena kutija igračaka!','Lost toy chest!');G.bannerT=3;tune([523,587,659,784])}
 function drawBox(e){
   const o=e.burst!=null,z=o?198:170;                               // the opening pictures show the chest a little smaller, so they are drawn bigger
   shadow(e.x,e.y+50,66);
@@ -1160,7 +1134,7 @@ function startEgg(){
   for(let i=0;i<20;i++){const a=rand(0,6.28),d=rand(380,520);x=G.x+Math.cos(a)*d;y=G.y+Math.sin(a)*d;if(inArena(x,y,120))break}
   x=Math.max(-AX+120,Math.min(AX-120,x));y=Math.max(-AY+120,Math.min(AY-120,y));
   const hp=8+4*P('coco');                                         // more toys in the air, a harder shell
-  G.egg={egg:true,x,y,t:0,hp,max:hp,hit:0,burst:null,r:44};G.banner='Dino jaje!';G.bannerT=2.5;tune([523,659,784]);
+  G.egg={egg:true,x,y,t:0,hp,max:hp,hit:0,burst:null,r:44};G.banner=T('Dino jaje!','Dino egg!');G.bannerT=2.5;tune([523,659,784]);
 }
 function hurtEgg(n){
   const e=G.egg;if(!e||e.burst!=null)return;
@@ -1207,7 +1181,7 @@ function startMini(){
   for(let D=R;!ok&&D>200;D-=60)for(let i=0;i<24&&!ok;i++){const a=rand(0,6.28);x=G.x+Math.cos(a)*D;y=G.y+Math.sin(a)*D;ok=inArena(x,y,60)}
   const hp=d.hp*(G.hard?2:1);
   G.mini={type,mini:true,x,y,hp,max:hp,speed:d.speed,r:d.r,hit:0,face:1,t:0,stun:0,age:0};G.enemies.push(G.mini);
-  G.banner='Mini boss: '+d.name+'!';G.bannerT=3;tune([196,185,196,262]);
+  G.banner='Mini boss: '+nameOf(d)+'!';G.bannerT=3;tune([196,185,196,262]);
 }
 // Swarm: a crowd of small quick dinos appears far away, all in one heap, and runs after Vuk. One hit is enough for each of them.
 const SWARM_FAR=1700;
@@ -1242,7 +1216,7 @@ function startStampede(){
   let dir=Math.random()<.5?-1:1;const D=stampedeFar();
   if(Math.abs(G.x-dir*D)>AX)dir=-dir;                               // come from the side with room
   let tilt=rand(-.3,.3);if(Math.abs(G.y-Math.sin(tilt)*D)>AY-60)tilt=-tilt;
-  G.stampede={t:0,dir,tilt,list:null,rum:0};G.banner='Stampedo!';G.bannerT=STAMPEDE_WARN;
+  G.stampede={t:0,dir,tilt,list:null,rum:0};G.banner=T('Stampedo!','Stampede!');G.bannerT=STAMPEDE_WARN;
 }
 function stepStampede(dt){
   const s=G.stampede;s.t+=dt;s.rum-=dt;
@@ -1286,13 +1260,13 @@ function spawnBoss(){
   if(!inArena(x,y,60)){side=-side;x=G.x+(wide?side*(W/S/2+90):0);y=G.y-(wide?0:side*(H/S/2+90))}   // not through the wall
   x=Math.max(-AX+60,Math.min(AX-60,x));y=Math.max(-AY+60,Math.min(AY-60,y));
   G.boss={type:'boss',kind:d.kind,def:d,x,y,hp:d.hp,speed:d.speed,r:d.r,hit:0,face:1,t:0,cd:3,n:0,wind:0,dash:0,trick:null};
-  G.enemies.push(G.boss);G.banner=d.name+'!';G.bannerT=2.5;tune([196,165,131,98]);
+  G.enemies.push(G.boss);G.banner=nameOf(d)+'!';G.bannerT=2.5;tune([196,165,131,98]);
 }
 function bossDown(e){
   G.boss=null;G.hazards=[];G.rubble=[];G.bossI++;
   G.fallen.push({boss:e.kind,x:e.x,y:e.y,r:e.r,face:e.face,t:0,life:2.4});
   for(let i=0;i<5;i++)burst(e.x+rand(-50,50),e.y+rand(-50,50),['#ffd84a','#ff8fb1','#8ff6ff'][i%3],10);
-  G.banner='⭐ Uspeo si! ⭐';G.bannerT=2.5;tune([523,659,784,1047]);
+  G.banner=T('⭐ Uspeo si! ⭐','⭐ You did it! ⭐');G.bannerT=2.5;tune([523,659,784,1047]);
   if(G.bossI>=DESIGN.bosses.length){G.winAt=G.t+2.2;G.nextBossAt=Infinity;G.safe=99;return}
   G.restFrom=G.t;G.nextBossAt=G.t+DESIGN.bossGap;
   G.hp=G.maxHp;                              // reward: all hearts back
@@ -1368,7 +1342,7 @@ function doTrick(b){
 }
 function bossStep(b,dt){
   const dx=G.x-b.x,dy=G.y-b.y,d=Math.hypot(dx,dy)||1;if(b.slow>0)b.slow-=dt;
-  if(G.hard&&!b.rage&&b.hp<=b.def.hp/2){b.rage=true;G.banner=b.def.name+' je besan!';G.bannerT=2;tune([131,123,117,110]);burst(b.x,b.y,'#ff5a3c',16)}
+  if(G.hard&&!b.rage&&b.hp<=b.def.hp/2){b.rage=true;G.banner=nameOf(b.def)+T(' je besan!',' is angry!');G.bannerT=2;tune([131,123,117,110]);burst(b.x,b.y,'#ff5a3c',16)}
   if(b.stun>0){b.stun-=dt;b.mv=null;b.again=0;return}          // dazed by the roar: stands still, cannot hurt
   if(b.again>0){b.again-=dt;if(b.again<=0)spikeRing(b,b.againOff)}
   if(b.mv){hardStep(b,dt,dx,dy,d);if(!b.up&&Math.hypot(G.x-b.x,G.y-b.y)<b.r+(b.mv&&b.mv.kind==='roll'?14:20))harm(b.x,b.y);return}
@@ -1446,7 +1420,7 @@ function levelUp(){
   const openedAt=performance.now();box.classList.add('wait');setTimeout(()=>box.classList.remove('wait'),600);
   for(const p of picks){
     const b=document.createElement('button');b.className='card';
-    b.innerHTML=`<span class="ico" style="background-image:url(${SCENE.pow.ico[p.id]})"></span><span class="txt">${p.name}<small>${typeof p.tip==='function'?p.tip(P(p.id)):p.tip}</small></span>`;
+    b.innerHTML=`<span class="ico" style="background-image:url(${SCENE.pow.ico[p.id]})"></span><span class="txt">${nameOf(p)}<small>${p.tip(P(p.id))}</small></span>`;
     b.onclick=()=>{
       if(performance.now()-openedAt<600)return;   // stops accidental taps
       grantPower(p);
@@ -1459,11 +1433,11 @@ function levelUp(){
 // the end of a game, lost or won: a moment to look at the picture, then the name for the list comes up by itself
 function endSoon(){const g=G,s=state;setTimeout(()=>{if(G===g&&state===s&&!g.asked)finish(()=>show(s))},1800)}
 function gameOver(){
-  G.hp=0;$('napInfo').textContent=G.popped+' dinosaurusa · '+nice(score())+' poena';
+  G.hp=0;$('napInfo').textContent=G.popped+T(' dinosaurusa · ',' dinosaurs · ')+nice(score())+T(' poena',' points');
   show('nap');tune([523,392,330,262]);endSoon();
 }
 function win(){
-  $('winStars').textContent='⭐'.repeat(3)+'  '+G.popped+' dinosaurusa · '+nice(score())+' poena';
+  $('winStars').textContent='⭐'.repeat(3)+'  '+G.popped+T(' dinosaurusa · ',' dinosaurs · ')+nice(score())+T(' poena',' points');
   show('win');tune([523,659,784,1047,784,1047]);endSoon();
 }
 
@@ -1622,7 +1596,7 @@ function drawHardGround(){                                          // what the 
   for(const h of G.hazards)if(h.kind==='ring'){
     const a0=h.gap+h.half,a1=h.gap-h.half+Math.PI*2;ctx.lineCap='round';
     if(h.t<h.pre){                                                 // the safe way out, shown in green beforehand
-      ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.gap);ctx.globalAlpha=.8+.2*Math.sin(h.t*12);fxLane('safe',158,330,112);ctx.restore();ctx.globalAlpha=1;
+      ctx.fillStyle='rgba(120,255,120,.28)';ctx.beginPath();ctx.moveTo(h.x,h.y);ctx.arc(h.x,h.y,430,h.gap-h.half,h.gap+h.half);ctx.closePath();ctx.fill();
     }else{
       const k=Math.max(0,1-(h.t-h.pre)/(h.delay-h.pre));
       ctx.strokeStyle=`rgba(60,30,10,${.35+.5*k})`;ctx.lineWidth=30;ctx.beginPath();ctx.arc(h.x,h.y,h.r,a0,a1);ctx.stroke();
@@ -1640,7 +1614,8 @@ function drawHardGround(){                                          // what the 
   }
   if(m.kind==='dive'&&(m.ph==='up'||m.ph==='down')){
     const k=m.ph==='down'?1:Math.min(1,m.t/DIVE.up);
-    fxFill(m.sx,m.sy,DIVE.r,k);fxRing('red',m.sx,m.sy,DIVE.r,DIVE.r,m.locked?1:.55);
+    ctx.fillStyle=m.locked?'rgba(255,60,40,.3)':'rgba(255,70,50,.14)';ctx.strokeStyle=m.locked?'#ff3a28':'rgba(255,90,72,.7)';ctx.lineWidth=5;
+    ctx.beginPath();ctx.arc(m.sx,m.sy,DIVE.r,0,6.29);ctx.fill();ctx.stroke();
     ctx.fillStyle='rgba(0,15,0,.45)';ctx.beginPath();ctx.ellipse(m.sx,m.sy,40+45*k,17+18*k,0,0,6.29);ctx.fill();
   }
 }
@@ -1687,7 +1662,9 @@ function draw(){
     for(const r of G.rings){ctx.strokeStyle=`rgba(255,226,90,${1-r.r/r.max})`;ctx.lineWidth=r.w||14;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,6.29);ctx.stroke()}
     drawHardGround();
     for(const h of G.hazards)if(h.kind!=='spike'&&h.kind!=='ring'){       // warning circle that fills up
-      fxFill(h.x,h.y,h.r,h.t/h.delay);fxRing('red',h.x,h.y,h.r,h.r);
+      ctx.fillStyle='rgba(255,70,50,.22)';ctx.strokeStyle='#ff5a48';ctx.lineWidth=5;
+      ctx.beginPath();ctx.arc(h.x,h.y,h.r,0,6.29);ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.arc(h.x,h.y,h.r*Math.min(1,h.t/h.delay),0,6.29);ctx.fill();
     }
     let tn=0;const put=(y,e,b,c)=>{const o=THP[tn]||(THP[tn]={});o.y=y;o.e=e;o.b=b;o.c=c||null;THL[tn++]=o};     // the same few objects every frame
     for(const e of G.enemies)if(e.type==='boss'||vis(e.x,e.y))put(e.y,e,null);
@@ -1769,7 +1746,7 @@ function draw(){
     for(let i=0;i<lf.n;i++){const a=G.t*2.6+i*6.283/lf.n;ctx.save();ctx.translate(G.x+Math.cos(a)*lf.R,G.y+Math.sin(a)*lf.R);ctx.rotate(a+1.57);{const lw=46*lf.k,lh=lw*FX.leaf.h/FX.leaf.w;ctx.drawImage(FX.leaf.img,-lw/2,-lh/2,lw,lh)};ctx.restore()}
     ctx.imageSmoothingEnabled=false;
     for(const b of G.bits)if(vis(b.x,b.y)){ctx.fillStyle=b.col;ctx.fillRect(b.x-4,b.y-4,8,8)}
-    drawPops(vis);drawMeteors(vis);drawShrineCount();
+    drawPops(vis);drawWaveBar();drawMeteors(vis);drawShrineCount();
   }
   ctx.restore();
   if(!G||state==='menu')return;
@@ -1800,7 +1777,7 @@ function hud(){
   if(G.boss){
     bar(bx,by,bw,14,G.boss.hp/G.boss.def.hp,'#ff5a48');
     ctx.font='900 18px ui-rounded,system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#3b2410';ctx.fillStyle='#fff';
-    ctx.strokeText(def.name,W/2,by-16);ctx.fillText(def.name,W/2,by-16);
+    ctx.strokeText(nameOf(def),W/2,by-16);ctx.fillText(nameOf(def),W/2,by-16);
     // little arrow picture at the screen edge when the boss is out of view
     const up=G.boss.up&&G.boss.mv,sx=((up?up.sx:G.boss.x)-G.x)*S+W/2, sy=((up?up.sy:G.boss.y)-G.y)*S+H/2;       // in the sky: points at her shadow
     if(sx<0||sx>W||sy<0||sy>H){const ix=Math.max(34,Math.min(W-34,sx)),iy=Math.max(110,Math.min(H-80,sy));
@@ -1874,14 +1851,14 @@ function waitForAssets(report){
   return Promise.all(ps);
 }
 const LD_BASE=window.LD_BASE||0;
-waitForAssets(f=>{const v=LD_BASE+(1-LD_BASE)*f;$('ldFill').style.width=(v*100).toFixed(0)+'%';$('ldTxt').textContent='Učitavanje… '+(v*100|0)+'%'}).then(()=>{
-  $('ldFill').style.width='100%';$('ldTxt').textContent='Učitavanje… 100%';
+waitForAssets(f=>{const v=LD_BASE+(1-LD_BASE)*f;$('ldFill').style.width=(v*100).toFixed(0)+'%';$('ldTxt').textContent=T('Učitavanje… ','Loading… ')+(v*100|0)+'%'}).then(()=>{
+  $('ldFill').style.width='100%';$('ldTxt').textContent=T('Učitavanje… 100%','Loading… 100%');
   READY=true;
-  setTimeout(()=>{$('loader').classList.add('done');setTimeout(()=>$('loader').remove(),500);go();rateLoad();if(RATE_ON){loadTop(false).catch(()=>{});loadTop(true).catch(()=>{})}},150);
+  setTimeout(()=>{$('loader').classList.add('done');setTimeout(()=>$('loader').remove(),500);go();if(DB_ON){loadTop(false).catch(()=>{});loadTop(true).catch(()=>{})}},150);
 });
 
 Object.assign(window,{padMove,padButton,padBack,appPause});
-const pb=document.getElementById('playBtn');pb.disabled=false;pb.textContent='▶ IGRAJ';
+const pb=document.getElementById('playBtn');pb.disabled=false;hardLabel();
 })();
 </script>
 </body>
