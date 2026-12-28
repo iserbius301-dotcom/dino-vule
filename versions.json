@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.08",
+      "name": "Kraći domet bacanja",
+      "date": "2026-12-28",
+      "file": "v4.08.html",
+      "size": 11705449,
+      "notes": "Vule baca na upola manji domet, igračka staje na prvom pogođenom dinosaurusu"
+    },
+    {
       "id": "4.07",
       "name": "Dino counter",
       "date": "2026-12-28",
@@ -113,5 +121,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.07"
+  "latest": "4.08"
 }
