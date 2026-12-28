@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.09",
+      "name": "Novi šiljak i Korgijev napad",
+      "date": "2026-12-28",
+      "file": "v4.09.html",
+      "size": 11700671,
+      "notes": "Nova slika šiljka prvog bosa i nova animacija Korgijevog napada"
+    },
+    {
       "id": "4.08",
       "name": "Kraći domet bacanja",
       "date": "2026-12-28",
@@ -121,5 +129,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.08"
+  "latest": "4.09"
 }
