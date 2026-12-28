@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.22",
+      "name": "Swarm",
+      "date": "2026-12-28",
+      "file": "v4.22.html",
+      "size": 12655988,
+      "notes": "Novi događaj: gomila malih brzih dinosaurusa juri Vuleta"
+    },
+    {
       "id": "4.21",
       "name": "Podloga iza ograde",
       "date": "2026-12-28",
@@ -225,5 +233,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.21"
+  "latest": "4.22"
 }
