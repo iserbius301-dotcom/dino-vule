@@ -206,6 +206,12 @@ const POWERS = [
   {id:'roar',  ico:'🌟', name:'Super Nova',    tip:'Veći prasak, brže punjenje', max:3},
   {id:'shoes', ico:'👟', name:'Super patike',  tip:'Trči brže', max:3},
   {id:'magnet',ico:'🧲', name:'Magnet za dijamante', tip:'Dijamanti lete do tebe', max:3},
+  {id:'clover',ico:'🍀', name:'Detelina sreće',   tip:n=>`${5*(n+1)}% šanse za dodatni dijamant`, max:4},
+  {id:'tooth', ico:'🦷', name:'T-Reksov zub',     tip:n=>`${5*(n+1)}% šanse za dvostruku štetu`, max:4},
+  {id:'ice',   ico:'❄️', name:'Ledene grudve',    tip:n=>`${5*(n+1)}% šanse da igračka zaledi dinosa`, max:4},
+  {id:'hunter',ico:'🏹', name:'Lovac na bosseve', tip:n=>`+${10*(n+1)}% štete bossevima i mini bossevima`, max:4},
+  {id:'rocket',ico:'🚀', name:'Igračka raketa',   tip:n=>`Sama nađe metu, na svakih ${12-2*n} s`, max:4},
+  {id:'batt',  ico:'🔋', name:'Baterija',         tip:'Svaki dinos puni Mega talas i Super Novu', max:3},
   {id:'heart', ico:'❤️', name:'Dodatno srce',  tip:'Još jedno srce', max:5},
 ];
 const ASSET_IMGS=[];const mkImg=()=>{const i=new Image();ASSET_IMGS.push(i);return i};
@@ -570,7 +576,7 @@ function fresh(){return{
   t:0, x:0, y:0, face:1, moving:false, walk:0,
   hp:HARD?1:DESIGN.hearts, maxHp:HARD?1:DESIGN.hearts, safe:0,
   lv:1, xp:0, need:HARD?12:6, pow:{}, charge:0, beam:null, ready:false,
-  enemies:[], fallen:[], shots:[], gems:[], bits:[], rings:[], buddies:[], discs:[],
+  enemies:[], fallen:[], shots:[], gems:[], bits:[], rings:[], buddies:[], discs:[], rockets:[], booms:[], pops:[], rkIn:2,
   spawnIn:.5, shootIn:.6, throwing:null, roaring:null, nc:0, nready:false, nova:null, fx:[], rubble:[], shake:0, boss:null, nextEventAt:null, stampede:null, egg:null, swarm:null, mini:null, bag:[], bossI:0, nextBossAt:DESIGN.firstBossAt, restFrom:0, hazards:[], winAt:0, popped:0, banner:'', bannerT:0,
 }}
 const P=id=>G.pow[id]||0;
@@ -695,12 +701,12 @@ $('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.26';
+const VERSION='4.27';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 // everything new since 4.0 in one text, by category: a new change is added to its category here (older versions are listed one by one below)
 const NEWS=[
- {c:'⚔️ Vule i moći',n:['Domet bacanja je upola manji: 215 umesto 430','Igračka staje na prvom dinosaurusu kog pogodi, i kad gađa bosa, i ne leti iza svoje mete','Korgi pomagač zamenjuje Dino drugara: baca crveni frizbi na najbližeg dinosaurusa (domet oko 420, šteta 2)','Frizbi se odbija na sledeće dinose; svaki nivo dodaje 2 mete: 1, 3, 5, pa 7','Postoji samo jedan Korgi, najviši nivo je 4']},
+ {c:'⚔️ Vule i moći',n:['Šest novih moći: Detelina sreće, T-Reksov zub, Ledene grudve, Lovac na bosseve, Igračka raketa i Baterija','🍀 Detelina sreće: 5, 10, 15, pa 20% šanse da pobeđeni dinosaurus ispusti još jedan dijamant','🦷 T-Reksov zub: 5, 10, 15, pa 20% šanse da igračka nanese dvostruku štetu','❄️ Ledene grudve: 5, 10, 15, pa 20% šanse da igračka zaledi dinosaurusa na 2 sekunde; boss i mini boss samo uspore na 1 sekundu','🏹 Lovac na bosseve: +10, 20, 30, pa 40% štete bossevima i mini bossevima (igračke, lišće, frizbi i raketa)','🚀 Igračka raketa: na 12, 10, 8, pa 6 sekundi sama nađe metu i eksplodira, šteta 5 svima u blizini; boss joj je uvek prva meta','🔋 Baterija: svaki pobeđeni dinosaurus puni Blast Wave i Super Novu za 0,1, 0,2, pa 0,3 sekunde','Domet bacanja je upola manji: 215 umesto 430','Igračka staje na prvom dinosaurusu kog pogodi, i kad gađa bosa, i ne leti iza svoje mete','Korgi pomagač zamenjuje Dino drugara: baca crveni frizbi na najbližeg dinosaurusa (domet oko 420, šteta 2)','Frizbi se odbija na sledeće dinose; svaki nivo dodaje 2 mete: 1, 3, 5, pa 7','Postoji samo jedan Korgi, najviši nivo je 4']},
  {c:'💀 Hardcore režim',n:['Uključuje se lobanjom u donjem levom uglu menija, a dugme za igru tada pita „Jesi li siguran?“','Vule ima samo jedno srce i nema moći Dodatno srce','Moći su duplo skuplje','Bosovi imaju duplo više života, pa je za svakog potreban ceo Blast Wave','Svaki boss ima nov napad: Šiljko dva talasa šiljaka, Kamenko kotrljanje sa odbijanjem o ogradu, Veliki Tup prsten sa jednim prolazom, Nebeska Kraljica obrušavanje sa neba, Kapetan Rogovi tri zaleta zaredom, a T-Reks Kralj riku od koje padaju stene','Bes: na pola života boss pocrveni i napada oko 30% češće','Svaki nov napad se najavi: crvena staza ili krug pokazuje opasnost, a zeleni prolaz siguran put','Ima svoju rang listu']},
  {c:'🎲 Događaji',n:['Stampedo: jedan veliki i dva mala Centrosaurusa protrče preko ekrana u trouglu. Najave ih poruka i crvena strelica','Stampedo ne može da se povredi ni zaustavi: Vuletu uzima jedno srce, a male dinose zgazi','Dino jaje: stoji u blizini 45 sekundi, puca u tri koraka i iz njega izleti 26 dijamanata. Razbijaju ga igračke, Blast Wave i Super Nova','Swarm: gomila malih brzih dinosaurusa stvori se daleko i juri Vuleta. Dovoljan je po jedan pogodak, a crvena strelica pokazuje odakle dolaze','Mini boss: jedan od tri, Spinosaurus, Carnotaurus ili Styracosaurus, malo veći od ostalih. Treba mu 15 udaraca (30 u hardcore režimu) i ostavlja 5 velikih dijamanata','Dolaze u nasumično vreme između bosova, a nijedan se ne ponavlja dok ne prođu svi']},
  {c:'🏁 Tok igre i poeni',n:['Kad se izgube sva srca, igra je gotova','Poeni: dinosaurus 10, boss 1.000. Vide se u igri gore levo','Brojač pobeđenih dinosaurusa je u donjem levom uglu']},
@@ -923,16 +929,94 @@ function spawn(type){
   if(!ok)return;                                      // squeezed into a corner: try again next time
   G.enemies.push({type,x,y,hp:d.hp,speed:d.speed*rand(.85,1.15),r:d.r,hit:0,face:1,t:rand(0,9)});
 }
+const pop=(x,y,txt)=>{if(G.pops.length<30)G.pops.push({x,y,txt,t:0})};                       // a small sign that floats up and fades
+const plain=(e,dmg)=>e.type==='boss'||e.mini?dmg*(1+.1*P('hunter')):dmg;                      // boss hunter: toys, leaves, frisbee and rocket (not the wave)
+function toyHit(e,dmg){                                            // a thrown toy: may hit twice as hard, may freeze
+  dmg=plain(e,dmg);
+  if(Math.random()<.05*P('tooth')){dmg*=2;pop(e.x,e.y-e.r,'×2');burst(e.x,e.y,'#ffd84a',7);beep(760,.08,'square',.05,300)}
+  hurt(e,dmg);
+  if(e.hp>0&&Math.random()<.05*P('ice')){
+    if(e.type==='boss'||e.mini)e.slow=1;else e.ice=2;              // bosses are only slowed, for one second
+    burst(e.x,e.y,'#bfeeff',8);beep(1500,.12,'triangle',.05,-500);
+  }
+}
+// toy rocket: finds its own target, a boss before anyone else, and blows up on contact
+const ROCKET={r:100,dmg:5,speed:430};
+const rocketTarget=(x,y)=>G.boss&&G.boss.hp>0&&!G.boss.up?G.boss:G.mini&&G.mini.hp>0&&Math.hypot(G.mini.x-x,G.mini.y-y)<1100?G.mini:firstTarget(x,y,700);
+function stepRockets(dt){
+  if(P('rocket')&&!G.winAt&&(G.rkIn-=dt)<=0){
+    const t=rocketTarget(G.x,G.y);
+    if(t){G.rkIn=14-2*P('rocket');G.rockets.push({x:G.x,y:G.y-40,ang:Math.atan2(t.y-G.y+40,t.x-G.x),t:0,tgt:t});beep(200,.4,'sawtooth',.05,500)}
+    else G.rkIn=.2;
+  }
+  for(const k of G.rockets){
+    k.t+=dt;
+    if(!k.tgt||k.tgt.hp<=0||k.tgt.up)k.tgt=rocketTarget(k.x,k.y);
+    const e=k.tgt;
+    if(e){let da=Math.atan2(e.y-k.y,e.x-k.x)-k.ang;da=Math.atan2(Math.sin(da),Math.cos(da));const m=(5+6*k.t)*dt;k.ang+=Math.max(-m,Math.min(m,da))}
+    k.x+=Math.cos(k.ang)*ROCKET.speed*dt;k.y+=Math.sin(k.ang)*ROCKET.speed*dt;
+    if(Math.random()<dt*30)G.bits.push({x:k.x-Math.cos(k.ang)*30,y:k.y-Math.sin(k.ang)*30,vx:rand(-20,20),vy:rand(-20,20),life:.35,col:Math.random()<.5?'#e8e8e8':'#ffb13c'});
+    const only=e&&(e.type==='boss'||e.mini)?e:null;                // on its way to a boss it flies over the small ones
+    let hit=k.t>6;for(const o of G.enemies)if(!hit&&(!only||o===only)&&o.hp>0&&Math.hypot(o.x-k.x,o.y-k.y)<o.r+14)hit=true;
+    if(!hit)continue;
+    k.done=true;G.booms.push({x:k.x,y:k.y,t:0});burst(k.x,k.y,'#ff8a2a',14);beep(110,.35,'sawtooth',.08,-60);
+    for(const o of [...G.enemies])if(o.hp>0&&Math.hypot(o.x-k.x,o.y-k.y)<ROCKET.r+o.r*.5)hurt(o,plain(o,ROCKET.dmg),true);
+  }
+  prune(G.rockets,k=>!k.done);
+  for(const b of G.booms)b.t+=dt;prune(G.booms,b=>b.t<.4);
+  for(const p of G.pops)p.t+=dt;prune(G.pops,p=>p.t<.8);
+}
+const ROCKET_ART=(()=>{const c=document.createElement('canvas');c.width=192;c.height=108;const g=c.getContext('2d');g.lineWidth=7;g.lineJoin='round';g.strokeStyle='#3b2410';
+  const sh=(col,f)=>{g.beginPath();f();g.closePath();g.fillStyle=col;g.fill();g.stroke()};
+  sh('#2f7de0',()=>{g.moveTo(74,30);g.lineTo(34,6);g.lineTo(30,40)});sh('#2f7de0',()=>{g.moveTo(74,78);g.lineTo(34,102);g.lineTo(30,68)});       // fins
+  sh('#ffd84a',()=>g.rect(22,40,18,28));
+  sh('#fff6e2',()=>{g.moveTo(38,28);g.lineTo(120,28);g.quadraticCurveTo(136,54,120,80);g.lineTo(38,80);g.quadraticCurveTo(28,54,38,28)});
+  sh('#e8402c',()=>{g.moveTo(120,28);g.quadraticCurveTo(166,34,184,54);g.quadraticCurveTo(166,74,120,80);g.quadraticCurveTo(134,54,120,28)});
+  sh('#7fd6ff',()=>g.arc(84,54,14,0,6.29));g.fillStyle='#fff';g.beginPath();g.arc(80,49,4,0,6.29);g.fill();return c})();
+function drawRockets(vis){
+  ctx.imageSmoothingEnabled=true;
+  for(const k of G.rockets)if(vis(k.x,k.y)){
+    ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(k.x,k.y+34,26,7,0,0,6.29);ctx.fill();
+    ctx.save();ctx.translate(k.x,k.y);ctx.rotate(k.ang);if(Math.cos(k.ang)<0)ctx.scale(1,-1);
+    const f=22+9*Math.sin(k.t*45);
+    for(const [col,q] of [['#ff6a1c',1],['#ffe36a',.55]]){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(-27,-9*q);ctx.lineTo(-27-f*q,0);ctx.lineTo(-27,9*q);ctx.closePath();ctx.fill()}
+    ctx.drawImage(ROCKET_ART,-36,-20,72,40);ctx.restore();
+  }
+  ctx.imageSmoothingEnabled=false;
+  for(const b of G.booms){const k=b.t/.4,q=ROCKET.r*(1-(1-k)*(1-k));
+    ctx.globalAlpha=(1-k)*.8;ctx.fillStyle='#ff8a2a';ctx.beginPath();ctx.arc(b.x,b.y,q,0,6.29);ctx.fill();ctx.fillStyle='#ffe98a';ctx.beginPath();ctx.arc(b.x,b.y,q*.6,0,6.29);ctx.fill();
+    ctx.globalAlpha=1-k;ctx.lineWidth=7;ctx.strokeStyle='#fff6d8';ctx.beginPath();ctx.arc(b.x,b.y,q,0,6.29);ctx.stroke()}
+  ctx.globalAlpha=1;
+}
+function drawPops(vis){
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  for(const p of G.pops)if(vis(p.x,p.y)){ctx.globalAlpha=Math.min(1,(.8-p.t)*3);ctx.font='900 34px system-ui';const y=p.y-16-50*p.t;
+    ctx.lineWidth=7;ctx.strokeStyle='#3b2410';ctx.fillStyle='#ffd84a';if(p.txt==='×2')ctx.strokeText(p.txt,p.x,y);else{ctx.fillStyle='#fff6d8';ctx.beginPath();ctx.arc(p.x,y,25,0,6.29);ctx.lineWidth=4;ctx.fill();ctx.stroke();ctx.fillStyle='#2f9e2a'}ctx.fillText(p.txt,p.x,y)}
+  ctx.globalAlpha=1;
+}
+function snow(x,y,w){                                             // a frosty patch with snowflakes under a slowed boss
+  ctx.fillStyle='rgba(170,232,255,.45)';ctx.beginPath();ctx.ellipse(x,y,w,w*.36,0,0,6.29);ctx.fill();
+  ctx.font='26px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e9fbff';for(let i=0;i<4;i++){const q=G.t*2+i*1.57;ctx.fillText('❄',x+Math.cos(q)*w,y+Math.sin(q)*w*.3-14)}
+}
+function drawIce(x,y,w,h){                                        // a see-through block of ice around a frozen dino
+  ctx.beginPath();ctx.moveTo(x-w*.42,y);ctx.lineTo(x-w*.5,y-h*.55);ctx.lineTo(x-w*.26,y-h);ctx.lineTo(x+w*.3,y-h*.96);ctx.lineTo(x+w*.5,y-h*.5);ctx.lineTo(x+w*.4,y);ctx.closePath();
+  ctx.fillStyle='rgba(150,225,255,.5)';ctx.fill();ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#e9fbff';ctx.stroke();
+  ctx.lineWidth=5;ctx.lineCap='round';ctx.strokeStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.moveTo(x-w*.3,y-h*.5);ctx.lineTo(x-w*.12,y-h*.8);ctx.moveTo(x-w*.16,y-h*.42);ctx.lineTo(x-w*.06,y-h*.58);ctx.stroke();ctx.lineCap='butt';
+}
 function hurt(e,dmg,quiet){
   if(e.hp<=0)return;
-  e.hp-=dmg;e.hit=.12;
+  e.hp-=dmg;e.hit=.12;if(e.hp<1e-6)e.hp=Math.min(0,e.hp);          // no crumbs left over from +10%
   if(e.hp>0){if(!quiet)beep(220,.05);return}
   G.popped++;
+  if(P('batt')){G.charge=Math.min(waveStats().cd,G.charge+.1*P('batt'));G.nc=Math.min(novaStats().cd,G.nc+.1*P('batt'))}      // battery: every beaten dino fills both abilities a little
   if(e.type==='boss'){burst(e.x,e.y,'#ffd84a',16);bossDown(e);return}
   // regular dinos keel over where they stood, then fade away
   G.fallen.push({type:e.type,x:e.x,y:e.y,r:e.r,face:e.face,scale:e.small?.65:1,t:0,life:FALL_TIME});
   if(G.fallen.length>30)G.fallen.shift();
   beep(rand(500,700),.09,'square',.035,400);
+  if(Math.random()<.05*P('clover')){                              // lucky clover: one more gem, thrown a little to the side
+    const a=rand(0,6.28);G.gems.push({x:e.x,y:e.y,v:DESIGN.enemies[e.type].gem,vx:Math.cos(a)*130,vy:Math.sin(a)*100,fly:.3});pop(e.x,e.y-e.r,'🍀');
+  }
   if(e.mini){                                                    // five big gems hop out in a ring
     tune([523,659,784,1047]);burst(e.x,e.y,'#ffd84a',12);
     for(let i=0;i<5;i++){const a=i*1.257+.3;G.gems.push({x:e.x,y:e.y,v:3,c:i%3,ph:rand(0,8),vx:Math.cos(a)*190,vy:Math.sin(a)*150,fly:.4})}
@@ -1166,7 +1250,7 @@ function doTrick(b){
   b.trick=null;
 }
 function bossStep(b,dt){
-  const dx=G.x-b.x,dy=G.y-b.y,d=Math.hypot(dx,dy)||1;
+  const dx=G.x-b.x,dy=G.y-b.y,d=Math.hypot(dx,dy)||1;if(b.slow>0)b.slow-=dt;
   if(G.hard&&!b.rage&&b.hp<=b.def.hp/2){b.rage=true;G.banner=b.def.name+' je besan!';G.bannerT=2;tune([131,123,117,110]);burst(b.x,b.y,'#ff5a3c',16)}
   if(b.stun>0){b.stun-=dt;b.mv=null;b.again=0;return}          // dazed by the roar: stands still, cannot hurt
   if(b.again>0){b.again-=dt;if(b.again<=0)spikeRing(b,b.againOff)}
@@ -1175,9 +1259,9 @@ function bossStep(b,dt){
   if(b.dash>0){b.dash-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.face=b.vx<0?-1:1}
   else if(b.wind>0){b.wind-=dt;b.face=dx<0?-1:1;if(b.wind<=0)doTrick(b)}
   else if(!b.anim){                                   // stands still until the attack is over
-    const sp=d>560?170:b.speed;              // catches up if he runs far away
+    const sl=b.slow>0?.5:1,sp=(d>560?170:b.speed)*sl;      // half as quick just after a snowball; catches up if he runs far away
     b.x+=dx/d*sp*dt;b.y+=dy/d*sp*dt;b.face=dx<0?-1:1;
-    b.cd-=dt;if(b.cd<=0&&d<430){b.cd=b.def.every*(b.rage?.7:1);startTrick(b)}
+    b.cd-=dt*sl;if(b.cd<=0&&d<430){b.cd=b.def.every*(b.rage?.7:1);startTrick(b)}
   }
   if(d<b.r+20)harm(b.x,b.y);
 }
@@ -1299,8 +1383,9 @@ G.walk=G.moving?G.walk+dt*(G.running?12:8)*(1+P('shoes')*.16):0;
     e.t+=dt;e.hit-=dt;
     if(e.type==='boss'){if(e.hp>0){bossStep(e,dt);if(!e.up)clampArena(e,50)}continue}
     if(e.mini&&e.stun>0){e.stun-=dt;e.t-=dt;continue}                 // stunned by the Super Nova
-    const dx=G.x-e.x,dy=G.y-e.y,d=Math.hypot(dx,dy)||1;
-    e.x+=dx/d*e.speed*dt;e.y+=dy/d*e.speed*dt;e.face=dx<0?-1:1;
+    if(e.ice>0){e.ice-=dt;e.t-=dt;clampArena(e,20);continue}           // frozen by a snowball: stands still and cannot hurt
+    const dx=G.x-e.x,dy=G.y-e.y,d=Math.hypot(dx,dy)||1,v=e.speed*(e.slow>0?.5:1);if(e.slow>0)e.slow-=dt;
+    e.x+=dx/d*v*dt;e.y+=dy/d*v*dt;e.face=dx<0?-1:1;
     if(d<e.r+20&&harm(e.x,e.y)){e.x-=dx/d*110;e.y-=dy/d*110}
     clampArena(e,20);
   }
@@ -1356,7 +1441,7 @@ G.walk=G.moving?G.walk+dt*(G.running?12:8)*(1+P('shoes')*.16):0;
     if(!d.tgt){d.life=0;burst(d.x,d.y,'#ff8a3c',5);continue}
     const dx=d.tgt.x-d.x,dy=d.tgt.y-d.y,dist=Math.hypot(dx,dy)||1,sp=620*dt;
     if(dist<=sp+d.tgt.r*.6){
-      d.x=d.tgt.x;d.y=d.tgt.y;hurt(d.tgt,2);d.hit.push(d.tgt);burst(d.x,d.y,'#ffb35c',5);d.left--;
+      d.x=d.tgt.x;d.y=d.tgt.y;hurt(d.tgt,plain(d.tgt,2));d.hit.push(d.tgt);burst(d.x,d.y,'#ffb35c',5);d.left--;
       if(d.left<=0){d.life=0}else d.tgt=nextTarget(d,330);
     }else{d.x+=dx/dist*sp;d.y+=dy/dist*sp}
   }
@@ -1365,17 +1450,18 @@ G.walk=G.moving?G.walk+dt*(G.running?12:8)*(1+P('shoes')*.16):0;
     const a=G.t*2.6+i*6.283/leaf.n,lx=G.x+Math.cos(a)*leaf.R,ly=G.y+Math.sin(a)*leaf.R;
     for(const e of G.enemies)if(e.hp>0&&e.hit<=-.3&&Math.hypot(e.x-lx,e.y-ly)<e.r+18*leaf.k){
       if(e.type!=='boss'){const dx=e.x-G.x,dy=e.y-G.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*30;e.y+=dy/d*30}
-      hurt(e,leaf.dmg);
+      hurt(e,plain(e,leaf.dmg));
     }
   }
 
+  stepRockets(dt);
   for(const s of G.shots){
     s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;
     if(G.egg&&G.egg.burst==null&&s.life>0&&Math.hypot(G.egg.x-s.x,G.egg.y-s.y)<G.egg.r+s.size/2){hurtEgg(1);s.life=0}
     for(const e of G.enemies){
       if(s.life<=0)break;
       if(e.hp>0&&Math.hypot(e.x-s.x,e.y-s.y)<e.r+s.size/2){
-        hurt(e,s.dmg);s.life=0;                             // the first dino it touches stops the toy
+        toyHit(e,s.dmg);s.life=0;                           // the first dino it touches stops the toy
       }
     }
   }
@@ -1499,6 +1585,8 @@ function draw(){
       if(th.e&&th.e.type!=='boss'){const e=th.e,scale=e.small?.65:1;
         shadow(e.x,e.y+e.r*.9,e.r*1.1);
         drawDino(e.type,'walk',e.t*(e.type==='compy'?14:e.speed/e.r>1.8?9:7)|0,e.x,e.y+e.r*.9,e.face,scale,e.hit>0);
+        if(e.ice>0)drawIce(e.x,e.y+e.r*1.05,e.r*3.7*scale,e.r*2.9*scale);
+        else if(e.slow>0)snow(e.x,e.y+e.r*.9,e.r*1.2);
         if(e.mini&&e.hp>0){const w=86,x=e.x-w/2,y=e.y-e.r*2.15;ctx.fillStyle='#3b2410';ctx.fillRect(x-3,y-3,w+6,14);ctx.fillStyle='#6b1a12';ctx.fillRect(x,y,w,8);ctx.fillStyle='#ff5a3c';ctx.fillRect(x,y,w*Math.max(0,e.hp/e.max),8)}
       }else if(th.e&&th.e.mv)drawHardBoss(th.e);
       else if(th.e){const e=th.e, footY=e.y+e.r*.8, an=e.anim, tall=BOSS[e.kind].h;
@@ -1507,6 +1595,7 @@ function draw(){
           const f=an.t<an.warn?Math.floor(an.t/an.warn*an.hit):an.after?an.hit+Math.floor((an.t-an.warn)/an.after*(8-an.hit)):an.hit;
           drawBoss(e.kind,'attack',f,e.x,footY,e.face,e.hit>0,e.rage);
         }else drawBoss(e.kind,'walk',(e.t*(e.dash>0?18:7)|0)%BOSS[e.kind].walk.n,e.x,footY,e.face,e.hit>0,e.rage);
+        if(e.slow>0)snow(e.x,footY,e.r*1.25);
         if(e.stun>0){ctx.font='44px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffd84a';   // dazed
           for(let i=0;i<3;i++){const q=G.t*5+i*2.09;ctx.fillText('⭐',e.x+Math.cos(q)*48,footY-tall-14+Math.sin(q)*12)}}
         if(e.wind>0){ctx.font='900 54px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=8;ctx.strokeStyle='#3b2410';ctx.fillStyle='#ffd84a';
@@ -1560,12 +1649,13 @@ function draw(){
       const w=50,h=w*SCENE.corgi.disc.h/SCENE.corgi.disc.w,wob=.65+.35*Math.abs(Math.sin(d.t*26));
       ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(d.x,d.y+10,w*.4,6,0,0,6.29);ctx.fill();
       ctx.save();ctx.translate(d.x,d.y-22);ctx.rotate(Math.sin(d.t*9)*.12);ctx.imageSmoothingEnabled=true;ctx.drawImage(DISC_IMG,-w/2,-h*wob/2,w,h*wob);ctx.restore();ctx.imageSmoothingEnabled=false}
-    drawBeam();drawNova();
+    drawRockets(vis);drawBeam();drawNova();
     const lf=leafStats();
     ctx.imageSmoothingEnabled=true;
     for(let i=0;i<lf.n;i++){const a=G.t*2.6+i*6.283/lf.n;ctx.save();ctx.translate(G.x+Math.cos(a)*lf.R,G.y+Math.sin(a)*lf.R);ctx.rotate(a+1.57);ctx.drawImage(LEAF_ART,-23*lf.k,-15*lf.k,46*lf.k,30*lf.k);ctx.restore()}
     ctx.imageSmoothingEnabled=false;
     for(const b of G.bits)if(vis(b.x,b.y)){ctx.fillStyle=b.col;ctx.fillRect(b.x-4,b.y-4,8,8)}
+    drawPops(vis);
   }
   ctx.restore();
   if(!G||state==='menu')return;

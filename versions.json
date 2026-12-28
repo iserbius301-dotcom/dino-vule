@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.27",
+      "name": "Šest novih moći",
+      "date": "2026-12-28",
+      "file": "v4.27.html",
+      "size": 13967664,
+      "notes": "Detelina sreće, T-Reksov zub, Ledene grudve, Lovac na bosseve, Igračka raketa i Baterija"
+    },
+    {
       "id": "4.26",
       "name": "Nova ikonica",
       "date": "2026-12-28",
@@ -265,5 +273,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.26"
+  "latest": "4.27"
 }
