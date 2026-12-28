@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.16",
+      "name": "Top 15 i kucanje imena",
+      "date": "2026-12-28",
+      "file": "v4.16.html",
+      "size": 12299520,
+      "notes": "Rang lista top 15, ime se kuca tastaturom"
+    },
+    {
       "id": "4.15",
       "name": "Jasnija rang lista",
       "date": "2026-12-28",
@@ -177,5 +185,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.15"
+  "latest": "4.16"
 }

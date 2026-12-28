@@ -48,15 +48,16 @@
   #boardBtn{position:absolute;left:14px;bottom:100px;font-size:16px;padding:6px 14px;background:#ffe27a;border:4px solid #ffd84a;box-shadow:0 4px 0 #3b2410}
   #over,#board{gap:min(1.6vh,12px);padding:10px}#over h2,#board h2{font-size:clamp(22px,min(7vw,7vh),40px)}#over p,#board p{margin:0}
   #overName{font:900 clamp(22px,7vh,40px)/1.1 ui-monospace,monospace;letter-spacing:.12em;color:#fff;background:rgba(0,0,0,.35);border:4px solid #ffd84a;border-radius:14px;padding:4px 18px;min-width:min(70vw,360px);min-height:1.2em}
+  #overName{box-sizing:border-box;width:min(80vw,380px);text-align:center;text-transform:uppercase;outline:none}#overName:focus{border-color:#fff}#overName::placeholder{color:rgba(255,255,255,.45);letter-spacing:.03em;text-transform:none}
   #letters{display:grid;grid-template-columns:repeat(11,1fr);gap:min(6px,1vw);width:min(94vw,640px)}
   #letters button{font-size:clamp(16px,4.6vh,26px);padding:0;height:clamp(36px,11vh,54px);border-width:3px;border-radius:12px}
   @media (orientation:portrait){#letters{grid-template-columns:repeat(7,1fr)}#letters button{height:min(12vw,54px);font-size:min(6vw,26px)}}
   .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}#over .row button,#board .row button{font-size:18px;padding:8px 20px}
-  #boardList{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,auto);gap:6px 14px;width:min(94vw,820px)}
+  #boardList{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,auto);grid-auto-columns:minmax(0,1fr);gap:6px 10px;width:min(96vw,1000px)}
   #boardList:empty{display:none}
-  #boardList div{display:flex;gap:10px;align-items:center;background:rgba(18,42,26,.92);border:3px solid #2f6a3f;border-radius:12px;padding:5px 12px;font-size:clamp(15px,4.4vh,22px);font-weight:800;min-width:0}
+  #boardList div{display:flex;gap:10px;align-items:center;background:rgba(18,42,26,.92);border:3px solid #2f6a3f;border-radius:12px;padding:4px 10px;font-size:clamp(14px,min(4.4vh,2vw),22px);font-weight:800;min-width:0}
   #boardList div.me{border-color:#ffd84a;color:#ffd84a}#boardList span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  @media (orientation:portrait){#boardList{grid-auto-flow:row;grid-template-rows:none;width:min(94vw,460px)}}
+  @media (orientation:portrait){#boardList{grid-auto-flow:row;grid-template-rows:none;gap:4px;width:min(94vw,460px)}#boardList div{font-size:clamp(14px,2.1vh,22px);padding:3px 12px}}
   #patchBtn{position:absolute;right:14px;bottom:42px;font-size:16px;padding:6px 14px;background:#ffe27a;border:4px solid #ffd84a;box-shadow:0 4px 0 #3b2410}
   #patchBox{display:flex;flex-direction:column;gap:12px;width:min(760px,92vw);max-height:56vh;overflow:auto;padding:12px 16px}
   #patchBox button.pb{display:block;text-align:left;font-size:17px;line-height:1.4;font-weight:600;padding:12px 18px;border-radius:16px;background:rgba(18,42,26,.92);color:#f2fff0;border:4px solid #ffd84a;box-shadow:0 4px 0 #3b2410;cursor:default}
@@ -134,7 +135,7 @@
 </div>
 <div class="screen" id="patches" hidden><h2>📜 Patch notes</h2><div id="patchBox"></div><div class="row"><button id="patchBack">◀ Nazad</button></div></div>
 <div class="screen" id="rate" hidden><h2>⭐ Oceni igru</h2><p id="rateInfo"></p><div id="stars"></div><div class="row"><button id="rateSend">Pošalji ocenu</button><button id="rateBack">◀ Nazad</button></div><p id="rateNote">Čuvaju se samo broj zvezdica i nasumična oznaka uređaja, bez imena.</p></div>
-<div class="screen" id="over" hidden><h2 id="overTitle"></h2><p id="overInfo"></p><div id="overName"></div><div id="letters"></div><div class="row"><button id="overSave">💾 Sačuvaj</button><button id="overSkip">Preskoči</button></div></div>
+<div class="screen" id="over" hidden><h2 id="overTitle"></h2><p id="overInfo"></p><input id="overName" type="text" maxlength="14" placeholder="Tvoje ime" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Ime za rang listu"><div id="letters"></div><div class="row"><button id="overSave">💾 Sačuvaj</button><button id="overSkip">Preskoči</button></div></div>
 <div class="screen" id="board" hidden><h2>🏆 Rang lista</h2><p id="boardInfo"></p><div id="boardList"></div><div class="row"><button id="boardBack">▶ Dalje</button></div></div>
 <div class="screen" id="vers" hidden><h2>⚙ Verzije</h2><p id="versInfo"></p><div id="versList"></div><div class="row"><button id="versRefresh">↻ Osveži</button><button id="versBack">◀ Nazad</button></div></div>
 <div class="screen" id="levelup" hidden><h2>⭐ Nova moć! ⭐</h2><div class="cards" id="cards"></div></div>
@@ -566,6 +567,7 @@ const keys=new Set();let stick=null;
 const MOVE={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
 addEventListener('keydown',e=>{
   if(state==='over'){                                          // a real keyboard can type the name
+    if(e.target===$('overName')&&!$('overName').readOnly){if(e.key==='Enter'){$('overName').blur();$('overSave').click();e.preventDefault()}return}
     if(e.key==='Backspace'){typeName('⌫');e.preventDefault()}
     else if(e.key==='Enter'){$('overSave').click();e.preventDefault()}
     else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey){typeName(e.key===' '?'␣':e.key);if(e.key===' ')e.preventDefault()}
@@ -658,10 +660,11 @@ $('playBtn').onclick=start;$('againBtn').onclick=()=>finish(start);$('restartBtn
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.15';
+const VERSION='4.16';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 const PATCHES=[
+ {v:'4.16',n:['Rang lista sada prikazuje 15 najboljih, a ime se upisuje ako je rezultat u top 15','Ime se kuca ručno: dodirni polje i koristi tastaturu telefona ili računara; na TV-u se biraju slova džojstikom','Polje za ime je na početku uvek prazno; može i ćirilica, na listi se piše latinicom']},
  {v:'4.15',n:['Kad Vule zaspi, postoji dugme 🏁 Završi igru i upiši rezultat','Ako rezultat ne ide na rang listu, igra kaže zašto (test dugme, manje od 500 poena ili nije u top 10) i pokaže listu','Ako lista ne može da se učita, ime se ipak traži, da se rezultat ne izgubi']},
  {v:'4.14',n:['Ime se na kraju igre upisuje samo ako je rezultat ušao u top 10','Ako ime već ima bolji rezultat na listi, igra to kaže i nudi da se upiše drugo']},
  {v:'4.13',n:['Rang lista 🏆 na glavnom meniju: 10 najboljih rezultata svih igrača preko interneta','Na kraju igre (pobeda, Glavni meni ili Počni ispočetka) upisuje se ime, dodirom, tastaturom ili džojstikom','Poeni: dinosaurus 10, boss 1.000, svaka dremka −500; vide se u igri gore levo','Igre u kojima je korišćeno dugme za testiranje ne ulaze na rang listu','Ocena igre je sada od 1 do 5 zvezdica']},
@@ -746,23 +749,28 @@ const score=()=>G?Math.max(0,G.popped*10+G.bossI*1000-(G.naps||0)*500):0;
 const nice=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.');
 const NAME_MAX=10, LETTERS='ABCČĆDĐEFGHIJKLMNOPQRSŠTUVWXYZŽ';
 let nameNow='', overNext=null, boardNext=null, overBusy=false, myEntry=null;
-try{nameNow=cleanName(localStorage.getItem('vuleName')||'')}catch(e){}
-function cleanName(s){return [...String(s).toUpperCase()].filter(c=>c===' '||/[0-9]/.test(c)||LETTERS.includes(c)).join('').replace(/ {2,}/g,' ').replace(/^ /,'').slice(0,NAME_MAX)}
+const CYR={А:'A',Б:'B',В:'V',Г:'G',Д:'D',Ђ:'Đ',Е:'E',Ж:'Ž',З:'Z',И:'I',Ј:'J',К:'K',Л:'L',Љ:'LJ',М:'M',Н:'N',Њ:'NJ',О:'O',П:'P',Р:'R',С:'S',Т:'T',Ћ:'Ć',У:'U',Ф:'F',Х:'H',Ц:'C',Ч:'Č',Џ:'DŽ',Ш:'Š'};
+function cleanName(s){return [...[...String(s).toUpperCase()].map(c=>CYR[c]||c).join('')].filter(c=>c===' '||/[0-9]/.test(c)||LETTERS.includes(c)).join('').replace(/ {2,}/g,' ').replace(/^ /,'').slice(0,NAME_MAX)}
 function typeName(c){
   if(overBusy)return;
-  nameNow=c==='⌫'?nameNow.slice(0,-1):cleanName(nameNow+(c==='␣'?' ':c));$('overName').textContent=nameNow||'_';
+  nameNow=c==='⌫'?nameNow.slice(0,-1):cleanName(nameNow+(c==='␣'?' ':c));$('overName').value=nameNow;
 }
+$('overName').readOnly=!!window.IS_TV;                           // on a TV the letters below are used, no system keyboard
+$('overName').addEventListener('pointerdown',()=>{$('overName').readOnly=!!window.IS_TV});
+$('overName').addEventListener('input',()=>{if(overBusy)return;nameNow=cleanName($('overName').value)});
+$('overName').addEventListener('blur',()=>{$('overName').value=nameNow});
 for(const c of [...LETTERS,'␣','⌫']){const b=document.createElement('button');b.textContent=c;if(c==='␣')b.setAttribute('aria-label','Razmak');if(c==='⌫')b.setAttribute('aria-label','Obriši');b.onclick=()=>typeName(c);$('letters').appendChild(b)}
-let TOP=null, finishing=false, boardNote='';                                     // the ten best results, one per name, as last read
+const TOP_N=15;
+let TOP=null, finishing=false, boardNote='';                                     // the fifteen best results, one per name, as last read
 function loadTop(){
-  return rateCall('scores.json?orderBy=%22s%22&limitToLast=100').then(d=>{
+  return rateCall('scores.json?orderBy=%22s%22&limitToLast=300').then(d=>{
     const all=Object.entries(d||{}).filter(e=>e[1]&&typeof e[1].s==='number'&&typeof e[1].n==='string').map(([id,v])=>({id,n:cleanName(v.n).trim()||'?',s:v.s,w:v.w===true})).sort((a,b)=>b.s-a.s);
-    const seen=new Set();return TOP=all.filter(e=>!seen.has(e.n)&&seen.add(e.n)).slice(0,10);
+    const seen=new Set();return TOP=all.filter(e=>!seen.has(e.n)&&seen.add(e.n)).slice(0,TOP_N);
   });
 }
-const inTop=s=>TOP.length<10||s>TOP[9].s;
+const inTop=s=>TOP.length<TOP_N||s>TOP[TOP_N-1].s;
 const canScore=()=>RATE_ON&&G&&!G.tested&&!G.sent&&score()>=500;
-// every way out of a game goes through here: a result in the top ten gets a name first, then on to whatever was asked for
+// every way out of a game goes through here: a result in the top fifteen gets a name first, then on to whatever was asked for
 function finish(next){
   if(finishing)return;
   if(!RATE_ON||!G||G.sent||(score()<100&&!G.tested))return next();
@@ -770,22 +778,22 @@ function finish(next){
   const no=why=>{myEntry=null;boardNote='Tvoj rezultat: '+nice(score())+'. '+why;openBoard(next)};
   if(G.tested)return no('Ne upisuje se, jer je korišćeno dugme za testiranje.');
   if(!canScore())return no('Za listu treba bar 500 poena.');
-  const from=state,go=()=>{finishing=false;if(state!==from)return;if(!TOP||inTop(score()))askName(next);else no('Nije ušao u top 10. Probaj opet!')};
+  const from=state,go=()=>{finishing=false;if(state!==from)return;if(!TOP||inTop(score()))askName(next);else no('Nije ušao u top 15. Probaj opet!')};
   finishing=true;Promise.race([loadTop(),new Promise(r=>setTimeout(r,2500))]).then(go,go);      // no internet: use what was read before, never keep a child waiting
 }
 function askName(next){
   const won=G.bossI>=DESIGN.bosses.length;
   overNext=next;myEntry={id:[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,'0')).join(''),s:score(),w:won};
   show('over');$('overTitle').textContent=(won?'🏆 Pobeda! ':'')+'Rezultat: '+nice(myEntry.s);
-  $('overInfo').textContent=(TOP?'Ušao si u top 10! ':'')+'Upiši ime ili nadimak, svi ga vide.';typeName('');
-  const b=buttons();focusI=nameNow?b.indexOf($('overSave')):0;paintFocus();
+  $('overInfo').textContent=(TOP?'Ušao si u top 15! ':'')+(window.IS_TV?'Upiši ime slovima ispod.':'Dodirni polje i ukucaj ime, ili koristi slova ispod.')+' Svi ga vide.';nameNow='';$('overName').value='';focusI=0;paintFocus();
 }
 $('overSkip').onclick=()=>{if(overBusy)return;const f=overNext;overNext=null;f&&f()};
 $('overSave').onclick=()=>{
   if(overBusy||!myEntry)return;
   const n=nameNow.trim();if(!n){$('overInfo').textContent='Prvo upiši ime.';return}
   const old=TOP&&TOP.find(e=>e.n===n);if(old&&old.s>=myEntry.s){$('overInfo').textContent=n+' već ima bolji rezultat: '+nice(old.s)+'. Upiši drugo ime ili preskoči.';return}
-  overBusy=true;$('overInfo').textContent='Čuvam…';try{localStorage.setItem('vuleName',n)}catch(e){}
+  $('overName').blur();$('overName').value=n;
+  overBusy=true;$('overInfo').textContent='Čuvam…';
   const path='scores/'+myEntry.id+'.json',ok=()=>{overBusy=false;if(G)G.sent=true;const f=overNext;overNext=null;openBoard(f)};
   rateCall(path,{method:'PUT',body:JSON.stringify({n,s:myEntry.s,w:myEntry.w})}).then(ok,err=>rateCall(path).then(d=>{if(!d)throw 0;ok()}).catch(()=>{   // the answer may have been lost: look whether it is there
     overBusy=false;$('overInfo').textContent=/^40[013]$/.test(err&&err.message)?'Baza je odbila upis (greška '+err.message+').':'Čuvanje nije uspelo. Proveri internet i probaj ponovo.'}));
