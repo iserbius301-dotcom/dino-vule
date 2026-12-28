@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.33",
+      "name": "Četiri nova dinosaurusa",
+      "date": "2026-12-28",
+      "file": "v4.33.html",
+      "size": 19603184,
+      "notes": "Tvrđi dinosaurusi koji dolaze posle drugog i posle četvrtog bossa",
+      "name_en": "Four new dinosaurs",
+      "notes_en": "Tougher dinosaurs that come after the 2nd and the 4th boss"
+    },
+    {
       "id": "4.32",
       "name": "Muzika za hardcore",
       "date": "2026-12-28",
@@ -327,5 +337,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.32"
+  "latest": "4.33"
 }
