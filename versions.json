@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.05",
+      "name": "Corgi helper",
+      "date": "2026-12-28",
+      "file": "v4.05.html",
+      "size": 11612291,
+      "notes": "Corgi helper replaces the dino buddy, with idle, walk and attack animations"
+    },
+    {
       "id": "4.04",
       "name": "Serbian translation",
       "date": "2026-12-28",
@@ -89,5 +97,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.04"
+  "latest": "4.05"
 }
