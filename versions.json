@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.06",
+      "name": "Corgi throws a bouncing frisbee",
+      "date": "2026-12-28",
+      "file": "v4.06.html",
+      "size": 11704290,
+      "notes": "New corgi animations, ranged frisbee that chains to more dinos, +2 targets per upgrade"
+    },
+    {
       "id": "4.05",
       "name": "Corgi helper",
       "date": "2026-12-28",
@@ -97,5 +105,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.05"
+  "latest": "4.06"
 }
