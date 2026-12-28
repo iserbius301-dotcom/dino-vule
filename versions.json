@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.17",
+      "name": "Kraj igre",
+      "date": "2026-12-28",
+      "file": "v4.17.html",
+      "size": 12299355,
+      "notes": "Kad nestanu srca igra je gotova; bez test dugmadi"
+    },
+    {
       "id": "4.16",
       "name": "Top 15 i kucanje imena",
       "date": "2026-12-28",
@@ -185,5 +193,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.16"
+  "latest": "4.17"
 }

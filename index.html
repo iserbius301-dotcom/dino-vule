@@ -139,8 +139,8 @@
 <div class="screen" id="board" hidden><h2>🏆 Rang lista</h2><p id="boardInfo"></p><div id="boardList"></div><div class="row"><button id="boardBack">▶ Dalje</button></div></div>
 <div class="screen" id="vers" hidden><h2>⚙ Verzije</h2><p id="versInfo"></p><div id="versList"></div><div class="row"><button id="versRefresh">↻ Osveži</button><button id="versBack">◀ Nazad</button></div></div>
 <div class="screen" id="levelup" hidden><h2>⭐ Nova moć! ⭐</h2><div class="cards" id="cards"></div></div>
-<div class="screen" id="paused" hidden><h2>Pauza</h2><button class="big" id="resumeBtn">▶</button><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button id="stampBtn" style="font-size:15px;padding:8px 14px">🦏 Stampedo (test)</button><button id="eggBtn" style="font-size:15px;padding:8px 14px">🥚 Jaje (test)</button></div><button id="skipBtn" style="font-size:18px;padding:10px 24px">⏭ Sledeći boss (za testiranje)</button><button id="restartBtn" style="font-size:18px;padding:10px 24px">Počni ispočetka</button><button id="menuBtn" style="font-size:18px;padding:10px 24px">🏠 Glavni meni</button></div>
-<div class="screen" id="nap" hidden><h2>😴 Vule malo odspava</h2><img class="hero" id="napImg" alt="Vuk spava u dino odelu"><p>Zadržava sve svoje moći.</p><button class="big" id="wakeBtn">⏰ BUDI SE!</button><button id="napEnd" style="font-size:18px;padding:10px 24px" hidden>🏁 Završi igru i upiši rezultat</button></div>
+<div class="screen" id="paused" hidden><h2>Pauza</h2><button class="big" id="resumeBtn">▶</button><button id="restartBtn" style="font-size:18px;padding:10px 24px">Počni ispočetka</button><button id="menuBtn" style="font-size:18px;padding:10px 24px">🏠 Glavni meni</button></div>
+<div class="screen" id="nap" hidden><h2>😴 Kraj igre!</h2><img class="hero" id="napImg" alt="Vuk spava u dino odelu"><p id="napInfo"></p><button class="big" id="napAgain">▶ OPET</button><button id="napMenu" style="font-size:18px;padding:10px 24px">🏠 Glavni meni</button></div>
 <div class="screen" id="win" hidden><h1>🏆<br>Heroj džungle!</h1><img class="hero" id="winImg" alt="Vuk pobednik"><h2 id="winStars"></h2><button class="big" id="againBtn">▶ OPET</button><button id="winMenuBtn" style="font-size:18px;padding:10px 24px">🏠 Glavni meni</button></div>
 
 <script>
@@ -633,6 +633,7 @@ function padBack(){
   if(state==='vers'||state==='patches'||state==='rate'){show('menu');return 'stay'}
   if(state==='play'){show('paused');return 'stay'}
   if(state==='paused'){show(null);return 'stay'}
+  if(state==='nap'){$('napMenu').click();return 'stay'}
   if(state==='over'){$('overSkip').click();return 'stay'}
   if(state==='board'){$('boardBack').click();return 'stay'}
   return state==='menu'?'exit':state==='win'?($('winMenuBtn').click(),'stay'):'stay';
@@ -660,10 +661,11 @@ $('playBtn').onclick=start;$('againBtn').onclick=()=>finish(start);$('restartBtn
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.16';
+const VERSION='4.17';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 const PATCHES=[
+ {v:'4.17',n:['Kad se izgube sva srca, igra je gotova (Vule više ne može da se probudi i nastavi)','Posle kraja igre ili pobede upis imena se otvara sam, ako je rezultat u top 15','Izbačena su dugmad za testiranje iz pauze','Poeni: dinosaurus 10, boss 1.000, više nema oduzimanja za dremku']},
  {v:'4.16',n:['Rang lista sada prikazuje 15 najboljih, a ime se upisuje ako je rezultat u top 15','Ime se kuca ručno: dodirni polje i koristi tastaturu telefona ili računara; na TV-u se biraju slova džojstikom','Polje za ime je na početku uvek prazno; može i ćirilica, na listi se piše latinicom']},
  {v:'4.15',n:['Kad Vule zaspi, postoji dugme 🏁 Završi igru i upiši rezultat','Ako rezultat ne ide na rang listu, igra kaže zašto (test dugme, manje od 500 poena ili nije u top 10) i pokaže listu','Ako lista ne može da se učita, ime se ipak traži, da se rezultat ne izgubi']},
  {v:'4.14',n:['Ime se na kraju igre upisuje samo ako je rezultat ušao u top 10','Ako ime već ima bolji rezultat na listi, igra to kaže i nudi da se upiše drugo']},
@@ -745,7 +747,7 @@ function ratePlayed(){                                            // counts this
   RATE.played=true;rateCall('players/'+RATE.id+'.json',{method:'PUT',body:'true'}).catch(()=>{if(!RATE.known)RATE.played=false});
 }
 // ---------- high scores: a public list in the same database; names are typed by whoever played ----------
-const score=()=>G?Math.max(0,G.popped*10+G.bossI*1000-(G.naps||0)*500):0;
+const score=()=>G?Math.max(0,G.popped*10+G.bossI*1000):0;
 const nice=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.');
 const NAME_MAX=10, LETTERS='ABCČĆDĐEFGHIJKLMNOPQRSŠTUVWXYZŽ';
 let nameNow='', overNext=null, boardNext=null, overBusy=false, myEntry=null;
@@ -769,22 +771,22 @@ function loadTop(){
   });
 }
 const inTop=s=>TOP.length<TOP_N||s>TOP[TOP_N-1].s;
-const canScore=()=>RATE_ON&&G&&!G.tested&&!G.sent&&score()>=500;
+const canScore=()=>RATE_ON&&G&&!G.sent&&score()>=500;
 // every way out of a game goes through here: a result in the top fifteen gets a name first, then on to whatever was asked for
 function finish(next){
   if(finishing)return;
-  if(!RATE_ON||!G||G.sent||(score()<100&&!G.tested))return next();
+  if(!RATE_ON||!G||G.asked||score()<100)return next();
   // a result that does not go on the list says why, instead of silently disappearing
-  const no=why=>{myEntry=null;boardNote='Tvoj rezultat: '+nice(score())+'. '+why;openBoard(next)};
-  if(G.tested)return no('Ne upisuje se, jer je korišćeno dugme za testiranje.');
+  const no=why=>{G.asked=true;myEntry=null;boardNote='Tvoj rezultat: '+nice(score())+'. '+why;openBoard(next)};
   if(!canScore())return no('Za listu treba bar 500 poena.');
   const from=state,go=()=>{finishing=false;if(state!==from)return;if(!TOP||inTop(score()))askName(next);else no('Nije ušao u top 15. Probaj opet!')};
   finishing=true;Promise.race([loadTop(),new Promise(r=>setTimeout(r,2500))]).then(go,go);      // no internet: use what was read before, never keep a child waiting
 }
 function askName(next){
+  G.asked=true;                                                  // once per game
   const won=G.bossI>=DESIGN.bosses.length;
   overNext=next;myEntry={id:[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,'0')).join(''),s:score(),w:won};
-  show('over');$('overTitle').textContent=(won?'🏆 Pobeda! ':'')+'Rezultat: '+nice(myEntry.s);
+  show('over');$('overTitle').textContent=(won?'🏆 Pobeda! ':G.hp<=0?'😴 Kraj igre! ':'')+'Rezultat: '+nice(myEntry.s);
   $('overInfo').textContent=(TOP?'Ušao si u top 15! ':'')+(window.IS_TV?'Upiši ime slovima ispod.':'Dodirni polje i ukucaj ime, ili koristi slova ispod.')+' Svi ga vide.';nameNow='';$('overName').value='';focusI=0;paintFocus();
 }
 $('overSkip').onclick=()=>{if(overBusy)return;const f=overNext;overNext=null;f&&f()};
@@ -806,7 +808,7 @@ function openBoard(next){
     $('boardList').textContent='';
     top.forEach((e,i)=>{const r=document.createElement('div'),a=document.createElement('b'),n=document.createElement('span'),s=document.createElement('b');
       a.textContent=['🥇','🥈','🥉'][i]||i+1+'.';n.textContent=e.n+(e.w?' 👑':'');s.textContent=nice(e.s);if(myEntry&&e.n===nameNow.trim())r.className='me';r.append(a,n,s);$('boardList').appendChild(r)});
-    $('boardInfo').textContent=note||(top.length?'Dino 10 · boss 1.000 · dremka −500'+(top.some(e=>e.w)?' · 👑 pobedio T-Reksa':''):'Još nema rezultata. Budi prvi!');
+    $('boardInfo').textContent=note||(top.length?'Dino 10 · boss 1.000'+(top.some(e=>e.w)?' · 👑 pobedio T-Reksa':''):'Još nema rezultata. Budi prvi!');
   }).catch(()=>{$('boardInfo').textContent=(note?note+' ':'')+'Rang lista trenutno nije dostupna.'});
 }
 $('boardBtn').hidden=!RATE_ON;$('boardBtn').onclick=()=>{myEntry=null;openBoard()};
@@ -851,12 +853,8 @@ $('versRefresh').onclick=()=>{$('versInfo').textContent='Proveravam nove verzije
 $('pauseBtn').onclick=e=>{show('paused');e.currentTarget.blur()};
 $('resumeBtn').onclick=()=>show(null);
 const toMenu=()=>{G=null;btnCache.k='';show('menu')};
+$('napAgain').onclick=()=>finish(start);$('napMenu').onclick=()=>finish(toMenu);
 $('menuBtn').onclick=()=>finish(toMenu);$('winMenuBtn').onclick=()=>finish(toMenu);
-$('eggBtn').onclick=()=>{G.tested=true;if(G&&!G.egg)startEgg();show(null)};
-$('stampBtn').onclick=()=>{G.tested=true;if(G&&!G.stampede)startStampede();show(null)};
-$('skipBtn').onclick=()=>{G.tested=true;if(!G.boss)G.nextBossAt=G.t;else{G.enemies=G.enemies.filter(e=>e!==G.boss);bossDown(G.boss)}if(state==='paused')show(null)};
-$('napEnd').hidden=!RATE_ON;$('napEnd').onclick=()=>finish(toMenu);
-$('wakeBtn').onclick=()=>{G.hazards=[];G.hp=G.maxHp;G.safe=4;blast(260);show(null);tune([392,523,659,784])};
 function setMuted(m){muted=m;if(m)waveSound(false);$('muteBtn').textContent=m?'🔇':'🔊';$('soundBtn').textContent=m?'🔇 Zvuk: ISKLJUČEN':'🔊 Zvuk: UKLJUČEN';try{localStorage.setItem('vuleMuted',m?'1':'0')}catch(e){}music()}
 $('muteBtn').onclick=e=>{setMuted(!muted);e.currentTarget.blur()};
 $('soundBtn').onclick=e=>{setMuted(!muted);e.currentTarget.blur()};        // the same switch on the main screen (works with the TV remote too)
@@ -1113,9 +1111,15 @@ function levelUp(){
   }
   show('levelup');tune([659,784,1047]);
 }
+// the end of a game, lost or won: a moment to look at the picture, then the name for the list comes up by itself
+function endSoon(){const g=G,s=state;setTimeout(()=>{if(G===g&&state===s&&!g.asked)finish(()=>show(s))},1800)}
+function gameOver(){
+  G.hp=0;$('napInfo').textContent=G.popped+' dinosaurusa · '+nice(score())+' poena';
+  show('nap');tune([523,392,330,262]);endSoon();
+}
 function win(){
   $('winStars').textContent='⭐'.repeat(3)+'  '+G.popped+' dinosaurusa · '+nice(score())+' poena';
-  show('win');tune([523,659,784,1047,784,1047]);
+  show('win');tune([523,659,784,1047,784,1047]);endSoon();
 }
 
 function update(dt){
@@ -1246,7 +1250,7 @@ G.walk=G.moving?G.walk+dt*(G.running?12:8)*(1+P('shoes')*.16):0;
 
   if(state!=='play')return;
   if(G.winAt){if(G.t>=G.winAt)win();return}
-  if(G.hp<=0){G.naps=(G.naps||0)+1;show('nap');tune([523,392,330,262])}
+  if(G.hp<=0)gameOver()
   else if(G.xp>=G.need)levelUp();
 }
 
@@ -1448,8 +1452,8 @@ function boot(saved){
   requestAnimationFrame(frame);
 }
 window.claude?.hot?.snapshot?.(()=>{
-  if(!G||G.winAt||state==='menu'||state==='win')return {};
-  const {t,hp,maxHp,lv,xp,need,pow,popped,bossI,nextBossAt,restFrom,naps,tested}=G;return {run:{t,hp:Math.max(1,hp),maxHp,lv,xp,need,pow,popped,bossI,nextBossAt,restFrom,naps,tested}};
+  if(!G||G.winAt||state==='menu'||state==='win'||G.hp<=0)return {};
+  const {t,hp,maxHp,lv,xp,need,pow,popped,bossI,nextBossAt,restFrom}=G;return {run:{t,hp:Math.max(1,hp),maxHp,lv,xp,need,pow,popped,bossI,nextBossAt,restFrom}};
 });
 const go=()=>{window.claude?.hot?.ready?window.claude.hot.ready(d=>boot(d||{})):boot(window.claude?.hot?.data??{})};
 // wait until every picture is decoded and both songs can play, then drop the loading screen
