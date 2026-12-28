@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.34",
+      "name": "Nove rang liste",
+      "date": "2026-12-28",
+      "file": "v4.34.html",
+      "size": 19603184,
+      "notes": "Obe rang liste kreću iz početka",
+      "name_en": "New high score lists",
+      "notes_en": "Both lists start over"
+    },
+    {
       "id": "4.33",
       "name": "Četiri nova dinosaurusa",
       "date": "2026-12-28",
@@ -337,5 +347,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.33"
+  "latest": "4.34"
 }
