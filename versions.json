@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.29",
+      "name": "Nove kartice i slike moći",
+      "date": "2026-12-28",
+      "file": "v4.29.html",
+      "size": 15477479,
+      "notes": "Nacrtane kartice za izbor moći i nova slika za svih 15 moći"
+    },
+    {
       "id": "4.28",
       "name": "Četiri nova događaja",
       "date": "2026-12-28",
@@ -281,5 +289,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.28"
+  "latest": "4.29"
 }
