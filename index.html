@@ -142,8 +142,8 @@
   <button class="art" id="playBtn" disabled>Učitavanje…</button>
   <button id="hardBtn" aria-pressed="false" aria-label="Hardcore režim"><span id="hardTxt"></span></button>
   <div id="menuBtns">
-    <button class="art" id="boardBtn" hidden>🏆 Rang lista</button>
-    <button class="art" id="rateBtn" hidden>⭐ Oceni igru<small id="rateSum"></small></button>
+    <button class="art" id="boardBtn">🏆 Rang lista</button>
+    <button class="art" id="rateBtn">⭐ Oceni igru<small id="rateSum"></small></button>
     <button class="art" id="patchBtn">📜 Patch notes</button>
     <button class="art" id="soundBtn">🔊 Zvuk: UKLJUČEN</button>
     <button class="art" id="versBtn" hidden>⚙ Verzije</button>
@@ -152,7 +152,7 @@
   <p id="howTo">Prevuci prst, koristi strelice ili džojstik da trčiš.</p>
 </div>
 <div class="screen" id="patches" hidden><h2>📜 Patch notes</h2><div id="patchBox"></div><div class="row"><button class="art" id="patchBack">◀ Nazad</button></div></div>
-<div class="screen" id="rate" hidden><h2>⭐ Oceni igru</h2><p id="rateInfo"></p><div id="stars"></div><div class="row"><button class="art" id="rateSend">Pošalji ocenu</button><button class="art" id="rateBack">◀ Nazad</button></div><p id="rateNote">Čuvaju se samo broj zvezdica i nasumična oznaka uređaja, bez imena.</p></div>
+<div class="screen" id="rate" hidden><h2>⭐ Oceni igru</h2><p id="rateInfo"></p><div id="stars"></div><div class="row"><button class="art" id="rateSend">Pošalji ocenu</button><button class="art" id="rateNew" hidden>➕ Novi igrač</button><button class="art" id="rateBack">◀ Nazad</button></div><p id="rateNote">Čuvaju se samo broj zvezdica i nasumična oznaka uređaja, bez imena.</p></div>
 <div class="screen" id="over" hidden><h2 id="overTitle"></h2><p id="overInfo"></p><input id="overName" type="text" maxlength="14" placeholder="Tvoje ime" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Ime za rang listu"><div id="letters"></div><div class="row"><button class="art" id="overSave">💾 Sačuvaj</button><button class="art" id="overSkip">Preskoči</button></div></div>
 <div class="screen" id="board" hidden><h2 id="boardTitle">🏆 Rang lista</h2><p id="boardInfo"></p><div id="boardList"></div><div class="row"><button class="art" id="boardBack">▶ Dalje</button><button class="art" id="boardSwap">💀 Hardcore lista</button></div></div>
 <div class="screen" id="vers" hidden><h2>⚙ Verzije</h2><p id="versInfo"></p><div id="versList"></div><div class="row"><button class="art" id="versRefresh">↻ Osveži</button><button class="art" id="versBack">◀ Nazad</button></div></div>
@@ -694,7 +694,7 @@ $('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.24';
+const VERSION='4.25';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 // everything new since 4.0 in one text, by category: a new change is added to its category here (older versions are listed one by one below)
@@ -703,10 +703,10 @@ const NEWS=[
  {c:'💀 Hardcore režim',n:['Uključuje se lobanjom u donjem levom uglu menija, a dugme za igru tada pita „Jesi li siguran?“','Vule ima samo jedno srce i nema moći Dodatno srce','Moći su duplo skuplje','Bosovi imaju duplo više života, pa je za svakog potreban ceo Blast Wave','Svaki boss ima nov napad: Šiljko dva talasa šiljaka, Kamenko kotrljanje sa odbijanjem o ogradu, Veliki Tup prsten sa jednim prolazom, Nebeska Kraljica obrušavanje sa neba, Kapetan Rogovi tri zaleta zaredom, a T-Reks Kralj riku od koje padaju stene','Bes: na pola života boss pocrveni i napada oko 30% češće','Svaki nov napad se najavi: crvena staza ili krug pokazuje opasnost, a zeleni prolaz siguran put','Ima svoju rang listu']},
  {c:'🎲 Događaji',n:['Stampedo: jedan veliki i dva mala Centrosaurusa protrče preko ekrana u trouglu. Najave ih poruka i crvena strelica','Stampedo ne može da se povredi ni zaustavi: Vuletu uzima jedno srce, a male dinose zgazi','Dino jaje: stoji u blizini 45 sekundi, puca u tri koraka i iz njega izleti 26 dijamanata. Razbijaju ga igračke, Blast Wave i Super Nova','Swarm: gomila malih brzih dinosaurusa stvori se daleko i juri Vuleta. Dovoljan je po jedan pogodak, a crvena strelica pokazuje odakle dolaze','Mini boss: jedan od tri, Spinosaurus, Carnotaurus ili Styracosaurus, malo veći od ostalih. Treba mu 15 udaraca (30 u hardcore režimu) i ostavlja 5 velikih dijamanata','Dolaze u nasumično vreme između bosova, a nijedan se ne ponavlja dok ne prođu svi']},
  {c:'🏁 Tok igre i poeni',n:['Kad se izgube sva srca, igra je gotova','Poeni: dinosaurus 10, boss 1.000. Vide se u igri gore levo','Brojač pobeđenih dinosaurusa je u donjem levom uglu']},
- {c:'🏆 Rang lista i ocene',n:['Rang lista preko interneta: 15 najboljih, posebno za običnu i za hardcore igru','Na kraju igre se upisuje ime ako je rezultat u top 15 i ima bar 500 poena; ako nije, igra kaže zašto','Ime se kuca tastaturom, a na TV-u džojstikom. Može i ćirilica, na listi se piše latinicom','Za svako ime se pamti najbolji rezultat','⭐ Oceni igru: od 1 do 5 zvezdica, jedna ocena po uređaju. Vide se prosek, broj ocena i broj igrača']},
+ {c:'🏆 Rang lista i ocene',n:['Rang lista preko interneta: 15 najboljih, posebno za običnu i za hardcore igru','Na kraju igre se upisuje ime ako je rezultat u top 15 i ima bar 500 poena; ako nije, igra kaže zašto','Ime se kuca tastaturom, a na TV-u džojstikom. Može i ćirilica, na listi se piše latinicom','Za svako ime se pamti najbolji rezultat','Od verzije 4.25 obe rang liste kreću iz početka','⭐ Oceni igru: od 1 do 5 zvezdica. Na istom uređaju može da oceni više igrača, dugmetom ➕ Novi igrač. Vide se prosek, broj ocena i broj igrača']},
  {c:'🎨 Izgled',n:['Ispod i iza kamene ograde se nastavlja ista podloga kao u areni, umesto tamne pozadine','Dijamanti u tri boje, ljubičasti, zeleni i plavi, sa animacijom; vredniji su veći','Korgi ima animacije za mirovanje, hod i napad','Šiljko, prvi boss, baca nove koštane šiljke','Nova dugmad: žuto IGRAJ, kamena u meniju i zlatna u igri']},
  {c:'🎮 Meni i upravljanje',n:['Cela igra je na srpskom, i imena bosova: Šiljko, Kamenko, Veliki Tup, Nebeska Kraljica, Kapetan Rogovi i T-Reks Kralj','Dugmad u meniju su gore levo i sva su iste veličine','U meniju se džojstikom ide u sva četiri smera','Zvuk se isključuje na glavnom meniju i igra to pamti','Patch notes su od verzije 4.0 jedan tekst, podeljen po kategorijama']},
- {c:'🔧 Aplikacija i ispravke',n:['Na Android telefonu dugmad za Blast Wave i Super Novu rade na dodir','Preuzimanje novih verzija troši manje memorije, pa ne puca na slabijim telefonima','Za ocenjivanje u aplikaciji treba APK 4.12 ili noviji']},
+ {c:'🔧 Aplikacija i ispravke',n:['Na Android telefonu dugmad za Blast Wave i Super Novu rade na dodir','Preuzimanje novih verzija troši manje memorije, pa ne puca na slabijim telefonima']},
 ];
 const PATCHES=[
  {v:'3.9',n:['Zid se ne razvlači: slika zida se lepi komad do komada u svojoj pravoj proporciji, a poslednji komad se samo preseče']},
@@ -729,7 +729,13 @@ try{
   if(typeof Android!=='undefined'){if(Android.device)RATE.id=String(Android.device())}      // apps older than 4.12 cannot remember who they are
   else{RATE.id=localStorage.getItem('vuleDevice');if(!RATE.id){RATE.id=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('vuleDevice',RATE.id);if(localStorage.getItem('vuleDevice')!==RATE.id)RATE.id=null}}
 }catch(e){RATE.id=null}
-if(RATE.id&&!/^[A-Za-z0-9-]{8,40}$/.test(RATE.id))RATE.id=null;
+if(RATE.id&&!/^[A-Za-z0-9-]{8,37}$/.test(RATE.id))RATE.id=null;
+RATE.keeps=!!RATE.id;                                             // false: an old app or a private window; it may rate, but is not counted as a player
+if(!RATE.id)RATE.id='t'+Array.from({length:22},()=>'0123456789abcdef'[Math.random()*16|0]).join('');
+RATE.slot=1;RATE.list={};                                         // several people can rate on one phone or TV: the first is the label itself, the others label-2, label-3 ...
+const slotId=n=>RATE.id+(n>1?'-'+n:'');
+function nextSlot(){let n=1;while(n<=9&&slotId(n) in RATE.list)n++;return n}
+
 function rateCall(path,opt){                                      // resolves to the data, or throws
   return Promise.race([fetch(RATE_DB+path,opt).then(r=>{if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json()}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),9000))]);
 }
@@ -738,7 +744,7 @@ function rateLoad(){
   if(!RATE_ON)return Promise.resolve(false);
   return Promise.all([rateCall('ratings.json'),rateCall('players.json?shallow=true')]).then(([r,p])=>{
     const v=Object.entries(r||{}).filter(e=>typeof e[1]==='number'&&e[1]>=1&&e[1]<=5);
-    const own=v.find(e=>e[0]===RATE.id);if(own)RATE.mine=own[1];
+    RATE.list=r||{};if(!RATE.fresh&&slotId(1) in RATE.list){RATE.slot=nextSlot()-1;RATE.mine=RATE.list[slotId(RATE.slot)]}
     RATE.known=true;RATE.played=!!(p&&RATE.id&&p[RATE.id]);
     const n=v.length,avg=n?v.reduce((s,e)=>s+e[1],0)/n:0,pl=Object.keys(p||{}).length;
     RATE.sum=(n?avg.toFixed(1).replace('.',',')+' · ':'')+plural(n,'ocena','ocene','ocena')+' · '+plural(pl,'igrač','igrača','igrača');
@@ -749,27 +755,36 @@ function ratePaint(){
   $('rateSum').textContent=RATE.sum||'';
   const shown=RATE.mine!=null?RATE.mine:RATE.pick;
   [...$('stars').children].forEach((b,i)=>b.classList.toggle('on',shown!=null&&i<shown));
-  $('rateSend').hidden=RATE.mine!=null||!RATE.id;
+  $('rateSend').hidden=RATE.mine!=null;$('rateNew').hidden=RATE.mine==null||nextSlot()>9;
 }
 function rateSay(t){$('rateInfo').textContent=t}
 function rateIntro(){
-  rateSay(!RATE.id?(typeof Android!=='undefined'?'Za ocenjivanje instaliraj najnoviji APK.':'Ovaj pregledač ne pamti podatke, pa ocena ne može da se pošalje.')
-    :RATE.mine!=null?'Hvala! Tvoja ocena: '+RATE.mine+' ★':'Izaberi od 1 do 5 zvezdica, pa pošalji. Ocena se daje samo jednom.');
+  rateSay(RATE.mine!=null?'Hvala! Tvoja ocena: '+RATE.mine+' ★':RATE.fresh?'Novi igrač: izaberi od 1 do 5 zvezdica, pa pošalji.':'Izaberi od 1 do 5 zvezdica, pa pošalji.');
 }
 for(let i=1;i<=5;i++){const b=document.createElement('button');b.textContent='★';b.setAttribute('aria-label',plural(i,'zvezdica','zvezdice','zvezdica'));
-  b.onclick=()=>{if(RATE.mine!=null||!RATE.id||RATE.busy)return;RATE.pick=i;ratePaint();rateSay('Tvoja ocena: '+plural(i,'zvezdica','zvezdice','zvezdica')+'. Pritisni „Pošalji ocenu“.')};$('stars').appendChild(b)}
-$('rateBtn').hidden=!RATE_ON;
-$('rateBtn').onclick=()=>{show('rate');RATE.pick=null;ratePaint();rateIntro();rateLoad().then(ok=>{if(RATE.pick==null&&!RATE.busy){if(ok)rateIntro();else rateSay('Nema interneta. Probaj kasnije.')}})};
+  b.onclick=()=>{if(RATE.mine!=null||RATE.busy)return;RATE.pick=i;ratePaint();rateSay('Tvoja ocena: '+plural(i,'zvezdica','zvezdice','zvezdica')+'. Pritisni „Pošalji ocenu“.')};$('stars').appendChild(b)}
+$('rateNew').onclick=()=>{                                         // somebody else on the same device
+  if(RATE.busy)return;RATE.fresh=true;RATE.slot=nextSlot();RATE.mine=null;RATE.pick=null;ratePaint();rateIntro();focusI=0;paintFocus();
+};
+$('rateBtn').onclick=()=>{if(!RATE_ON)return elsewhere();show('rate');RATE.fresh=false;RATE.pick=null;ratePaint();rateIntro();rateLoad().then(ok=>{if(RATE.pick==null&&!RATE.busy){if(ok)rateIntro();else rateSay('Ocene trenutno ne mogu da se učitaju, ali možeš da pokušaš da pošalješ svoju.')}})};
 $('rateBack').onclick=()=>show('menu');
+function elsewhere(){                                             // this copy of the game has no ratings: link to the one that has
+  show('rate');$('stars').hidden=$('rateSend').hidden=$('rateNew').hidden=$('rateNote').hidden=true;$('rateInfo').textContent='Ocene i rang lista rade na sajtu igre: ';
+  const a=document.createElement('a');a.href='https://iserbius301-dotcom.github.io/dino-vule/';a.target='_blank';a.rel='noopener';a.textContent='iserbius301-dotcom.github.io/dino-vule';a.style.cssText='color:#ffd84a;font-weight:800;user-select:text;-webkit-user-select:text';$('rateInfo').appendChild(a);
+}
 $('rateSend').onclick=()=>{
-  if(RATE.busy||RATE.mine!=null||!RATE.id)return;
+  if(RATE.busy||RATE.mine!=null)return;
   if(RATE.pick==null)return rateSay('Prvo izaberi zvezdice.');
   RATE.busy=true;rateSay('Šaljem…');const n=RATE.pick;
-  rateCall('ratings/'+RATE.id+'.json',{method:'PUT',body:String(n)}).then(()=>{RATE.mine=n;ratePlayed();rateIntro();beep(880,.12,'triangle',.06,200);return rateLoad()},
-    ()=>rateLoad().then(()=>{if(RATE.mine!=null)rateIntro();else rateSay('Slanje nije uspelo. Proveri internet i probaj ponovo.')})).then(()=>{RATE.busy=false;ratePaint();if(state==='rate'){focusI=buttons().length-1;paintFocus()}});
+  const put=tries=>rateCall('ratings/'+slotId(RATE.slot)+'.json',{method:'PUT',body:String(n)}).then(()=>{RATE.list[slotId(RATE.slot)]=n;return true},err=>
+    rateCall('ratings.json').then(r=>{                             // refused or unclear: look what is there, and take the next free place if this one is used
+      RATE.list=r||{};if(slotId(RATE.slot) in RATE.list&&tries>0&&/^40[13]$/.test(err.message)){RATE.slot=nextSlot();return put(tries-1)}
+      if(RATE.list[slotId(RATE.slot)]===n)return true;throw err}));
+  put(3).then(()=>{RATE.mine=n;RATE.fresh=true;ratePlayed();rateIntro();beep(880,.12,'triangle',.06,200);return rateLoad()},
+    err=>rateSay(/^40[013]$/.test(err&&err.message)?'Baza je odbila ocenu (greška '+err.message+').':'Slanje nije uspelo. Proveri internet i probaj ponovo.')).then(()=>{RATE.busy=false;ratePaint();if(state==='rate'){focusI=buttons().length-1;paintFocus()}});
 };
 function ratePlayed(){                                            // counts this device once, the first time someone presses play
-  if(!RATE_ON||!RATE.id||RATE.played)return;
+  if(!RATE_ON||!RATE.keeps||RATE.played)return;
   RATE.played=true;rateCall('players/'+RATE.id+'.json',{method:'PUT',body:'true'}).catch(()=>{if(!RATE.known)RATE.played=false});
 }
 // ---------- high scores: a public list in the same database; names are typed by whoever played ----------
@@ -789,12 +804,13 @@ $('overName').addEventListener('input',()=>{if(overBusy)return;nameNow=cleanName
 $('overName').addEventListener('blur',()=>{$('overName').value=nameNow});
 for(const c of [...LETTERS,'␣','⌫']){const b=document.createElement('button');b.textContent=c;if(c==='␣')b.setAttribute('aria-label','Razmak');if(c==='⌫')b.setAttribute('aria-label','Obriši');b.onclick=()=>typeName(c);$('letters').appendChild(b)}
 const TOP_N=15;
+const SEASON='2';
 const TOPS={};                                                     // the fifteen best results of each list, one per name, as last read
 let finishing=false, boardNote='', boardHard=false;
 const topOf=hard=>TOPS[hard?'h':'n'];
 function loadTop(hard){
-  return rateCall(hard?'scores.json?orderBy=%22%24key%22&startAt=%22h%22':'scores.json?orderBy=%22s%22&limitToLast=300').then(d=>{
-    const all=Object.entries(d||{}).filter(e=>(e[0][0]==='h')===!!hard&&e[1]&&typeof e[1].s==='number'&&typeof e[1].n==='string').map(([id,v])=>({id,n:cleanName(v.n).trim()||'?',s:v.s,w:v.w===true})).sort((a,b)=>b.s-a.s);
+  return rateCall('scores.json?orderBy=%22%24key%22&startAt=%22'+(hard?'h':'n')+SEASON+'%22&endAt=%22'+(hard?'h':'n')+SEASON+'~%22').then(d=>{
+    const all=Object.entries(d||{}).filter(e=>e[0].startsWith((hard?'h':'n')+SEASON)&&e[1]&&typeof e[1].s==='number'&&typeof e[1].n==='string').map(([id,v])=>({id,n:cleanName(v.n).trim()||'?',s:v.s,w:v.w===true})).sort((a,b)=>b.s-a.s);
     const seen=new Set();return TOPS[hard?'h':'n']=all.filter(e=>!seen.has(e.n)&&seen.add(e.n)).slice(0,TOP_N);
   });
 }
@@ -813,7 +829,7 @@ function finish(next){
 function askName(next){
   G.asked=true;                                                  // once per game
   const won=G.bossI>=DESIGN.bosses.length;
-  overNext=next;myEntry={hard:!!G.hard,id:(G.hard?'h':'')+[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,'0')).join(''),s:score(),w:won};
+  overNext=next;myEntry={hard:!!G.hard,id:(G.hard?'h':'n')+SEASON+[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,'0')).join(''),s:score(),w:won};
   show('over');$('overTitle').textContent=(won?'🏆 Pobeda! ':G.hp<=0?'😴 Kraj igre! ':'')+'Rezultat: '+nice(myEntry.s);
   $('overInfo').textContent=(topOf(G.hard)?'Ušao si u '+(G.hard?'hardcore ':'')+'top 15! ':'')+(window.IS_TV?'Upiši ime slovima ispod.':'Dodirni polje i ukucaj ime, ili koristi slova ispod.')+' Svi ga vide.';nameNow='';$('overName').value='';focusI=0;paintFocus();
 }
@@ -842,7 +858,7 @@ function openBoard(next,hard){
     $('boardInfo').textContent=note||(top.length?(mine?'1 srce · duplo jači bosovi · duplo skuplje moći':'Dino 10 · boss 1.000')+(top.some(e=>e.w)?' · 👑 pobedio T-Reksa':''):'Još nema rezultata. Budi prvi!');
   }).catch(()=>{if(mine===boardHard)$('boardInfo').textContent=(note?note+' ':'')+'Rang lista trenutno nije dostupna.'});
 }
-$('boardBtn').hidden=!RATE_ON;$('boardBtn').onclick=()=>{myEntry=null;openBoard()};
+$('boardBtn').onclick=()=>{if(!RATE_ON)return elsewhere();myEntry=null;openBoard()};
 $('boardSwap').onclick=()=>{const f=boardNext,back=$('boardBack').textContent;openBoard(f,!boardHard);boardNext=f;$('boardBack').textContent=back;focusI=buttons().indexOf($('boardSwap'));paintFocus()};
 $('boardBack').onclick=()=>{const f=boardNext;boardNext=null;(f||(()=>show('menu')))()};
 const NATIVE=()=>typeof Android!=='undefined'&&Android.info;

@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.25",
+      "name": "Ocene i nova rang lista",
+      "date": "2026-12-28",
+      "file": "v4.25.html",
+      "size": 13959015,
+      "notes": "Više igrača može da oceni sa istog uređaja; rang liste kreću iz početka"
+    },
+    {
       "id": "4.24",
       "name": "Hardcore bosovi",
       "date": "2026-12-28",
@@ -249,5 +257,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.24"
+  "latest": "4.25"
 }
