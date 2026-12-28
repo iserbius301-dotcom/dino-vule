@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.28",
+      "name": "Četiri nova događaja",
+      "date": "2026-12-28",
+      "file": "v4.28.html",
+      "size": 15004266,
+      "notes": "Meteorska kiša, Gusta magla, Drevno svetilište i Kutija igračaka. Partija traje oko 10 minuta"
+    },
+    {
       "id": "4.27",
       "name": "Šest novih moći",
       "date": "2026-12-28",
@@ -273,5 +281,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.27"
+  "latest": "4.28"
 }
