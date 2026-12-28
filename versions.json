@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.10",
+      "name": "Stampedo",
+      "date": "2026-12-28",
+      "file": "v4.10.html",
+      "size": 11872818,
+      "notes": "Prvi nasumični događaj: Stampedo Centrosaurusa"
+    },
+    {
       "id": "4.09",
       "name": "Novi šiljak i Korgijev napad",
       "date": "2026-12-28",
@@ -129,5 +137,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.09"
+  "latest": "4.10"
 }
