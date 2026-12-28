@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.23",
+      "name": "Mini boss",
+      "date": "2026-12-28",
+      "file": "v4.23.html",
+      "size": 13315975,
+      "notes": "Novi događaj: Spinosaurus, Carnotaurus ili Styracosaurus"
+    },
+    {
       "id": "4.22",
       "name": "Swarm",
       "date": "2026-12-28",
@@ -233,5 +241,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.22"
+  "latest": "4.23"
 }

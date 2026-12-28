@@ -190,6 +190,10 @@ const DESIGN = {
     allo:   {hp:2, speed:68, r:28, from:30, gem:1, name:'Allosaurus'},
     ankylo: {hp:4, speed:36, r:38, from:60, gem:3, name:'Ankylosaurus'},
     compy:  {hp:1, speed:130, r:16, from:1e9, gem:1, name:'Compsognathus'},      // only comes with the Swarm event
+    // mini bosses: one of them comes with the Mini boss event; hp = toy hits
+    spino:  {hp:15, speed:58, r:44, from:1e9, gem:3, mini:true, name:'Spinosaurus'},
+    carno:  {hp:15, speed:74, r:42, from:1e9, gem:3, mini:true, name:'Carnotaurus'},
+    styra:  {hp:15, speed:48, r:46, from:1e9, gem:3, mini:true, name:'Styracosaurus'},
   },
 };
 const POWERS = [
@@ -431,6 +435,7 @@ function stepNova(dt){
       if(Math.hypot(e.x-f.x,e.y-f.y)>f.r+e.r*.5)continue;
       f.hit.add(e);
       if(e.type==='boss'){e.stun=f.stun;e.wind=0;e.dash=0;e.anim=null;e.trick=null;G.hazards=G.hazards.filter(h=>h.kind!=='stomp');burst(e.x,e.y,'#9fe8ff',8)}
+      else if(e.mini){e.stun=f.stun;hurt(e,5,true);burst(e.x,e.y,'#9fe8ff',8)}
       else{hurt(e,9999,true);burst(e.x,e.y,'#bff3ff',4)}
     }
     G.hazards=G.hazards.filter(h=>!((h.kind==='spike'||h.kind==='rock')&&Math.hypot(h.x-f.x,h.y-f.y)<f.r));
@@ -511,7 +516,7 @@ function beamHit(){
     const rx=e.x-o.x,ry=e.y-o.y,k=Math.max(0,Math.min(beamLen(b),rx*dx+ry*dy));
     if(Math.hypot(rx-dx*k,ry-dy*k)<e.r+st.w/2){
       if(b.ticks%3===1)burst(e.x,e.y,'#8ff6ff',e.type==='boss'?6:3);
-      let dmg=e.type==='boss'?(e.def.base||e.def.hp)*st.boss:st.small;
+      let dmg=e.type==='boss'?(e.def.base||e.def.hp)*st.boss:e.mini?.5:st.small;
       if(e.type==='boss'&&e.hp-dmg<e.def.hp*1e-4)dmg=e.hp;      // the last tick finishes it exactly
       hurt(e,dmg,true);
       if(e.hp>0)e.hit=b.ticks%3===1?.07:-.3;                     // a quick white flash now and then, not a constant one
@@ -560,7 +565,7 @@ function fresh(){return{
   hp:HARD?1:DESIGN.hearts, maxHp:HARD?1:DESIGN.hearts, safe:0,
   lv:1, xp:0, need:HARD?12:6, pow:{}, charge:0, beam:null, ready:false,
   enemies:[], fallen:[], shots:[], gems:[], bits:[], rings:[], buddies:[], discs:[],
-  spawnIn:.5, shootIn:.6, throwing:null, roaring:null, nc:0, nready:false, nova:null, fx:[], boss:null, nextEventAt:null, stampede:null, egg:null, swarm:null, bag:[], bossI:0, nextBossAt:DESIGN.firstBossAt, restFrom:0, hazards:[], winAt:0, popped:0, banner:'', bannerT:0,
+  spawnIn:.5, shootIn:.6, throwing:null, roaring:null, nc:0, nready:false, nova:null, fx:[], boss:null, nextEventAt:null, stampede:null, egg:null, swarm:null, mini:null, bag:[], bossI:0, nextBossAt:DESIGN.firstBossAt, restFrom:0, hazards:[], winAt:0, popped:0, banner:'', bannerT:0,
 }}
 const P=id=>G.pow[id]||0;
 function prune(a,keep){let j=0;for(let i=0;i<a.length;i++){const v=a[i];if(keep(v))a[j++]=v}a.length=j;return a}
@@ -684,14 +689,14 @@ $('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.22';
+const VERSION='4.23';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 // everything new since 4.0 in one text, by category: a new change is added to its category here (older versions are listed one by one below)
 const NEWS=[
  {c:'⚔️ Vule i moći',n:['Domet bacanja je upola manji: 215 umesto 430','Igračka staje na prvom dinosaurusu kog pogodi, i kad gađa bosa, i ne leti iza svoje mete','Korgi pomagač zamenjuje Dino drugara: baca crveni frizbi na najbližeg dinosaurusa (domet oko 420, šteta 2)','Frizbi se odbija na sledeće dinose; svaki nivo dodaje 2 mete: 1, 3, 5, pa 7','Postoji samo jedan Korgi, najviši nivo je 4']},
  {c:'💀 Hardcore režim',n:['Uključuje se lobanjom u donjem levom uglu menija, a dugme za igru tada pita „Jesi li siguran?“','Vule ima samo jedno srce i nema moći Dodatno srce','Moći su duplo skuplje','Bosovi imaju duplo više života, pa je za svakog potreban ceo Blast Wave','Ima svoju rang listu']},
- {c:'🎲 Događaji',n:['Stampedo: jedan veliki i dva mala Centrosaurusa protrče preko ekrana u trouglu. Najave ih poruka i crvena strelica','Stampedo ne može da se povredi ni zaustavi: Vuletu uzima jedno srce, a male dinose zgazi','Dino jaje: stoji u blizini 45 sekundi, puca u tri koraka i iz njega izleti 26 dijamanata. Razbijaju ga igračke, Blast Wave i Super Nova','Swarm: gomila malih brzih dinosaurusa stvori se daleko i juri Vuleta. Dovoljan je po jedan pogodak, a crvena strelica pokazuje odakle dolaze','Dolaze u nasumično vreme između bosova, a nijedan se ne ponavlja dok ne prođu svi']},
+ {c:'🎲 Događaji',n:['Stampedo: jedan veliki i dva mala Centrosaurusa protrče preko ekrana u trouglu. Najave ih poruka i crvena strelica','Stampedo ne može da se povredi ni zaustavi: Vuletu uzima jedno srce, a male dinose zgazi','Dino jaje: stoji u blizini 45 sekundi, puca u tri koraka i iz njega izleti 26 dijamanata. Razbijaju ga igračke, Blast Wave i Super Nova','Swarm: gomila malih brzih dinosaurusa stvori se daleko i juri Vuleta. Dovoljan je po jedan pogodak, a crvena strelica pokazuje odakle dolaze','Mini boss: jedan od tri, Spinosaurus, Carnotaurus ili Styracosaurus, malo veći od ostalih. Treba mu 15 udaraca (30 u hardcore režimu) i ostavlja 5 velikih dijamanata','Dolaze u nasumično vreme između bosova, a nijedan se ne ponavlja dok ne prođu svi']},
  {c:'🏁 Tok igre i poeni',n:['Kad se izgube sva srca, igra je gotova','Poeni: dinosaurus 10, boss 1.000. Vide se u igri gore levo','Brojač pobeđenih dinosaurusa je u donjem levom uglu']},
  {c:'🏆 Rang lista i ocene',n:['Rang lista preko interneta: 15 najboljih, posebno za običnu i za hardcore igru','Na kraju igre se upisuje ime ako je rezultat u top 15 i ima bar 500 poena; ako nije, igra kaže zašto','Ime se kuca tastaturom, a na TV-u džojstikom. Može i ćirilica, na listi se piše latinicom','Za svako ime se pamti najbolji rezultat','⭐ Oceni igru: od 1 do 5 zvezdica, jedna ocena po uređaju. Vide se prosek, broj ocena i broj igrača']},
  {c:'🎨 Izgled',n:['Ispod i iza kamene ograde se nastavlja ista podloga kao u areni, umesto tamne pozadine','Dijamanti u tri boje, ljubičasti, zeleni i plavi, sa animacijom; vredniji su veći','Korgi ima animacije za mirovanje, hod i napad','Šiljko, prvi boss, baca nove koštane šiljke','Nova dugmad: žuto IGRAJ, kamena u meniju i zlatna u igri']},
@@ -906,6 +911,11 @@ function hurt(e,dmg,quiet){
   G.fallen.push({type:e.type,x:e.x,y:e.y,r:e.r,face:e.face,scale:e.small?.65:1,t:0,life:FALL_TIME});
   if(G.fallen.length>30)G.fallen.shift();
   beep(rand(500,700),.09,'square',.035,400);
+  if(e.mini){                                                    // five big gems hop out in a ring
+    tune([523,659,784,1047]);burst(e.x,e.y,'#ffd84a',12);
+    for(let i=0;i<5;i++){const a=i*1.257+.3;G.gems.push({x:e.x,y:e.y,v:3,c:i%3,ph:rand(0,8),vx:Math.cos(a)*190,vy:Math.sin(a)*150,fly:.4})}
+    return;
+  }
   G.gems.push({x:e.x,y:e.y,v:DESIGN.enemies[e.type].gem});
 }
 const FALL_TIME=1.1;          // seconds a fallen dino stays on screen
@@ -915,13 +925,14 @@ function harm(fromX,fromY){
   return true;
 }
 // ---------- random events (between bosses, at a different moment in every game) ----------
-const EVENTS={stampede:startStampede, egg:startEgg, swarm:startSwarm};                            // new events are added here
+const EVENTS={stampede:startStampede, egg:startEgg, swarm:startSwarm, mini:startMini};                            // new events are added here
 function stepEvents(dt){
   if(G.nextEventAt==null)G.nextEventAt=G.t+rand(55,110);
   if(G.stampede)stepStampede(dt);
   if(G.egg)stepEgg(dt);
   if(G.swarm)stepSwarm(dt);
-  if(!G.stampede&&!G.egg&&!G.swarm&&G.t>=G.nextEventAt&&!G.boss&&!G.winAt&&G.nextBossAt-G.t>9){
+  if(G.mini&&(G.mini.hp<=0||(G.mini.age+=dt)>50))G.mini=null;                // after 50 s other events may come, even if he still walks about
+  if(!G.stampede&&!G.egg&&!G.swarm&&!G.mini&&G.t>=G.nextEventAt&&!G.boss&&!G.winAt&&G.nextBossAt-G.t>9){
     if(!G.bag.length)G.bag=Object.keys(EVENTS).sort(()=>Math.random()-.5);   // every event once, in random order, before any repeats
     EVENTS[G.bag.pop()]();
     G.nextEventAt=G.t+rand(100,170);
@@ -966,6 +977,15 @@ function drawEggArrow(){                                           // a small eg
   ctx.save();ctx.rotate(a);ctx.beginPath();ctx.arc(0,0,30,.55,5.73);ctx.lineTo(46,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
   ctx.imageSmoothingEnabled=true;ctx.drawImage(I,0,0,h,h,-32,-38,64,64);ctx.imageSmoothingEnabled=false;ctx.restore();
 }
+// Mini boss: one of three, picked at random, a little bigger than the others. Takes 15 toys (30 in hardcore) and leaves 5 big gems.
+function startMini(){
+  const kinds=Object.keys(DESIGN.enemies).filter(k=>DESIGN.enemies[k].mini),type=kinds[Math.random()*kinds.length|0],d=DESIGN.enemies[type];
+  const R=Math.hypot(W,H)/S/2+90;let x=0,y=0,ok=false;
+  for(let D=R;!ok&&D>200;D-=60)for(let i=0;i<24&&!ok;i++){const a=rand(0,6.28);x=G.x+Math.cos(a)*D;y=G.y+Math.sin(a)*D;ok=inArena(x,y,60)}
+  const hp=d.hp*(G.hard?2:1);
+  G.mini={type,mini:true,x,y,hp,max:hp,speed:d.speed,r:d.r,hit:0,face:1,t:0,stun:0,age:0};G.enemies.push(G.mini);
+  G.banner='Mini boss: '+d.name+'!';G.bannerT=3;tune([196,185,196,262]);
+}
 // Swarm: a crowd of small quick dinos appears far away, all in one heap, and runs after Vuk. One hit is enough for each of them.
 const SWARM_FAR=1700;
 function startSwarm(){
@@ -982,14 +1002,14 @@ function stepSwarm(dt){
   if(!s.list.length||s.t>60){G.swarm=null;return}
   if(s.chirp<=0){s.chirp=rand(.18,.4);let near=1e9;for(const e of s.list)near=Math.min(near,Math.hypot(e.x-G.x,e.y-G.y));if(near<900)beep(rand(900,1400),.05,'square',.02,300)}
 }
-function drawSwarmArrow(){                                         // red arrow at the screen edge while the whole heap is still out of sight
-  const s=G.swarm;if(!s||!s.list.length)return;
+function drawDinoArrow(s,type,scale){                              // red arrow at the screen edge while they are still out of sight
+  if(!s||!s.list.length)return;
   let mx=0,my=0;for(const e of s.list){const sx=(e.x-G.x)*S+W/2,sy=(e.y-G.y)*S+H/2;if(sx>0&&sx<W&&sy>0&&sy<H)return;mx+=sx;my+=sy}
   mx/=s.list.length;my/=s.list.length;
   const x=Math.max(60,Math.min(W-60,mx)),y=Math.max(120,Math.min(H-120,my)),p=1+.12*Math.sin(s.t*12);
   ctx.save();ctx.translate(x,y);ctx.scale(p,p);
   ctx.save();ctx.rotate(Math.atan2(my-y,mx-x));ctx.beginPath();ctx.arc(0,0,32,.6,5.68);ctx.lineTo(50,0);ctx.closePath();ctx.lineJoin='round';ctx.lineWidth=9;ctx.strokeStyle='#3b0a06';ctx.stroke();ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.stroke();ctx.fillStyle='#ff2a1c';ctx.fill();ctx.restore();
-  drawDino('compy','walk',s.t*12|0,0,24,mx<W/2?1:-1,.75);ctx.restore();
+  drawDino(type,'walk',s.t*12|0,0,24,mx<W/2?1:-1,scale);ctx.restore();
 }
 // Stampede: one big and two small Centrosaurus charge across the screen in a triangle. They cannot be hurt or stopped;
 // they cost Vuk one heart and flatten every small dino in their way.
@@ -1200,6 +1220,7 @@ G.walk=G.moving?G.walk+dt*(G.running?12:8)*(1+P('shoes')*.16):0;
   for(const e of G.enemies){
     e.t+=dt;e.hit-=dt;
     if(e.type==='boss'){if(e.hp>0){bossStep(e,dt);clampArena(e,50)}continue}
+    if(e.mini&&e.stun>0){e.stun-=dt;e.t-=dt;continue}                 // stunned by the Super Nova
     const dx=G.x-e.x,dy=G.y-e.y,d=Math.hypot(dx,dy)||1;
     e.x+=dx/d*e.speed*dt;e.y+=dy/d*e.speed*dt;e.face=dx<0?-1:1;
     if(d<e.r+20&&harm(e.x,e.y)){e.x-=dx/d*110;e.y-=dy/d*110}
@@ -1354,6 +1375,7 @@ function draw(){
       if(th.e&&th.e.type!=='boss'){const e=th.e,scale=e.small?.65:1;
         shadow(e.x,e.y+e.r*.9,e.r*1.1);
         drawDino(e.type,'walk',e.t*(e.type==='compy'?14:e.speed/e.r>1.8?9:7)|0,e.x,e.y+e.r*.9,e.face,scale,e.hit>0);
+        if(e.mini&&e.hp>0){const w=86,x=e.x-w/2,y=e.y-e.r*2.15;ctx.fillStyle='#3b2410';ctx.fillRect(x-3,y-3,w+6,14);ctx.fillStyle='#6b1a12';ctx.fillRect(x,y,w,8);ctx.fillStyle='#ff5a3c';ctx.fillRect(x,y,w*Math.max(0,e.hp/e.max),8)}
       }else if(th.e){const e=th.e, footY=e.y+e.r*.8, an=e.anim, tall=BOSS[e.kind].h;
         shadow(e.x,footY,e.r*1.25);
         if(an){
@@ -1458,7 +1480,7 @@ function hud(){
     ctx.font='900 24px ui-rounded,system-ui';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle='#3b2410';ctx.fillStyle='#fff';
     ctx.strokeText('× '+G.popped,ix+30,cy+1);ctx.fillText('× '+G.popped,ix+30,cy+1);ctx.textBaseline='alphabetic';
   }
-  drawStampedeArrow();drawEggArrow();drawSwarmArrow();
+  drawStampedeArrow();drawEggArrow();drawDinoArrow(G.swarm,'compy',.75);if(G.mini)drawDinoArrow({t:G.mini.age,list:[G.mini]},G.mini.type,.36);
   if(G.bannerT>0){ctx.font='900 40px ui-rounded,system-ui';ctx.lineWidth=8;ctx.strokeStyle='#3b2410';ctx.fillStyle='#ffd84a';
     ctx.textAlign='center';ctx.strokeText(G.banner,W/2,H*.22,W-24);ctx.fillText(G.banner,W/2,H*.22,W-24)}
 }
