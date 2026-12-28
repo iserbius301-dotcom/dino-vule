@@ -474,19 +474,17 @@ function drawWalls(g,vw,vh){
     WALL_RV=document.createElement('canvas');WALL_RV.width=SCENE.wallH;WALL_RV.height=SCENE.wallW;const x=WALL_RV.getContext('2d');
     x.translate(WALL_RV.width,0);x.rotate(Math.PI/2);x.drawImage(WALL_IMG,0,0);
   }
-  // each side of the arena is the fence picture laid piece after piece, never stretched; it stands on the edge of the grass and nothing can cross it
+  // soft shadow on the grass along the inside of the fence, reaching a little under it
+  const U=16,D=70,sh=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const gr=ctx.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'rgba(0,0,0,.4)');gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(rx,ry,rw,rh)};
+  if(T<-AY+D)sh(0,-AY,0,-AY+D,-AX-U,-AY-U,ARENA_W+U*2,D+U);if(B>AY-D)sh(0,AY,0,AY-D,-AX-U,AY-D,ARENA_W+U*2,D+U);
+  if(L<-AX+D)sh(-AX,0,-AX+D,0,-AX-U,-AY-U,D+U,ARENA_H+U*2);if(R>AX-D)sh(AX,0,AX-D,0,AX-D,-AY-U,D+U,ARENA_H+U*2);
+  // each side is the fence picture laid piece after piece, never stretched and never cut: pieces overlap a little, and the last one
+  // is moved back so that it ends exactly at the corner. It stands on the edge of the arena and nothing can cross it
   ctx.imageSmoothingEnabled=true;
-  const hb=[[-AX-WALL_T,-AY-WALL_T,ARENA_W+WALL_T*2,WALL_T],[-AX-WALL_T,AY,ARENA_W+WALL_T*2,WALL_T]], vb=[[-AX-WALL_T,-AY,WALL_T,ARENA_H],[AX,-AY,WALL_T,ARENA_H]];
-  const tw=WALL_T*SCENE.wallW/SCENE.wallH;                         // length of one fence piece at its natural proportions
-  for(const [x,y,w,h] of hb)if(x<R&&x+w>L&&y<B&&y+h>T){           // pieces laid one after another along the side (the last one is cut off)
-    for(let px=x+Math.floor(Math.max(0,L-x)/tw)*tw;px<Math.min(x+w,R);px+=tw){const len=Math.min(tw,x+w-px);ctx.drawImage(WALL_IMG,0,0,SCENE.wallW*len/tw,SCENE.wallH,px,y,len,h)}}
-  for(const [x,y,w,h] of vb)if(x<R&&x+w>L&&y<B&&y+h>T){
-    for(let py=y+Math.floor(Math.max(0,T-y)/tw)*tw;py<Math.min(y+h,B);py+=tw){const len=Math.min(tw,y+h-py);ctx.drawImage(WALL_RV,0,0,SCENE.wallH,SCENE.wallW*len/tw,x,py,w,len)}}
-  // soft shadow on the grass along the fence
-  ctx.save();ctx.beginPath();ctx.rect(-AX,-AY,ARENA_W,ARENA_H);ctx.clip();
-  const sh=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const gr=ctx.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'rgba(0,0,0,.4)');gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(rx,ry,rw,rh)};
-  sh(0,-AY,0,-AY+70,-AX,-AY,ARENA_W,70);sh(0,AY,0,AY-70,-AX,AY-70,ARENA_W,70);sh(-AX,0,-AX+70,0,-AX,-AY,70,ARENA_H);sh(AX,0,AX-70,0,AX-70,-AY,70,ARENA_H);
-  ctx.restore();
+  const tw=WALL_T*SCENE.wallW/SCENE.wallH, step=tw-8;               // length of one piece at its natural proportions
+  const row=(from,to,a,b,put)=>{for(let p=from;;p+=step){const last=p+tw>=to,q=last?to-tw:p;if(q<b&&q+tw>a)put(q);if(last)break}};
+  for(const x of [-AX-WALL_T,AX])if(x<R&&x+WALL_T>L)row(-AY-20,AY+20,T,B,q=>ctx.drawImage(WALL_RV,x,q,WALL_T,tw));
+  for(const y of [-AY-WALL_T,AY])if(y<B&&y+WALL_T>T)row(-AX-WALL_T,AX+WALL_T,L,R,q=>ctx.drawImage(WALL_IMG,q,y,tw,WALL_T));
 }
 function drawNova(){
   const A=ANIM.novaring;if(!A.img.complete||!A.img.width)return;
@@ -685,7 +683,7 @@ $('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.20';
+const VERSION='4.21';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 // everything new since 4.0 in one text, by category: a new change is added to its category here (older versions are listed one by one below)
@@ -695,7 +693,7 @@ const NEWS=[
  {c:'🎲 Događaji',n:['Stampedo: jedan veliki i dva mala Centrosaurusa protrče preko ekrana u trouglu. Najave ih poruka i crvena strelica','Stampedo ne može da se povredi ni zaustavi: Vuletu uzima jedno srce, a male dinose zgazi','Dino jaje: stoji u blizini 45 sekundi, puca u tri koraka i iz njega izleti 26 dijamanata. Razbijaju ga igračke, Blast Wave i Super Nova','Dolaze u nasumično vreme između bosova, a nijedan se ne ponavlja dok ne prođu svi']},
  {c:'🏁 Tok igre i poeni',n:['Kad se izgube sva srca, igra je gotova','Poeni: dinosaurus 10, boss 1.000. Vide se u igri gore levo','Brojač pobeđenih dinosaurusa je u donjem levom uglu']},
  {c:'🏆 Rang lista i ocene',n:['Rang lista preko interneta: 15 najboljih, posebno za običnu i za hardcore igru','Na kraju igre se upisuje ime ako je rezultat u top 15 i ima bar 500 poena; ako nije, igra kaže zašto','Ime se kuca tastaturom, a na TV-u džojstikom. Može i ćirilica, na listi se piše latinicom','Za svako ime se pamti najbolji rezultat','⭐ Oceni igru: od 1 do 5 zvezdica, jedna ocena po uređaju. Vide se prosek, broj ocena i broj igrača']},
- {c:'🎨 Izgled',n:['Dijamanti u tri boje, ljubičasti, zeleni i plavi, sa animacijom; vredniji su veći','Korgi ima animacije za mirovanje, hod i napad','Šiljko, prvi boss, baca nove koštane šiljke','Nova dugmad: žuto IGRAJ, kamena u meniju i zlatna u igri']},
+ {c:'🎨 Izgled',n:['Ispod i iza kamene ograde se nastavlja ista podloga kao u areni, umesto tamne pozadine','Dijamanti u tri boje, ljubičasti, zeleni i plavi, sa animacijom; vredniji su veći','Korgi ima animacije za mirovanje, hod i napad','Šiljko, prvi boss, baca nove koštane šiljke','Nova dugmad: žuto IGRAJ, kamena u meniju i zlatna u igri']},
  {c:'🎮 Meni i upravljanje',n:['Cela igra je na srpskom, i imena bosova: Šiljko, Kamenko, Veliki Tup, Nebeska Kraljica, Kapetan Rogovi i T-Reks Kralj','Dugmad u meniju su gore levo i sva su iste veličine','U meniju se džojstikom ide u sva četiri smera','Zvuk se isključuje na glavnom meniju i igra to pamti','Patch notes su od verzije 4.0 jedan tekst, podeljen po kategorijama']},
  {c:'🔧 Aplikacija i ispravke',n:['Na Android telefonu dugmad za Blast Wave i Super Novu rade na dodir','Preuzimanje novih verzija troši manje memorije, pa ne puca na slabijim telefonima','Za ocenjivanje u aplikaciji treba APK 4.12 ili noviji']},
 ];
@@ -1298,13 +1296,7 @@ function draw(){
   const vx0=g.x-vw/2-220,vx1=g.x+vw/2+220,vy0=g.y-vh/2-220,vy1=g.y+vh/2+220;
   const vis=(x,y)=>x>vx0&&x<vx1&&y>vy0&&y<vy1;
   slideGround(g);
-  // the dark jungle outside the arena (the grass shows through everywhere else)
-  ctx.fillStyle='#0f2a18';
-  const L=g.x-vw/2-2,R=g.x+vw/2+2,T=g.y-vh/2-2,B=g.y+vh/2+2;
-  if(L<-AX)ctx.fillRect(L,T,-AX-L,B-T);
-  if(R>AX)ctx.fillRect(AX,T,R-AX,B-T);
-  if(T<-AY)ctx.fillRect(Math.max(L,-AX-WALL_T),T,Math.min(R,AX+WALL_T)-Math.max(L,-AX-WALL_T),-AY-T);       // (they overlap the side pieces, so no thin line shows between them)
-  if(B>AY)ctx.fillRect(Math.max(L,-AX-WALL_T),AY,Math.min(R,AX+WALL_T)-Math.max(L,-AX-WALL_T),B-AY);
+  // the grass carries on behind the fence as well: nothing is painted over it there
   drawWalls(g,vw,vh);
   if(G){
     for(const c of G.fallen){
