@@ -466,7 +466,7 @@ const SKULL_IMG=mkImg();SKULL_IMG.src=SCENE.ui.skullOn;
 const GEM_IMG=mkImg();GEM_IMG.src=SCENE.gems.src;            // rows: purple, green, blue; 8 frames each
 const EGG={};for(const k in SCENE.egg){const img=mkImg();img.src=SCENE.egg[k].src;EGG[k]={img,n:SCENE.egg[k].n}}
 const ICO={};for(const k in SCENE.pow.ico){ICO[k]=mkImg();ICO[k].src=SCENE.pow.ico[k]}                     // the painted picture of every power
-const LEAF_IMG=mkImg();LEAF_IMG.src=SCENE.pow.leaf.src;const ROCKET_IMG=mkImg();ROCKET_IMG.src=SCENE.pow.rocket.src;
+const FX={};for(const k in SCENE.fx){const d=SCENE.fx[k];FX[k]={...d,img:mkImg()};FX[k].img.src=d.src}      // rocket, blast, ice, snowflakes, leaf, circles and lanes on the ground
 for(const [k,v] of [['card',SCENE.pow.card],['card-wide',SCENE.pow.cardWide]]){document.documentElement.style.setProperty('--art-'+k,`url(${v})`);mkImg().src=v}
 document.querySelector('.wIco').style.backgroundImage=`url(${SCENE.pow.ico.wave})`;document.querySelector('.nIco').style.backgroundImage=`url(${SCENE.pow.ico.roar})`;
 const EV={};for(const k in SCENE.ev){const img=mkImg();img.src=SCENE.ev[k].src;EV[k]={img,n:SCENE.ev[k].n||1}}      // meteor, shrine, toy chest, fog
@@ -709,7 +709,7 @@ $('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.29';
+const VERSION='4.30';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 // everything new since 4.0 in one text, by category: a new change is added to its category here (older versions are listed one by one below)
@@ -719,7 +719,7 @@ const NEWS=[
  {c:'🎲 Događaji',n:['Četiri nova događaja: Meteorska kiša, Gusta magla, Drevno svetilište i Izgubljena kutija igračaka','Meteorska kiša: 15 sekundi padaju meteoriti na mesta označena crvenim krugom. Pogađaju i Vuleta i dinosauruse','Gusta magla: 20 sekundi se vidi samo prostor oko Vuleta, a dinosaurusi izranjaju iz magle','Drevno svetilište: ako Vule ostane u krugu 8 sekundi, dobija nasumičnu moć. Dok stoji u njemu dolazi više dinosaurusa, a kad izađe vreme se polako vraća','Izgubljena kutija igračaka: otvara se posle 12 pogodaka i daje nasumičnu moć i 15 dijamanata','Događaji dolaze mnogo češće, sa kratkom pauzom od oko 9 sekundi između njih','Stampedo: jedan veliki i dva mala Centrosaurusa protrče preko ekrana u trouglu. Najave ih poruka i crvena strelica','Stampedo ne može da se povredi ni zaustavi: Vuletu uzima jedno srce, a male dinose zgazi','Dino jaje: stoji u blizini 45 sekundi, puca u tri koraka i iz njega izleti 26 dijamanata. Razbijaju ga igračke, Blast Wave i Super Nova','Swarm: gomila malih brzih dinosaurusa stvori se daleko i juri Vuleta. Dovoljan je po jedan pogodak, a crvena strelica pokazuje odakle dolaze','Mini boss: jedan od tri, Spinosaurus, Carnotaurus ili Styracosaurus, malo veći od ostalih. Treba mu 15 udaraca (30 u hardcore režimu) i ostavlja 5 velikih dijamanata','Dolaze u nasumično vreme između bosova, a nijedan se ne ponavlja dok ne prođu svi']},
  {c:'🏁 Tok igre i poeni',n:['Partija je upola kraća, oko 10 minuta: prvi boss dolazi posle 1 minut i 20 sekundi, a sledeći oko minut posle pobede','Dinosaurusa je mnogo više, a moći se dobijaju brže, pa ih se do T-Reksa skupi oko 50 (u hardcore režimu oko 30)','Kad se izgube sva srca, igra je gotova','Poeni: dinosaurus 10, boss 1.000. Vide se u igri gore levo','Brojač pobeđenih dinosaurusa je u donjem levom uglu']},
  {c:'🏆 Rang lista i ocene',n:['Rang lista preko interneta: 15 najboljih, posebno za običnu i za hardcore igru','Na kraju igre se upisuje ime ako je rezultat u top 15 i ima bar 500 poena; ako nije, igra kaže zašto','Ime se kuca tastaturom, a na TV-u džojstikom. Može i ćirilica, na listi se piše latinicom','Za svako ime se pamti najbolji rezultat','Od verzije 4.25 obe rang liste kreću iz početka','⭐ Oceni igru: od 1 do 5 zvezdica. Na istom uređaju može da oceni više igrača, dugmetom ➕ Novi igrač. Vide se prosek, broj ocena i broj igrača']},
- {c:'🎨 Izgled',n:['Nove kartice za izbor moći: kamen, lišće i pergament','Svaka moć ima svoju nacrtanu sliku umesto emojija, i na karticama i na dugmadima za Blast Wave i Super Novu','Lišće i Igračka raketa u igri imaju nov izgled, isti kao na karticama','Ispod i iza kamene ograde se nastavlja ista podloga kao u areni, umesto tamne pozadine','Dijamanti u tri boje, ljubičasti, zeleni i plavi, sa animacijom; vredniji su veći','Korgi ima animacije za mirovanje, hod i napad','Šiljko, prvi boss, baca nove koštane šiljke','Nova dugmad: žuto IGRAJ, kamena u meniju i zlatna u igri']},
+ {c:'🎨 Izgled',n:['Nove kartice za izbor moći: kamen, lišće i pergament','Svaka moć ima svoju nacrtanu sliku umesto emojija, i na karticama i na dugmadima za Blast Wave i Super Novu','Nacrtani efekti umesto starih: list, raketa sa živim plamenom, eksplozija, led oko zaleđenog dinosaurusa i pahulje oko usporenog bosa','Nove oznake na zemlji: crveni krug za kamenje, vatreni za meteorite, crvena staza, zeleni bezbedan prolaz, tirkizni krug i zlatni brojač svetilišta','Ispod i iza kamene ograde se nastavlja ista podloga kao u areni, umesto tamne pozadine','Dijamanti u tri boje, ljubičasti, zeleni i plavi, sa animacijom; vredniji su veći','Korgi ima animacije za mirovanje, hod i napad','Šiljko, prvi boss, baca nove koštane šiljke','Nova dugmad: žuto IGRAJ, kamena u meniju i zlatna u igri']},
  {c:'🎮 Meni i upravljanje',n:['Cela igra je na srpskom, i imena bosova: Šiljko, Kamenko, Veliki Tup, Nebeska Kraljica, Kapetan Rogovi i T-Reks Kralj','Dugmad u meniju su gore levo i sva su iste veličine','U meniju se džojstikom ide u sva četiri smera','Zvuk se isključuje na glavnom meniju i igra to pamti','Patch notes su od verzije 4.0 jedan tekst, podeljen po kategorijama']},
  {c:'🔧 Aplikacija i ispravke',n:['Nova ikonica aplikacije: Vule jaše T-Reksa (vidi se kad se instalira APK 4.26 ili noviji)','Na Android telefonu dugmad za Blast Wave i Super Novu rade na dodir','Preuzimanje novih verzija troši manje memorije, pa ne puca na slabijim telefonima']},
 ];
@@ -971,21 +971,25 @@ function stepRockets(dt){
     for(const o of [...G.enemies])if(o.hp>0&&Math.hypot(o.x-k.x,o.y-k.y)<ROCKET.r+o.r*.5)hurt(o,plain(o,ROCKET.dmg),true);
   }
   prune(G.rockets,k=>!k.done);
-  for(const b of G.booms)b.t+=dt;prune(G.booms,b=>b.t<.4);
+  for(const b of G.booms)b.t+=dt;prune(G.booms,b=>b.t<.6);
   for(const p of G.pops)p.t+=dt;prune(G.pops,p=>p.t<.8);
+}
+const fxFrame=(k,f,x,y,w,h)=>{const A=FX[k];if(!A.img.naturalWidth)return;ctx.imageSmoothingEnabled=true;ctx.drawImage(A.img,f*A.w,0,A.w,A.h,x,y,w,h);ctx.imageSmoothingEnabled=false};
+const fxRing=(k,x,y,rx,ry,a=1,turn=0)=>{const I=FX[k].img;if(!I.naturalWidth)return;ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y);if(turn)ctx.rotate(turn);ctx.imageSmoothingEnabled=true;ctx.drawImage(I,-rx,-ry,rx*2,ry*2);ctx.restore();ctx.imageSmoothingEnabled=false};
+const fxFill=(x,y,R,k)=>{ctx.fillStyle='rgba(255,60,40,.16)';ctx.beginPath();ctx.arc(x,y,R*.9,0,6.29);ctx.fill();ctx.fillStyle='rgba(255,60,40,.3)';ctx.beginPath();ctx.arc(x,y,R*.9*Math.min(1,k),0,6.29);ctx.fill()};      // fills up until the hit
+function fxLane(k,x,L,w){                                          // a painted lane from x to x+L: the round ends keep their shape, only the middle stretches
+  const A=FX[k],I=A.img,c=24,e=c*w/A.h;if(!I.naturalWidth)return;ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(I,0,0,c,A.h,x,-w/2,e,w);ctx.drawImage(I,c,0,A.w-2*c,A.h,x+e,-w/2,L-2*e,w);ctx.drawImage(I,A.w-c,0,c,A.h,x+L-e,-w/2,e,w);ctx.imageSmoothingEnabled=false;
 }
 function drawRockets(vis){
   ctx.imageSmoothingEnabled=true;
   for(const k of G.rockets)if(vis(k.x,k.y)){
     ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(k.x,k.y+34,26,7,0,0,6.29);ctx.fill();
     ctx.save();ctx.translate(k.x,k.y);ctx.rotate(k.ang);if(Math.cos(k.ang)<0)ctx.scale(1,-1);
-    const w=92*(1+.04*Math.sin(k.t*40)),h=88*SCENE.pow.rocket.h/SCENE.pow.rocket.w;ctx.drawImage(ROCKET_IMG,46-w,-h*.56,w,h);ctx.restore();
+    fxFrame('rocket',k.t*12%8|0,-52,-38,104,66);ctx.restore();
   }
   ctx.imageSmoothingEnabled=false;
-  for(const b of G.booms){const k=b.t/.4,q=ROCKET.r*(1-(1-k)*(1-k));
-    ctx.globalAlpha=(1-k)*.8;ctx.fillStyle='#ff8a2a';ctx.beginPath();ctx.arc(b.x,b.y,q,0,6.29);ctx.fill();ctx.fillStyle='#ffe98a';ctx.beginPath();ctx.arc(b.x,b.y,q*.6,0,6.29);ctx.fill();
-    ctx.globalAlpha=1-k;ctx.lineWidth=7;ctx.strokeStyle='#fff6d8';ctx.beginPath();ctx.arc(b.x,b.y,q,0,6.29);ctx.stroke()}
-  ctx.globalAlpha=1;
+  for(const b of G.booms)fxFrame('boom',Math.min(7,b.t/.075|0),b.x-122,b.y-118,244,244);
 }
 function drawPops(vis){
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
@@ -993,14 +997,10 @@ function drawPops(vis){
     ctx.lineWidth=7;ctx.strokeStyle='#3b2410';ctx.fillStyle='#ffd84a';if(p.txt==='🍀'){ctx.imageSmoothingEnabled=true;ctx.drawImage(ICO.clover,p.x-24,y-24,48,48);ctx.imageSmoothingEnabled=false;continue}ctx.strokeText(p.txt,p.x,y);ctx.fillText(p.txt,p.x,y)}
   ctx.globalAlpha=1;
 }
-function snow(x,y,w){                                             // a frosty patch with snowflakes under a slowed boss
-  ctx.fillStyle='rgba(170,232,255,.45)';ctx.beginPath();ctx.ellipse(x,y,w,w*.36,0,0,6.29);ctx.fill();
-  ctx.font='26px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e9fbff';for(let i=0;i<4;i++){const q=G.t*2+i*1.57;ctx.fillText('❄',x+Math.cos(q)*w,y+Math.sin(q)*w*.3-14)}
-}
-function drawIce(x,y,w,h){                                        // a see-through block of ice around a frozen dino
-  ctx.beginPath();ctx.moveTo(x-w*.42,y);ctx.lineTo(x-w*.5,y-h*.55);ctx.lineTo(x-w*.26,y-h);ctx.lineTo(x+w*.3,y-h*.96);ctx.lineTo(x+w*.5,y-h*.5);ctx.lineTo(x+w*.4,y);ctx.closePath();
-  ctx.fillStyle='rgba(150,225,255,.5)';ctx.fill();ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#e9fbff';ctx.stroke();
-  ctx.lineWidth=5;ctx.lineCap='round';ctx.strokeStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.moveTo(x-w*.3,y-h*.5);ctx.lineTo(x-w*.12,y-h*.8);ctx.moveTo(x-w*.16,y-h*.42);ctx.lineTo(x-w*.06,y-h*.58);ctx.stroke();ctx.lineCap='butt';
+function snow(x,y,w){const z=w*2.7;fxFrame('snow',G.t*9%8|0,x-z/2,y-z*.36,z,z*.705)}                     // snowflakes circling the feet of a slowed boss
+function drawIce(x,y,w,h){                                        // a frame of ice around a frozen dino, he stays visible inside
+  ctx.fillStyle='rgba(150,225,255,.3)';ctx.beginPath();ctx.ellipse(x,y-h/2,w*.4,h*.42,0,0,6.29);ctx.fill();
+  fxFrame('ice',G.t*9%8|0,x-w/2,y-h,w,h);
 }
 function hurt(e,dmg,quiet){
   if(e.hp<=0)return;
@@ -1090,8 +1090,7 @@ function drawMeteorGround(vis){
   const C=EV.crater,w=150;
   for(const c of G.craters)if(vis(c.x,c.y)&&C.img.naturalWidth){const h=w*C.img.naturalHeight/C.img.naturalWidth;ctx.globalAlpha=Math.min(1,(7-c.t)/1.5);ctx.imageSmoothingEnabled=true;ctx.drawImage(C.img,c.x-w/2,c.y-h/2,w,h);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1}
   if(G.meteor)for(const m of G.meteor.list)if(!m.hit&&vis(m.x,m.y)){
-    ctx.fillStyle='rgba(255,60,40,.24)';ctx.strokeStyle='#ff4a36';ctx.lineWidth=5;ctx.beginPath();ctx.arc(m.x,m.y,METEOR.r,0,6.29);ctx.fill();ctx.stroke();
-    ctx.beginPath();ctx.arc(m.x,m.y,METEOR.r*Math.min(1,m.t/METEOR.warn),0,6.29);ctx.fill();
+    fxFill(m.x,m.y,METEOR.r,m.t/METEOR.warn);fxRing('fire',m.x,m.y,METEOR.r*1.19,METEOR.r*1.19,1,m.t*1.2);
   }
 }
 function drawMeteors(vis){
@@ -1135,14 +1134,13 @@ function drawShrine(){                                             // lies on th
   if(s.done==null&&!s.on&&s.t>SHRINE.life-5&&(s.t*6|0)%2)return;     // blinks before it goes away
   ctx.globalAlpha=s.done!=null?Math.max(0,1-Math.max(0,s.done-.6)):Math.min(1,s.t*2);
   evFrame(s.on?'sh1':'sh0',s.t/.12%8|0,s.x-z/2,s.y-z*.6,z);
-  ctx.globalAlpha=1;
-  if(s.p>0&&s.done==null){ctx.lineCap='round';ctx.lineWidth=16;ctx.strokeStyle='rgba(10,50,50,.55)';ctx.beginPath();ctx.ellipse(s.x,s.y,SHRINE.rx,SHRINE.ry,0,0,6.29);ctx.stroke();
-    ctx.lineWidth=10;ctx.strokeStyle='#5ff5e0';ctx.beginPath();ctx.ellipse(s.x,s.y,SHRINE.rx,SHRINE.ry,0,-1.571,-1.571+6.283*s.p/SHRINE.need);ctx.stroke();ctx.lineCap='butt'}
+  fxRing('teal',s.x,s.y,SHRINE.rx,SHRINE.ry,s.on?1:.5);ctx.globalAlpha=1;
 }
 function drawShrineCount(){
   const s=G.shrine;if(!s||s.p<=0||s.done!=null)return;
-  ctx.font='900 58px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=11;ctx.strokeStyle='#0c3d3d';ctx.fillStyle='#8ffcec';
-  const y=s.y-190,t=Math.ceil(SHRINE.need-s.p);ctx.strokeText(t,s.x,y);ctx.fillText(t,s.x,y);
+  const y=s.y-232,R=66,t=Math.ceil(SHRINE.need-s.p);fxRing('dial',s.x,y,R,R);
+  ctx.lineWidth=R*.115;ctx.strokeStyle='#fff7b0';ctx.beginPath();ctx.arc(s.x,y,R*.775,-1.571,-1.571+6.283*s.p/SHRINE.need);ctx.stroke();      // the time runs round inside the golden frame
+  ctx.font='900 54px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=9;ctx.strokeStyle='#0c3d3d';ctx.fillStyle='#fff';ctx.strokeText(t,s.x,y+3);ctx.fillText(t,s.x,y+3);
 }
 // Lost toy chest: 12 toys open it. Inside: a random power and 15 gems. It uses the same place as the egg, so everything that cracks the egg opens it too.
 function startBox(){G.egg={egg:true,box:true,...nearSpot(340,460,120),t:0,hp:12,max:12,hit:0,wob:9,burst:null,r:56};G.banner='Izgubljena kutija igračaka!';G.bannerT=3;tune([523,587,659,784])}
@@ -1624,7 +1622,7 @@ function drawHardGround(){                                          // what the 
   for(const h of G.hazards)if(h.kind==='ring'){
     const a0=h.gap+h.half,a1=h.gap-h.half+Math.PI*2;ctx.lineCap='round';
     if(h.t<h.pre){                                                 // the safe way out, shown in green beforehand
-      ctx.fillStyle='rgba(120,255,120,.28)';ctx.beginPath();ctx.moveTo(h.x,h.y);ctx.arc(h.x,h.y,430,h.gap-h.half,h.gap+h.half);ctx.closePath();ctx.fill();
+      ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.gap);ctx.globalAlpha=.8+.2*Math.sin(h.t*12);fxLane('safe',158,330,112);ctx.restore();ctx.globalAlpha=1;
     }else{
       const k=Math.max(0,1-(h.t-h.pre)/(h.delay-h.pre));
       ctx.strokeStyle=`rgba(60,30,10,${.35+.5*k})`;ctx.lineWidth=30;ctx.beginPath();ctx.arc(h.x,h.y,h.r,a0,a1);ctx.stroke();
@@ -1636,14 +1634,13 @@ function drawHardGround(){                                          // what the 
   if(m.ph==='wind'){                                               // the lane he is about to run through; it stops moving just before he starts
     const L=MOVES[m.kind].run,w=m.kind==='roll'?116:104,lock=m.t>=m.wind-.45;
     ctx.save();ctx.translate(b.x,b.y+b.r*.5);ctx.rotate(Math.atan2(m.ay,m.ax));
-    ctx.fillStyle=lock?'rgba(255,50,30,.42)':'rgba(255,70,50,.2)';ctx.fillRect(0,-w/2,L,w);
+    ctx.globalAlpha=lock?1:.6;fxLane('lane',0,L,w);ctx.globalAlpha=1;
     ctx.fillStyle=lock?'#ff5a48':'rgba(255,90,72,.6)';for(let x=90;x<L-30;x+=130){ctx.beginPath();ctx.moveTo(x+34,0);ctx.lineTo(x,-26);ctx.lineTo(x,26);ctx.closePath();ctx.fill()}
     ctx.restore();
   }
   if(m.kind==='dive'&&(m.ph==='up'||m.ph==='down')){
     const k=m.ph==='down'?1:Math.min(1,m.t/DIVE.up);
-    ctx.fillStyle=m.locked?'rgba(255,60,40,.3)':'rgba(255,70,50,.14)';ctx.strokeStyle=m.locked?'#ff3a28':'rgba(255,90,72,.7)';ctx.lineWidth=5;
-    ctx.beginPath();ctx.arc(m.sx,m.sy,DIVE.r,0,6.29);ctx.fill();ctx.stroke();
+    fxFill(m.sx,m.sy,DIVE.r,k);fxRing('red',m.sx,m.sy,DIVE.r,DIVE.r,m.locked?1:.55);
     ctx.fillStyle='rgba(0,15,0,.45)';ctx.beginPath();ctx.ellipse(m.sx,m.sy,40+45*k,17+18*k,0,0,6.29);ctx.fill();
   }
 }
@@ -1690,9 +1687,7 @@ function draw(){
     for(const r of G.rings){ctx.strokeStyle=`rgba(255,226,90,${1-r.r/r.max})`;ctx.lineWidth=r.w||14;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,6.29);ctx.stroke()}
     drawHardGround();
     for(const h of G.hazards)if(h.kind!=='spike'&&h.kind!=='ring'){       // warning circle that fills up
-      ctx.fillStyle='rgba(255,70,50,.22)';ctx.strokeStyle='#ff5a48';ctx.lineWidth=5;
-      ctx.beginPath();ctx.arc(h.x,h.y,h.r,0,6.29);ctx.fill();ctx.stroke();
-      ctx.beginPath();ctx.arc(h.x,h.y,h.r*Math.min(1,h.t/h.delay),0,6.29);ctx.fill();
+      fxFill(h.x,h.y,h.r,h.t/h.delay);fxRing('red',h.x,h.y,h.r,h.r);
     }
     let tn=0;const put=(y,e,b,c)=>{const o=THP[tn]||(THP[tn]={});o.y=y;o.e=e;o.b=b;o.c=c||null;THL[tn++]=o};     // the same few objects every frame
     for(const e of G.enemies)if(e.type==='boss'||vis(e.x,e.y))put(e.y,e,null);
@@ -1704,7 +1699,7 @@ function draw(){
       if(th.e&&th.e.type!=='boss'){const e=th.e,scale=e.small?.65:1;
         shadow(e.x,e.y+e.r*.9,e.r*1.1);
         drawDino(e.type,'walk',e.t*(e.type==='compy'?14:e.speed/e.r>1.8?9:7)|0,e.x,e.y+e.r*.9,e.face,scale,e.hit>0);
-        if(e.ice>0)drawIce(e.x,e.y+e.r*1.05,e.r*3.7*scale,e.r*2.9*scale);
+        if(e.ice>0)drawIce(e.x,e.y+e.r*1.3,e.r*4.8*scale,e.r*3.9*scale);
         else if(e.slow>0)snow(e.x,e.y+e.r*.9,e.r*1.2);
         if(e.mini&&e.hp>0){const w=86,x=e.x-w/2,y=e.y-e.r*2.15;ctx.fillStyle='#3b2410';ctx.fillRect(x-3,y-3,w+6,14);ctx.fillStyle='#6b1a12';ctx.fillRect(x,y,w,8);ctx.fillStyle='#ff5a3c';ctx.fillRect(x,y,w*Math.max(0,e.hp/e.max),8)}
       }else if(th.e&&th.e.mv)drawHardBoss(th.e);
@@ -1771,7 +1766,7 @@ function draw(){
     drawRockets(vis);drawBeam();drawNova();
     const lf=leafStats();
     ctx.imageSmoothingEnabled=true;
-    for(let i=0;i<lf.n;i++){const a=G.t*2.6+i*6.283/lf.n;ctx.save();ctx.translate(G.x+Math.cos(a)*lf.R,G.y+Math.sin(a)*lf.R);ctx.rotate(a+1.57);{const lw=46*lf.k,lh=lw*SCENE.pow.leaf.h/SCENE.pow.leaf.w;ctx.drawImage(LEAF_IMG,-lw/2,-lh/2,lw,lh)};ctx.restore()}
+    for(let i=0;i<lf.n;i++){const a=G.t*2.6+i*6.283/lf.n;ctx.save();ctx.translate(G.x+Math.cos(a)*lf.R,G.y+Math.sin(a)*lf.R);ctx.rotate(a+1.57);{const lw=46*lf.k,lh=lw*FX.leaf.h/FX.leaf.w;ctx.drawImage(FX.leaf.img,-lw/2,-lh/2,lw,lh)};ctx.restore()}
     ctx.imageSmoothingEnabled=false;
     for(const b of G.bits)if(vis(b.x,b.y)){ctx.fillStyle=b.col;ctx.fillRect(b.x-4,b.y-4,8,8)}
     drawPops(vis);drawMeteors(vis);drawShrineCount();
