@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.11",
+      "name": "Dino jaje i novi dijamanti",
+      "date": "2026-12-28",
+      "file": "v4.11.html",
+      "size": 12282284,
+      "notes": "Novi događaj Dino jaje i dijamanti u tri boje"
+    },
+    {
       "id": "4.10",
       "name": "Stampedo",
       "date": "2026-12-28",
@@ -137,5 +145,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.10"
+  "latest": "4.11"
 }
