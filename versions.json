@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.24",
+      "name": "Hardcore bosovi",
+      "date": "2026-12-28",
+      "file": "v4.24.html",
+      "size": 13956932,
+      "notes": "Svaki boss ima nov napad u hardcore režimu, i bes na pola života"
+    },
+    {
       "id": "4.23",
       "name": "Mini boss",
       "date": "2026-12-28",
@@ -241,5 +249,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.23"
+  "latest": "4.24"
 }
