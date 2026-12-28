@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.12",
+      "name": "Ocene igre",
+      "date": "2026-12-28",
+      "file": "v4.12.html",
+      "size": 12287925,
+      "notes": "Oceni igru zvezdicama i vidi broj igrača (treba APK 4.12)"
+    },
+    {
       "id": "4.11",
       "name": "Dino jaje i novi dijamanti",
       "date": "2026-12-28",
@@ -145,5 +153,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.11"
+  "latest": "4.12"
 }

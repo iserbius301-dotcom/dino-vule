@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<title>Dino Vule!</title>
+<meta name="claude:search" content="A gentle arcade survival game in a pixel-art dinosaur jungle, in the style of horde survivor games. Drag or use arrow keys to move while the hero throws toys on his own, collect gems, pick picture power-ups and meet a big T-rex boss.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#1f4d2e;color:#fff;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+  canvas#game{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+  #bg{position:fixed;left:0;top:0;background-repeat:repeat;will-change:transform;pointer-events:none}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:16px;text-align:center;background:rgba(10,34,20,.82);overflow:auto}
+  .screen[hidden]{display:none}
+  h1{margin:0;font-size:clamp(34px,9vw,64px);line-height:1;color:#ffd84a;text-shadow:0 4px 0 #7a3b12,0 0 18px rgba(0,0,0,.4)}
+  h2{margin:0;font-size:clamp(26px,7vw,44px);color:#ffd84a;text-shadow:0 3px 0 #7a3b12}
+  p{margin:0;font-size:17px;opacity:.9}
+  .hero{height:min(34vh,300px)}
+  #menu{padding:0;gap:0;background:#10324a;overflow:hidden}
+  #backdrop{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(16px) brightness(.6)}
+  #titleBox{position:relative;flex:none;width:min(100vw,calc(100vh * 1672 / 941));height:min(100vh,calc(100vw * 941 / 1672))}
+  #titleArt{display:block;width:100%;height:100%}
+  #playBtn{position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:3%;font-size:clamp(18px,4.8vh,40px);line-height:1.2;padding:.1em 1.7em}
+  #howTo{position:relative;display:none;padding:0 20px}
+  #musicHint{position:fixed;left:10px;top:max(10px,env(safe-area-inset-top));z-index:2;padding:8px 14px;border-radius:14px;background:#ffd84a;color:#3b2410;border:3px solid #3b2410;font-weight:800;font-size:16px}
+  @media (max-aspect-ratio:1/1){
+    #playBtn{position:relative;bottom:auto;margin:28px auto 0;font-size:34px;padding:14px 54px}
+    #howTo{display:block;margin-top:26px}
+  }
+  button{font:inherit;font-weight:800;border:4px solid #3b2410;border-radius:22px;background:#ffd84a;color:#3b2410;cursor:pointer;box-shadow:0 6px 0 #3b2410;touch-action:manipulation}
+  button:active{transform:translateY(4px);box-shadow:0 2px 0 #3b2410}
+  .big{font-size:34px;padding:14px 54px}
+  .cards{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%;max-width:640px}
+  .card{width:min(100%,190px);padding:12px 8px;font-size:19px;background:#fff6d8;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .card .ico{font-size:52px;line-height:1.15}
+  .card small{font-size:14px;font-weight:600;opacity:.75}
+  .cards.wait{opacity:.55}
+  @media (max-width:520px){.card{flex-direction:row;width:100%;max-width:340px;text-align:left;gap:14px;padding:10px 14px}}
+  .corner{position:fixed;top:max(10px,env(safe-area-inset-top));width:48px;height:48px;font-size:22px;border-radius:14px;padding:0;box-shadow:0 3px 0 #3b2410}
+  #versBtn{position:absolute;left:14px;bottom:12px;font-size:16px;padding:6px 14px;background:#d5dcd0;box-shadow:0 4px 0 #3b2410}
+  #soundBtn{position:absolute;left:14px;bottom:56px;font-size:16px;padding:6px 14px;background:#d5dcd0;box-shadow:0 4px 0 #3b2410}
+  #rateBtn{position:absolute;right:14px;bottom:88px;font-size:16px;line-height:1.25;padding:6px 14px;background:#ffe27a;border:4px solid #ffd84a;box-shadow:0 4px 0 #3b2410}
+  #rateBtn small{display:block;font-size:12px;font-weight:700}#rateBtn small:empty{display:none}
+  #stars{display:flex;gap:min(10px,1.6vw);justify-content:center}
+  #stars button{font-size:min(44px,9vw);line-height:1;width:min(76px,14.5vw);height:min(76px,14.5vw);padding:0;color:#b9b39c;background:#f4efdc}
+  #stars button.on{color:#ff9d00;background:#fff3b8}
+  #rate p{margin:0;max-width:92vw;text-align:center}#rate #rateNote{font-size:13px;opacity:.8}
+  #patchBtn{position:absolute;right:14px;bottom:42px;font-size:16px;padding:6px 14px;background:#ffe27a;border:4px solid #ffd84a;box-shadow:0 4px 0 #3b2410}
+  #patchBox{display:flex;flex-direction:column;gap:12px;width:min(760px,92vw);max-height:56vh;overflow:auto;padding:12px 16px}
+  #patchBox button.pb{display:block;text-align:left;font-size:17px;line-height:1.4;font-weight:600;padding:12px 18px;border-radius:16px;background:rgba(18,42,26,.92);color:#f2fff0;border:4px solid #ffd84a;box-shadow:0 4px 0 #3b2410;cursor:default}
+  #patchBox button.pb b{display:block;color:#ffd84a;font-size:20px;margin-bottom:4px}#patchBox button.pb ul{margin:0;padding-left:20px}#patchBox button.pb li{margin:3px 0}
+  #patchBox button.pb.now{border-color:#9be37a}
+  #verTag{position:absolute;right:16px;bottom:14px;color:#cfe6cf;font-weight:700;font-size:15px;opacity:.8}
+  #versList{display:flex;flex-direction:column;gap:10px;width:min(760px,92vw);max-height:48vh;overflow:auto;padding:12px 16px}
+  #versList button{text-align:left;font-size:20px;padding:12px 18px;border-radius:16px}
+  #versList button small{display:block;font-weight:600;font-size:14px;opacity:.75}
+  #versList button.cur{background:#9be37a}#versList button.new{background:#ffe27a}
+  #vers .row{display:flex;gap:14px}#vers .row button{font-size:20px;padding:10px 22px}
+  #versInfo{margin:0;min-height:1.3em;font-weight:700}
+  button.focus{outline:6px solid #fff;outline-offset:4px;transform:scale(1.06)}
+  .tv .corner{display:none}
+  #pauseBtn{right:10px}#muteBtn{right:68px}
+  .corner[hidden]{display:none}
+  /* Vule's energy wave button (bottom right): a ring fills up, then it glows */
+  #waveBtn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px);z-index:3;width:96px;height:96px;padding:0;border-radius:50%;border:5px solid #3b2410;
+    background:conic-gradient(#4fe3ff calc(var(--p,0)*360deg),#2c4f66 0);box-shadow:0 4px 0 #3b2410;touch-action:none;display:flex;align-items:center;justify-content:center}
+  #waveBtn[hidden]{display:none}
+  #waveBtn::before{content:'';position:absolute;inset:9px;border-radius:50%;background:#14344a}
+  #waveBtn .wIco{position:relative;font-size:42px;line-height:1;filter:grayscale(.7) brightness(.8)}
+  #waveBtn.ready::before{background:radial-gradient(circle,#e6fbff,#2aa8ff)}
+  #waveBtn.ready .wIco{filter:none}
+  #waveBtn.ready{animation:wpulse .8s infinite alternate}
+  @keyframes wpulse{to{transform:scale(1.1);filter:brightness(1.2) drop-shadow(0 0 12px #8ff6ff)}}
+  #waveBtn.busy{opacity:.45}
+  #waveBtn .wKey{display:none;position:absolute;right:-10px;top:-10px;width:36px;height:36px;border-radius:50%;border:4px solid #3b2410;background:#3fae43;color:#fff;font:900 20px/28px system-ui;text-align:center}
+  .pad #waveBtn .wKey,.tv #waveBtn .wKey{display:block}
+  .tv #waveBtn{pointer-events:none;right:max(4%,14px);bottom:calc(5% + 56px)}
+  /* Super Nova button, just left of the wave button */
+  #novaBtn{position:fixed;right:calc(max(14px,env(safe-area-inset-right)) + 110px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px);z-index:3;width:96px;height:96px;padding:0;border-radius:50%;border:5px solid #3b2410;
+    background:conic-gradient(#ffd34f calc(var(--p,0)*360deg),#5a4420 0);box-shadow:0 4px 0 #3b2410;touch-action:none;display:flex;align-items:center;justify-content:center}
+  #novaBtn[hidden]{display:none}
+  #novaBtn::before{content:'';position:absolute;inset:9px;border-radius:50%;background:#3a2a10}
+  #novaBtn .nIco{position:relative;font-size:42px;line-height:1;filter:grayscale(.7) brightness(.8)}
+  #novaBtn.ready::before{background:radial-gradient(circle,#fff6d0,#ff9d1a)}
+  #novaBtn.ready .nIco{filter:none}
+  #novaBtn.ready{animation:npulse .8s infinite alternate}
+  @keyframes npulse{to{transform:scale(1.1);filter:brightness(1.2) drop-shadow(0 0 12px #ffd37a)}}
+  #novaBtn.busy{opacity:.45}
+  #novaBtn .nKey{display:none;position:absolute;right:-10px;top:-10px;width:36px;height:36px;border-radius:50%;border:4px solid #3b2410;background:#2f7bdc;color:#fff;font:900 20px/28px system-ui;text-align:center}
+  .pad #novaBtn .nKey,.tv #novaBtn .nKey{display:block}
+  .tv #novaBtn{pointer-events:none;right:calc(max(4%,14px) + 110px);bottom:calc(5% + 56px)}
+  /* loading screen: covers everything until all pictures and songs are ready */
+  #loader{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#236b31,#0a2412 75%);transition:opacity .4s}
+  #loader.done{opacity:0;pointer-events:none}
+  #ldBox{width:min(78vw,540px);text-align:center;color:#fff;font:900 20px system-ui}
+  #ldTitle{font:900 clamp(34px,9vw,64px)/1 system-ui;color:#ffd34f;text-shadow:0 5px 0 #3b2410,0 0 24px rgba(0,0,0,.5);margin-bottom:5vh}
+  #ldBar{height:30px;border-radius:18px;border:5px solid #3b2410;background:#143a1f;overflow:hidden;box-shadow:0 4px 0 #3b2410}
+  #ldFill{display:block;height:100%;width:0;background:linear-gradient(#ffe36b,#f0a81c);transition:width .25s}
+  #ldTxt{margin-top:14px;text-shadow:0 2px 0 #3b2410}
+</style>
+</head>
+<body>
+<div id="loader"><div id="ldBox"><div id="ldTitle">Dino Vule!</div><div id="ldBar"><i id="ldFill"></i></div><div id="ldTxt">Učitavanje… 0%</div></div></div>
+<div id="bg"></div>
+<canvas id="game"></canvas>
+<button class="corner" id="muteBtn" aria-label="Zvuk uključen ili isključen">🔊</button>
+<button class="corner" id="pauseBtn" aria-label="Pauza" hidden>⏸</button>
+<button id="waveBtn" aria-label="Energetski talas" hidden><span class="wIco">🌊</span><b class="wKey">A</b></button>
+<button id="novaBtn" aria-label="Super Nova" hidden><span class="nIco">🌟</span><b class="nKey">X</b></button>
+
+<div class="screen" id="menu">
+  <div id="backdrop"></div>
+  <div id="musicHint" hidden>🎵 Dodirni za muziku</div>
+  <div id="titleBox"><img id="titleArt" alt="Dino Vule! Vuk spava u dino odelu među prijateljskim dinosaurusima"></div>
+  <button class="big" id="playBtn" disabled>Učitavanje…</button>
+  <button id="versBtn" hidden>⚙ Verzije</button><small id="verTag"></small>
+  <button id="rateBtn" hidden>⭐ Oceni igru<small id="rateSum"></small></button>
+  <button id="patchBtn">📜 Patch notes</button>
+  <button id="soundBtn">🔊 Zvuk: UKLJUČEN</button>
+  <p id="howTo">Prevuci prst, koristi strelice ili džojstik da trčiš.</p>
+</div>
+<div class="screen" id="patches" hidden><h2>📜 Patch notes</h2><div id="patchBox"></div><div class="row"><button id="patchBack">◀ Nazad</button></div></div>
+<div class="screen" id="rate" hidden><h2>⭐ Oceni igru</h2><p id="rateInfo"></p><div id="stars"></div><div class="row"><button id="rateSend">Pošalji ocenu</button><button id="rateBack">◀ Nazad</button></div><p id="rateNote">Čuvaju se samo broj zvezdica i nasumična oznaka uređaja, bez imena.</p></div>
+<div class="screen" id="vers" hidden><h2>⚙ Verzije</h2><p id="versInfo"></p><div id="versList"></div><div class="row"><button id="versRefresh">↻ Osveži</button><button id="versBack">◀ Nazad</button></div></div>
+<div class="screen" id="levelup" hidden><h2>⭐ Nova moć! ⭐</h2><div class="cards" id="cards"></div></div>
+<div class="screen" id="paused" hidden><h2>Pauza</h2><button class="big" id="resumeBtn">▶</button><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button id="stampBtn" style="font-size:15px;padding:8px 14px">🦏 Stampedo (test)</button><button id="eggBtn" style="font-size:15px;padding:8px 14px">🥚 Jaje (test)</button></div><button id="skipBtn" style="font-size:18px;padding:10px 24px">⏭ Sledeći boss (za testiranje)</button><button id="restartBtn" style="font-size:18px;padding:10px 24px">Počni ispočetka</button><button id="menuBtn" style="font-size:18px;padding:10px 24px">🏠 Glavni meni</button></div>
+<div class="screen" id="nap" hidden><h2>😴 Vule malo odspava</h2><img class="hero" id="napImg" alt="Vuk spava u dino odelu"><p>Zadržava sve svoje moći.</p><button class="big" id="wakeBtn">⏰ BUDI SE!</button></div>
+<div class="screen" id="win" hidden><h1>🏆<br>Heroj džungle!</h1><img class="hero" id="winImg" alt="Vuk pobednik"><h2 id="winStars"></h2><button class="big" id="againBtn">▶ OPET</button><button id="winMenuBtn" style="font-size:18px;padding:10px 24px">🏠 Glavni meni</button></div>
+
+<script>
+// if anything goes wrong, say so on screen instead of leaving a silent, frozen menu
+window.addEventListener('error',e=>{let d=document.getElementById('errBox');if(!d){d=document.createElement('pre');d.id='errBox';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;margin:0;padding:8px;background:#b00020;color:#fff;font:12px/1.3 monospace;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}d.textContent+=(e.message||e.reason)+'\n'});
+addEventListener('unhandledrejection',e=>{window.dispatchEvent(new ErrorEvent('error',{message:String(e.reason&&e.reason.stack||e.reason)}))});
+(async()=>{
+const __D={};
+{let n=0;const setL=()=>{const v=++n/5*.4;const f=document.getElementById('ldFill'),t=document.getElementById('ldTxt');if(f)f.style.width=(v*100)+'%';if(t)t.textContent='Učitavanje… '+(v*100|0)+'%'};
+await Promise.all(['art','scene','dinos','boss','toys'].map(async k=>{const r=await fetch(k+'.json');if(!r.ok)throw new Error('could not load '+k+'.json ('+r.status+')');__D[k]=await r.json();setL()}));
+window.LD_BASE=.4}
+// ===== DESIGN SHEET: the numbers and names you can change =====
+const DESIGN = {
+  heroSpeed: 185, hearts: 3, safeSeconds: 2,
+  firstBossAt: 150,       // seconds until the first boss
+  bossGap: 135,           // seconds of rest after each boss
+  // bosses arrive in this order; the last one wins the game
+  // hp = toy hits, every = seconds between tricks, r = how big it is to hit
+  bosses: [
+    {kind:'stego',   name:'Šiljko',        hp:60,  speed:38, r:62, every:4.5, tricks:['spikes']},
+    {kind:'anky',    name:'Kamenko',       hp:80,  speed:32, r:60, every:3.5, tricks:['rocks']},
+    {kind:'brachio', name:'Veliki Tup',    hp:100, speed:34, r:66, every:5,   tricks:['stomp']},
+    {kind:'queen',   name:'Nebeska Kraljica', hp:120, speed:52, r:58, every:5.5, tricks:['babies']},
+    {kind:'horns',   name:'Kapetan Rogovi', hp:150, speed:36, r:62, every:4.5, tricks:['charge']},
+    {kind:'boss',    name:'T-Reks Kralj',  hp:220, speed:44, r:70, every:4.5, tricks:['charge','babies']},
+  ],
+  enemies: {
+    raptor: {hp:1, speed:52, r:24, from:0,  gem:1, name:'Velociraptor'},
+    allo:   {hp:2, speed:68, r:28, from:30, gem:1, name:'Allosaurus'},
+    ankylo: {hp:4, speed:36, r:38, from:60, gem:3, name:'Ankylosaurus'},
+  },
+};
+const POWERS = [
+  {id:'coco',  ico:'🧸', name:'Više igračaka', tip:'Baci još jednu', max:4},
+  {id:'fast',  ico:'⚡', name:'Brze ruke',     tip:'Baca brže', max:4},
+  {id:'leaf',  ico:'🍃', name:'Lisni vrtlog',  tip:'Više i veće lišće', max:4},
+  {id:'wave',  ico:'🌊', name:'Mega talas',    tip:'Širi talas, brže punjenje', max:4},
+  {id:'buddy', ico:'🐕', name:'Korgi pomagač',  tip:n=>n?'Frizbi pogađa još 2 dina':'Pas baca frizbi na dinose', max:4},
+  {id:'roar',  ico:'🌟', name:'Super Nova',    tip:'Veći prasak, brže punjenje', max:3},
+  {id:'shoes', ico:'👟', name:'Super patike',  tip:'Trči brže', max:3},
+  {id:'magnet',ico:'🧲', name:'Magnet za dijamante', tip:'Dijamanti lete do tebe', max:3},
+  {id:'heart', ico:'❤️', name:'Dodatno srce',  tip:'Još jedno srce', max:5},
+];
+const ASSET_IMGS=[];const mkImg=()=>{const i=new Image();ASSET_IMGS.push(i);return i};
+// Vuk's animations: idle, walk, run, throw and ability (the roar). All face right.
+const ART_FILES = __D.art;
+const $ = id => document.getElementById(id);
+const cv = $('game'), ctx = cv.getContext('2d');
+const ANIM = {};
+for(const [k,a] of Object.entries(ART_FILES.anims)){const img=mkImg();img.src=a.src;ANIM[k]={...a,img}}
+const SCENE = __D.scene;
+$('titleArt').src=SCENE.title; $('backdrop').style.backgroundImage=`url(${SCENE.title})`; mkImg().src=SCENE.title;
+const place=()=>{const tall=innerWidth<=innerHeight;($(tall?'menu':'titleBox')).insertBefore($('playBtn'),tall?$('howTo'):null)};
+addEventListener('resize',place); place();
+$('winImg').src=ART_FILES.screens.ability; $('napImg').src=ART_FILES.screens.sleep;
+const rand = (a,b) => a + Math.random()*(b-a);
+let redraw=3;                    // how many more times to draw while nothing is moving (pause, menus)
+let W=0, H=0, S=1, DPR=1, RS=1;      // RS: render scale, lowered automatically when the game runs slowly
+const LOWFX=()=>window.IS_TV||RS<1;
+function resize(){
+  W = innerWidth; H = innerHeight;
+  DPR = Math.min(window.IS_TV?1.25:2, window.devicePixelRatio||1)*RS;
+  if(window.IS_TV)DPR=Math.min(DPR,1152*RS/W);              // a TV never draws more than about 1150 pixels across
+  cv.width = W*DPR; cv.height = H*DPR; redraw=3;
+  S = Math.max(.6, Math.min(1.25, Math.min(W,H)/580));
+}
+addEventListener('resize', resize); resize();
+
+// ---------- pixel art painter ----------
+function pixelArt(w,h,paint){
+  const g = Array(w*h).fill(null);
+  const set=(x,y,c)=>{x|=0;y|=0;if(x>=0&&y>=0&&x<w&&y<h)g[y*w+x]=c};
+  const api = {
+    set,
+    oval(cx,cy,rx,ry,c){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry;if(dx*dx+dy*dy<=1)set(x,y,c)}},
+    box(x,y,bw,bh,c){for(let j=0;j<bh;j++)for(let i=0;i<bw;i++)set(x+i,y+j,c)},
+    tri(ax,ay,bx,by,cx,cy,c){const e=(px,py,x1,y1,x2,y2)=>(px-x2)*(y1-y2)-(x1-x2)*(py-y2);
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=e(x+.5,y+.5,ax,ay,bx,by),b=e(x+.5,y+.5,bx,by,cx,cy),d=e(x+.5,y+.5,cx,cy,ax,ay);
+        if(!((a<0||b<0||d<0)&&(a>0||b>0||d>0)))set(x,y,c)}},
+  };
+  paint(api);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  const at=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&g[j*w+i];
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    let col=g[j*w+i];
+    if(!col && (at(i-1,j)||at(i+1,j)||at(i,j-1)||at(i,j+1))) col='#1b1208';
+    if(col){x.fillStyle=col;x.fillRect(i,j,1,1)}
+  }
+  return c;
+}
+const ART = {
+  leaf: pixelArt(18,12,p=>{p.tri(1,6,9,0,17,6,'#8fe04f');p.tri(1,6,9,11,17,6,'#56b82f');p.box(3,6,12,1,'#d8f29a')}),
+  gem: pixelArt(12,14,p=>{p.tri(6,1,11,6,1,6,'#8ff6ff');p.tri(1,6,11,6,6,13,'#23bde0');p.box(4,4,2,2,'#fff')}),
+};
+
+function whiten(src){
+  const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');
+  x.drawImage(src,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(255,255,255,.75)';x.fillRect(0,0,c.width,c.height);return c;
+}
+
+// ---------- the three regular dinos: a walk strip and a falling strip each ----------
+const DINO_FILES = __D.dinos;
+const DINO = {};
+for(const [k,d] of Object.entries(DINO_FILES)){
+  DINO[k]={s:d.s,feet:d.feet};
+  for(const kind of['walk','death']){
+    const img=mkImg(), strip={img,n:d[kind].n,white:null};
+    if(kind==='walk')img.onload=()=>strip.white=whiten(img);   // for the hit flash
+    img.src=d[kind].src; DINO[k][kind]=strip;
+  }
+}
+function drawDino(type,kind,frame,x,footY,face,scale=1,flash=false){
+  const D=DINO[type], A=D[kind]; if(!A.img.complete||!A.img.width)return;
+  const fw=A.img.width/A.n, h=A.img.height, s=D.s*scale;
+  ctx.save();ctx.translate(x,footY);ctx.scale(face,1);ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(flash&&A.white||A.img,(frame%A.n)*fw,0,fw,h,-fw*s/2,-D.feet*s,fw*s,h*s);
+  ctx.restore();ctx.imageSmoothingEnabled=false;
+}
+
+// ---------- the six bosses: walk, attack and falling strips, plus Rocky's rolling rock ----------
+const BOSS_FILES = __D.boss;
+const BOSS = {};
+function loadStrip(d,flash){
+  const img=mkImg(), strip={...d,img,white:null};
+  if(flash)img.onload=()=>strip.white=whiten(img);
+  img.src=d.src; return strip;
+}
+for(const [k,d] of Object.entries(BOSS_FILES))if(k!=='rock'){
+  BOSS[k]={h:d.h};
+  for(const act of['walk','attack','death'])if(d[act])BOSS[k][act]=loadStrip(d[act],act!=='death');
+}
+const ROCK=loadStrip(BOSS_FILES.rock);
+function drawBoss(kind,act,frame,x,footY,face,flash=false){
+  const A=BOSS[kind][act]; if(!A.img.complete||!A.img.width)return;
+  const fw=A.img.width/A.n, h=A.img.height, s=A.s;
+  ctx.save();ctx.translate(x,footY);ctx.scale(face,1);ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(flash&&A.white||A.img,Math.max(0,Math.min(A.n-1,frame))*fw,0,fw,h,-A.ax*s,-A.feet*s,fw*s,h*s);
+  ctx.restore();ctx.imageSmoothingEnabled=false;
+}
+// the rolling rock, turned to face the way it is flying
+function drawRock(x,y,angle,t,size=62){
+  if(!ROCK.img.complete||!ROCK.img.width)return;
+  const fw=ROCK.img.width/ROCK.n, h=ROCK.img.height, s=size/ROCK.body;
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(ROCK.img,(3+(t*12|0)%5)*fw,0,fw,h,-ROCK.cx*s,-ROCK.cy*s,fw*s,h*s);
+  ctx.restore();ctx.imageSmoothingEnabled=false;
+}
+// small picture for the progress bar and the off-screen pointer, at most `size` wide or tall
+function bossIcon(kind,cx,cy,size){
+  const A=BOSS[kind].walk; if(!A.img.complete||!A.img.width)return;
+  const fw=A.img.width/A.n, h=A.img.height, s=size/Math.max(fw,h);
+  ctx.imageSmoothingEnabled=true;ctx.drawImage(A.img,0,0,fw,h,cx-fw*s/2,cy-h*s/2,fw*s,h*s);
+}
+
+// ---------- the toys he throws: a random one every time ----------
+const TOY_FILES = __D.toys;
+const TOYS = Object.entries(TOY_FILES).map(([kind,d])=>{const img=mkImg();img.src=d.src;return {...d,kind,img}});
+function drawToy(shot){
+  const T=TOYS[shot.toy], k=shot.size*1.55/T.body; if(!T.img.complete||!T.img.width)return;
+  ctx.save();ctx.translate(shot.x,shot.y);ctx.imageSmoothingEnabled=true;
+  if(T.kind==='brick'){           // flies with its swoosh trailing behind, studs always up
+    ctx.rotate(Math.atan2(shot.vy,shot.vx));ctx.scale(1,shot.vx<0?-1:1);ctx.rotate(.36);
+  }else ctx.rotate((1.3-shot.life)*(T.kind==='ball'?14:8)*(shot.vx<0?-1:1));   // ball and plush tumble
+  ctx.drawImage(T.img,-T.cx*k,-T.cy*k,T.img.width*k,T.img.height*k);
+  ctx.restore();ctx.imageSmoothingEnabled=false;
+}
+
+// ---------- jungle ground: the bone field, repeated in every direction ----------
+const ground=mkImg(); ground.src=SCENE.ground;
+const TILE_W=Math.round(SCENE.w*.8), TILE_H=Math.round(SCENE.h*.8);
+
+// ---------- sound ----------
+let AC=null, muted=false, READY=false;
+// ---------- music: one song for the title screen, one while playing ----------
+const MUSIC_FILES = {menu:'menu.mp3',game:'game.mp3'};
+const MUSIC={menu:new Audio(MUSIC_FILES.menu), game:new Audio(MUSIC_FILES.game)};
+MUSIC.menu.loop=MUSIC.game.loop=true;
+let appHidden=false;              // the TV app sets this when it goes to the background
+MUSIC.menu.addEventListener('playing',()=>$('musicHint').hidden=true);
+function music(){
+  const want = !READY||muted||appHidden||document.hidden ? null
+    : state==='menu' ? 'menu' : (state==='play'||state==='levelup') ? 'game' : null;
+  for(const [name,m] of Object.entries(MUSIC)){
+    if(name!==want){if(!m.paused)m.pause()}
+    else if(m.paused)m.play().catch(()=>{if(state==='menu')$('musicHint').hidden=false});   // browser wants a tap first
+  }
+}
+function appPause(hidden){appHidden=hidden;if(hidden)waveSound(false);if(hidden&&state==='play')show('paused');else music()}
+addEventListener('pointerdown',()=>music());
+addEventListener('keydown',()=>music());
+// the energy-wave sound: plays once, when he fires
+const WAVE_SND=new Audio('wave.mp3');WAVE_SND.volume=.7;
+function waveSound(on){
+  try{WAVE_SND.pause();WAVE_SND.currentTime=0}catch(e){}
+  if(on&&!muted&&!appHidden)WAVE_SND.play().catch(()=>{});
+}
+function beep(freq,dur=.08,type='square',vol=.04,slide=0){
+  if(muted||!AC)return;
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,freq+slide),t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur);
+}
+const tune=notes=>notes.forEach((n,i)=>setTimeout(()=>beep(n,.18,'triangle',.08),i*110));
+
+// ---------- upgrade strength ----------
+// every level: one more leaf, a wider circle, bigger and stronger leaves
+function leafStats(){const L=P('leaf');return {n:L?L+1:0, R:122+18*L, k:1+.28*L, dmg:1+(L/2|0)}}
+// level 0 is the roar he is born with
+function novaStatsOld(){const L=P('roar');return L?{reach:150+90*L, dmg:4, boss:5*L, stun:.8+.4*L, every:8.5-L}:{reach:140, dmg:2, boss:2, stun:0, every:9}}
+const LEAF_ART=(()=>{const c=document.createElement('canvas');c.width=168;c.height=108;const g=c.getContext('2d');
+  const shape=()=>{g.beginPath();g.moveTo(8,54);g.bezierCurveTo(40,-8,116,-4,160,54);g.bezierCurveTo(116,112,40,116,8,54);g.closePath()};
+  const grad=g.createLinearGradient(0,10,0,98);grad.addColorStop(0,'#b7f25a');grad.addColorStop(1,'#3f9e2a');
+  shape();g.fillStyle=grad;g.fill();g.lineWidth=8;g.lineJoin='round';g.strokeStyle='#1f4d17';g.stroke();
+  g.strokeStyle='#e8ffc0';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(14,54);g.lineTo(142,54);
+  for(const x of [48,80,112]){g.moveTo(x,54);g.lineTo(x+18,32);g.moveTo(x,54);g.lineTo(x+18,76)}g.stroke();return c})();
+
+// ---------- Vule's energy wave (button A) ----------
+// Every 15 seconds it is ready (each Mega wave level: 1 second less, and a thicker wave). He starts almost at once (0.1 s),
+// then channels for 5 seconds while he stands still and steers the wave in any direction. 50 hits, one every 0.1 s:
+// every little dino dies in one hit and a boss loses 4% of its health per hit, so a full wave on a boss does 200% (it could kill it twice).
+const WAVE_WIND=.1, WAVE_GROW=.12, WAVE_TIME=5, WAVE_FADE=.25, WAVE_TICK=.1, WAVE_TICKS=50;
+function waveStats(){const L=P('wave');return {w:60+20*L, cd:15-L, len:760, boss:.04, small:999}}
+function beamOrigin(){const b=G.beam,A=ANIM.cast;return {x:G.x+b.face*A.fx, y:G.y+46+A.fy}}
+function startBeam(){
+  if(!G||state!=='play'||G.beam||G.nova||G.winAt||G.charge<waveStats().cd)return;
+  let t=G.boss&&G.boss.hp>0?G.boss:null,best=1e9;           // starts pointing at the boss, else the nearest dino
+  if(!t)for(const e of G.enemies){const d=Math.hypot(e.x-G.x,e.y-G.y);if(e.hp>0&&d<best){best=d;t=e}}
+  const face=t?(t.x<G.x?-1:1):G.face;
+  G.beam={t:0,ang:0,face,ticks:0};
+  const o=beamOrigin();G.beam.ang=t?Math.atan2(t.y-o.y,t.x-o.x):(face<0?Math.PI:0);
+  G.charge=0;G.ready=false;G.throwing=null;
+  tune([392,523,659]);
+}
+
+// ---------- Super Nova (button X): a ring of light bursts out of Vule. Every little dino it touches is gone at once,
+// bosses are stunned for 2 seconds (no damage) and every gem on the field flies to him. Ready every 10 s (Super Nova power-up: -1 s per level, bigger ring).
+const NOVA_BURST=.24, NOVA_POSE=.66, NOVA_RING=.05;
+function novaStats(){const L=P('roar');return {R:340+60*L, cd:10-L, stun:2}}
+function startNova(){
+  if(!G||state!=='play'||G.beam||G.nova||G.winAt||G.nc<novaStats().cd)return;
+  G.nc=0;G.nready=false;G.throwing=null;
+  G.nova={t:0,burst:false,face:G.face};
+}
+function stepNova(dt){
+  const st=novaStats();
+  G.nc=Math.min(st.cd,G.nc+dt);
+  if(G.nc>=st.cd&&!G.nready){G.nready=true;if(!G.nova)beep(880,.14,'triangle',.06,200)}
+  const n=G.nova;
+  if(n){
+    n.t+=dt;
+    if(!n.burst&&n.t>=NOVA_BURST){
+      n.burst=true;
+      G.fx.push({x:G.x,y:G.y+20,t:0,R:st.R,r:0,hit:new Set(),stun:st.stun});
+      for(const g of G.gems)g.pull=true;                         // every gem on the field comes to him
+      burst(G.x,G.y+20,'#9fe8ff',16);beep(90,.5,'sawtooth',.09,-50);beep(420,.35,'triangle',.06,500);
+    }
+    if(n.t>=NOVA_POSE)G.nova=null;
+  }
+  for(const f of G.fx){
+    f.t+=dt;
+    const fi=Math.min(ANIM.novaring.n-1,f.t/NOVA_RING|0);
+    f.r=Math.max(f.r,f.R*ANIM.novaring.reach[fi]);
+    if(G.egg&&!f.egg&&Math.hypot(G.egg.x-f.x,G.egg.y-f.y)<f.r+20){f.egg=true;hurtEgg(G.egg.max/2)}
+    for(const e of G.enemies){
+      if(e.hp<=0||f.hit.has(e))continue;
+      if(Math.hypot(e.x-f.x,e.y-f.y)>f.r+e.r*.5)continue;
+      f.hit.add(e);
+      if(e.type==='boss'){e.stun=f.stun;e.wind=0;e.dash=0;e.anim=null;e.trick=null;G.hazards=G.hazards.filter(h=>h.kind!=='stomp');burst(e.x,e.y,'#9fe8ff',8)}
+      else{hurt(e,9999,true);burst(e.x,e.y,'#bff3ff',4)}
+    }
+    G.hazards=G.hazards.filter(h=>!((h.kind==='spike'||h.kind==='rock')&&Math.hypot(h.x-f.x,h.y-f.y)<f.r));
+  }
+  G.fx=G.fx.filter(f=>f.t<ANIM.novaring.n*NOVA_RING);
+}
+// ---------- the stone wall around the arena ----------
+const WALL_IMG=mkImg();WALL_IMG.src=SCENE.wall;
+const SPIKE_IMG=mkImg();SPIKE_IMG.src=SCENE.spike;
+// the corgi helper: idle, walk and attack strips (all drawn facing right, at the same size)
+const CORGI={s:SCENE.corgi.s};
+for(const k of['idle','walk','attack']){const d=SCENE.corgi[k],img=mkImg();img.src=d.src;CORGI[k]={img,n:d.n,feet:d.feet,cx:d.cx}}
+const GEM_IMG=mkImg();GEM_IMG.src=SCENE.gems.src;            // rows: purple, green, blue; 8 frames each
+const EGG={};for(const k in SCENE.egg){const img=mkImg();img.src=SCENE.egg[k].src;EGG[k]={img,n:SCENE.egg[k].n}}
+const CENTRO_IMG=mkImg();CENTRO_IMG.src=SCENE.centro.src;
+const DISC_IMG=mkImg();DISC_IMG.src=SCENE.corgi.disc.src;
+function drawCorgi(kind,frame,x,footY,face,scale=1){
+  const A=CORGI[kind];if(!A.img.complete||!A.img.width)return;
+  const fw=A.img.width/A.n,h=A.img.height,k=CORGI.s*scale;
+  ctx.save();ctx.translate(x,footY);ctx.scale(face,1);ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(A.img,(frame%A.n)*fw,0,fw,h,-A.cx*k,-A.feet*k,fw*k,h*k);
+  ctx.restore();ctx.imageSmoothingEnabled=false;
+}
+// the grass tile is shrunk once to the size it has on this screen, so each frame only copies it (much cheaper than shrinking it every frame)
+const bgEl=$('bg');let bgKey='';
+function slideGround(g){
+  const tw=TILE_W*S,th=TILE_H*S;
+  const k=W+'|'+H+'|'+S;
+  if(bgKey!==k){bgKey=k;bgEl.style.width=(W+tw*2)+'px';bgEl.style.height=(H+th*2)+'px';bgEl.style.left=(-tw)+'px';bgEl.style.top=(-th)+'px';
+    bgEl.style.backgroundSize=tw+'px '+th+'px';if(!bgEl.style.backgroundImage)bgEl.style.backgroundImage='url('+SCENE.ground+')'}
+  const ox=W/2+(-AX-g.x)*S, oy=H/2+(-AY-g.y)*S;       // where the grass tiles start, on the screen
+  const tx=Math.round((((ox%tw)+tw)%tw)*2)/2, ty=Math.round((((oy%th)+th)%th)*2)/2;
+  bgEl.style.transform='translate3d('+tx+'px,'+ty+'px,0)';
+}
+let WALL_RV=null;
+function drawWalls(g,vw,vh){
+  if(!WALL_IMG.complete||!WALL_IMG.naturalWidth)return;
+  const L=g.x-vw/2,R=g.x+vw/2,T=g.y-vh/2,B=g.y+vh/2;
+  if(L>-AX&&R<AX&&T>-AY&&B<AY)return;                              // no wall in view
+  if(!WALL_RV){                                                      // the same picture turned upright, for the left and right sides
+    WALL_RV=document.createElement('canvas');WALL_RV.width=SCENE.wallH;WALL_RV.height=SCENE.wallW;const x=WALL_RV.getContext('2d');
+    x.translate(WALL_RV.width,0);x.rotate(Math.PI/2);x.drawImage(WALL_IMG,0,0);
+  }
+  // each side of the arena is the fence picture laid piece after piece, never stretched; it stands on the edge of the grass and nothing can cross it
+  ctx.imageSmoothingEnabled=true;
+  const hb=[[-AX-WALL_T,-AY-WALL_T,ARENA_W+WALL_T*2,WALL_T],[-AX-WALL_T,AY,ARENA_W+WALL_T*2,WALL_T]], vb=[[-AX-WALL_T,-AY,WALL_T,ARENA_H],[AX,-AY,WALL_T,ARENA_H]];
+  const tw=WALL_T*SCENE.wallW/SCENE.wallH;                         // length of one fence piece at its natural proportions
+  for(const [x,y,w,h] of hb)if(x<R&&x+w>L&&y<B&&y+h>T){           // pieces laid one after another along the side (the last one is cut off)
+    for(let px=x+Math.floor(Math.max(0,L-x)/tw)*tw;px<Math.min(x+w,R);px+=tw){const len=Math.min(tw,x+w-px);ctx.drawImage(WALL_IMG,0,0,SCENE.wallW*len/tw,SCENE.wallH,px,y,len,h)}}
+  for(const [x,y,w,h] of vb)if(x<R&&x+w>L&&y<B&&y+h>T){
+    for(let py=y+Math.floor(Math.max(0,T-y)/tw)*tw;py<Math.min(y+h,B);py+=tw){const len=Math.min(tw,y+h-py);ctx.drawImage(WALL_RV,0,0,SCENE.wallH,SCENE.wallW*len/tw,x,py,w,len)}}
+  // soft shadow on the grass along the fence
+  ctx.save();ctx.beginPath();ctx.rect(-AX,-AY,ARENA_W,ARENA_H);ctx.clip();
+  const sh=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const gr=ctx.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'rgba(0,0,0,.4)');gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(rx,ry,rw,rh)};
+  sh(0,-AY,0,-AY+70,-AX,-AY,ARENA_W,70);sh(0,AY,0,AY-70,-AX,AY-70,ARENA_W,70);sh(-AX,0,-AX+70,0,-AX,-AY,70,ARENA_H);sh(AX,0,AX-70,0,AX-70,-AY,70,ARENA_H);
+  ctx.restore();
+}
+function drawNova(){
+  const A=ANIM.novaring;if(!A.img.complete||!A.img.width)return;
+  for(const f of G.fx){
+    const fi=Math.min(A.n-1,f.t/NOVA_RING|0), side=A.w*f.R/A.half;
+    ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(A.img,fi*A.w,0,A.w,A.h,f.x-side/2,f.y-side/2,side,side);
+    if(!LOWFX()){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.55;
+    ctx.drawImage(A.img,fi*A.w,0,A.w,A.h,f.x-side/2,f.y-side/2,side,side);ctx.restore()}
+    ctx.imageSmoothingEnabled=false;
+  }
+}
+function beamFrame(b){return (b.t/.08|0)%ANIM.wave.n}            // the wave picture loops
+function beamLen(b){            // the wave shoots out of his hands, then pulls back at the end
+  const tf=b.t-WAVE_WIND;if(tf<0)return 0;
+  const grow=Math.min(1,tf/WAVE_GROW), out=1-Math.max(0,tf-WAVE_TIME)/WAVE_FADE;
+  return waveStats().len*(1-(1-grow)*(1-grow))*Math.max(0,out);
+}
+function beamHit(){
+  const b=G.beam,st=waveStats(),o=beamOrigin(),dx=Math.cos(b.ang),dy=Math.sin(b.ang);
+  for(const e of G.enemies){
+    if(e.hp<=0)continue;
+    const rx=e.x-o.x,ry=e.y-o.y,k=Math.max(0,Math.min(beamLen(b),rx*dx+ry*dy));
+    if(Math.hypot(rx-dx*k,ry-dy*k)<e.r+st.w/2){
+      if(b.ticks%3===1)burst(e.x,e.y,'#8ff6ff',e.type==='boss'?6:3);
+      let dmg=e.type==='boss'?e.def.hp*st.boss:st.small;
+      if(e.type==='boss'&&e.hp-dmg<e.def.hp*1e-4)dmg=e.hp;      // the last tick finishes it exactly
+      hurt(e,dmg,true);
+      if(e.hp>0)e.hit=b.ticks%3===1?.07:-.3;                     // a quick white flash now and then, not a constant one
+    }
+  }
+  const eg=G.egg;
+  if(eg&&eg.burst==null){const rx=eg.x-o.x,ry=eg.y-o.y,k=Math.max(0,Math.min(beamLen(b),rx*dx+ry*dy));if(Math.hypot(rx-dx*k,ry-dy*k)<eg.r+st.w/2)hurtEgg(eg.max/12)}
+  if(b.ticks%3===1)beep(rand(300,420),.07,'square',.04,200);
+}
+function stepBeam(dt,ax,ay){
+  const st=waveStats();
+  G.charge=Math.min(st.cd,G.charge+dt);                       // keeps filling while he fires, so it is 15 s from press to press
+  if(G.charge>=st.cd&&!G.ready){G.ready=true;if(!G.beam)beep(1175,.14,'triangle',.06,200)}
+  const b=G.beam;if(!b)return;
+  b.t+=dt;
+  if(Math.hypot(ax,ay)>.3){                                    // steer with the stick, finger or arrow keys
+    let da=Math.atan2(ay,ax)-b.ang;da=Math.atan2(Math.sin(da),Math.cos(da));
+    b.ang+=Math.max(-6.5*dt,Math.min(6.5*dt,da));
+  }
+  const c=Math.cos(b.ang);if(c>.25)b.face=1;else if(c<-.25)b.face=-1;
+  const tf=b.t-WAVE_WIND;
+  if(tf>=0&&!b.fired){b.fired=true;waveSound(true)}
+  while(b.ticks<WAVE_TICKS&&tf>=WAVE_TICK*b.ticks){b.ticks++;beamHit()}
+  if(tf>=WAVE_TIME+WAVE_FADE){G.beam=null;waveSound(false)}
+}
+function drawBeam(){
+  const b=G.beam,A=ANIM.wave;
+  if(!b||b.t<WAVE_WIND||!A.img.complete||!A.img.width)return;
+  const st=waveStats(),o=beamOrigin();
+  const L=beamLen(b); if(L<4)return;
+  const sx=L/(A.w-A.ox), sy=st.w/A.bodyH, f=beamFrame(b);
+  ctx.save();ctx.translate(o.x,o.y);ctx.rotate(b.ang);if(Math.cos(b.ang)<0)ctx.scale(1,-1);
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(A.img,f*A.w,0,A.w,A.h,-A.ox*sx,-A.oy*sy,A.w*sx,A.h*sy);
+  if(!LOWFX()){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35;       // a little extra glow
+  ctx.drawImage(A.img,f*A.w,0,A.w,A.h,-A.ox*sx,-A.oy*sy,A.w*sx,A.h*sy)}
+  ctx.restore();ctx.imageSmoothingEnabled=false;
+}
+
+// ---------- game state ----------
+let G=null, state='menu';
+function fresh(){return{
+  t:0, x:0, y:0, face:1, moving:false, walk:0,
+  hp:DESIGN.hearts, maxHp:DESIGN.hearts, safe:0,
+  lv:1, xp:0, need:6, pow:{}, charge:0, beam:null, ready:false,
+  enemies:[], fallen:[], shots:[], gems:[], bits:[], rings:[], buddies:[], discs:[],
+  spawnIn:.5, shootIn:.6, throwing:null, roaring:null, nc:0, nready:false, nova:null, fx:[], boss:null, nextEventAt:null, stampede:null, egg:null, bag:[], bossI:0, nextBossAt:DESIGN.firstBossAt, restFrom:0, hazards:[], winAt:0, popped:0, banner:'', bannerT:0,
+}}
+const P=id=>G.pow[id]||0;
+function prune(a,keep){let j=0;for(let i=0;i<a.length;i++){const v=a[i];if(keep(v))a[j++]=v}a.length=j;return a}
+
+const screens=['menu','patches','rate','vers','levelup','paused','nap','win'];
+function show(name){
+  state=name||'play';redraw=3;
+  screens.forEach(s=>$(s).hidden=s!==name);
+  $('pauseBtn').hidden=state!=='play';
+  $('waveBtn').hidden=state!=='play';$('novaBtn').hidden=state!=='play';
+  if(state!=='play'&&WAVE_SND&&!WAVE_SND.paused)waveSound(false);
+  stick=null;keys.clear();
+  focusI=0;paintFocus?.();
+  music();
+}
+function start(){
+  if(!READY)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+  ratePlayed();
+  G=fresh();MUSIC.game.currentTime=0;show(null);tune([523,659,784]);
+}
+
+// ---------- controls ----------
+const keys=new Set();let stick=null;
+const MOVE={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+addEventListener('keydown',e=>{
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(MOVE[k]){keys.add(k);e.preventDefault()}
+  if(k===' '&&state==='play'){startBeam();e.preventDefault()}
+  if(k==='x'&&state==='play'){startNova();e.preventDefault()}
+  if(k==='Escape'||k==='p'){if(state==='play')show('paused');else if(state==='paused')show(null)}
+  if(state==='levelup'&&'123'.includes(k))$('cards').children[+k-1]?.click();
+});
+addEventListener('keyup',e=>{if(e.key===' '&&state==='play')e.preventDefault()});
+addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
+addEventListener('blur',()=>{keys.clear();stick=null});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')show('paused');else music()});
+cv.addEventListener('pointerdown',e=>{if(state!=='play')return;stick={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{
+  if(!stick||e.pointerId!==stick.id)return;
+  let dx=e.clientX-stick.x,dy=e.clientY-stick.y;const d=Math.hypot(dx,dy),R=50;
+  if(d>R){stick.x+=dx*(1-R/d);stick.y+=dy*(1-R/d);dx*=R/d;dy*=R/d}
+  stick.dx=dx/R;stick.dy=dy/R;
+});
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(stick&&e.pointerId===stick.id)stick=null});
+
+// ---------- joystick, gamepad and TV remote ----------
+const pad={x:0,y:0,held:false};
+let usingPad=!!window.IS_TV, focusI=0;
+const buttons=()=>state==='play'?[]:[...$(state).querySelectorAll('button')].filter(b=>!b.hidden);
+function paintFocus(){
+  document.querySelectorAll('.focus').forEach(b=>b.classList.remove('focus'));
+  document.documentElement.classList.toggle('pad',usingPad);
+  if(usingPad){const b=buttons()[focusI];b?.classList.add('focus');b?.scrollIntoView?.({block:'nearest'})}
+}
+function padMove(x,y){
+  pad.x=x;pad.y=y;
+  const big=Math.max(Math.abs(x),Math.abs(y)), tilted=big>(pad.held?.3:.55);
+  if(tilted)usingPad=true;
+  if(tilted&&!pad.held&&state!=='play'){
+    const n=buttons().length, step=(Math.abs(x)>Math.abs(y)?x:y)>0?1:-1;
+    if(n){focusI=(focusI+step+n)%n;paintFocus()}
+  }
+  pad.held=tilted;
+}
+function padButton(name){
+  usingPad=true;
+  if(name==='start'&&state==='play')return show('paused');
+  if(name==='start'&&state==='paused')return show(null);
+  if(state==='play'){if(name==='a'||name==='ok')startBeam();else if(name==='x')startNova();return}      // A (or OK on a remote): the energy wave, X: Super Nova
+  // choosing an upgrade: move the highlight with the stick or D-pad, confirm with X (or OK on a TV remote).
+  // The other buttons do nothing here, so random button presses cannot pick one by accident.
+  if(state==='levelup'&&name!=='x'&&name!=='ok')return;
+  if(state!=='play'){paintFocus();buttons()[focusI]?.click()}      // A / OK: the highlighted button
+}
+function padBack(){
+  if(state==='vers'||state==='patches'||state==='rate'){show('menu');return 'stay'}
+  if(state==='play'){show('paused');return 'stay'}
+  if(state==='paused'){show(null);return 'stay'}
+  return state==='menu'?'exit':state==='win'?(toMenu(),'stay'):'stay';
+}
+let gpDown=false, gpSeen=false;
+function pollGamepad(){           // controllers plugged into a computer or phone
+  if(window.IS_TV)return;         // the TV app sends its own input
+  let list;try{list=navigator.getGamepads?.()||[]}catch(e){return}
+  const gp=[...list].find(Boolean);
+  if(!gp){if(gpSeen){gpSeen=false;padMove(0,0)}return}
+  gpSeen=true;
+  const dz=v=>Math.abs(v||0)>.25?v:0, on=i=>!!gp.buttons[i]?.pressed;
+  padMove(Math.max(-1,Math.min(1,dz(gp.axes[0])+on(15)-on(14))),Math.max(-1,Math.min(1,dz(gp.axes[1])+on(13)-on(12))));
+  const face=['a','b','x','y'].find((k,i)=>on(i)), st=on(8)||on(9);
+  if((face||st)&&!gpDown)padButton(st?'start':face);
+  gpDown=!!face||st;
+}
+addEventListener('pointerdown',e=>{
+  // the TV app installed on a phone: the first finger on the screen turns it into the phone version (touch buttons work)
+  if(e.pointerType==='touch'&&window.IS_TV){window.IS_TV=false;document.documentElement.classList.remove('tv');resize();btnCache.k=''}
+  usingPad=false;paintFocus()});
+if(window.IS_TV){document.documentElement.classList.add('tv')}
+
+$('playBtn').onclick=start;$('againBtn').onclick=start;$('restartBtn').onclick=start;
+$('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
+$('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
+// ---------- versions (TV app only): choose which published version of the game to play ----------
+const VERSION='4.12';
+$('verTag').textContent='v'+VERSION;
+// one entry per version, newest first. Every change that goes into a version is written here.
+const PATCHES=[
+ {v:'4.12',n:['Novo dugme ⭐ Oceni igru na glavnom meniju: od 0 do 5 zvezdica, jedna ocena po uređaju','Ispod dugmeta se vide prosek, broj ocena i broj igrača koji su probali igru','Aplikacija sada pamti da li je zvuk isključen (ranije je to radilo samo u pregledaču)','Za ocenjivanje u aplikaciji treba instalirati APK 4.12 ili noviji']},
+ {v:'4.11',n:['Novi dijamanti: ljubičasti, zeleni i plavi, sa animacijom; boja je nasumična, a vredniji su ista slika samo veća','Novi događaj: Dino jaje! Pojavi se u blizini na 45 sekundi; Vule ga gađa igračkama, jaje puca u tri koraka i iz njega izleti 26 dijamanata','Blast Wave i Super Nova takođe razbijaju jaje','Kad je jaje van ekrana, sličica jajeta na ivici pokazuje gde je','Događaji se smenjuju nasumičnim redom i nijedan se ne ponavlja dok ne prođu svi','U pauzi su dugmad za testiranje oba događaja']},
+ {v:'4.10',n:['Prvi nasumični događaj: Stampedo! Jedan veliki i dva mala Centrosaurusa protrče preko ekrana u trouglu','Pre naleta se pojave poruka i crvena strelica na strani sa koje dolaze','Trče pravo i ne skreću; ne mogu da se povrede ni zaustave. Vuletu uzimaju jedno srce, a male dinose zgaze (i oni ostavljaju dijamante)','Dešava se u nasumično vreme između bosova, u svakoj igri drugačije','U pauzi je dugme za testiranje stampeda']},
+ {v:'4.09',n:['Nova slika šiljka koji baca prvi boss (Šiljko)','Nova animacija napada za Korgija: namršti se, zamahne i ispali frizbi iz usta']},
+ {v:'4.08',n:['Domet Vuletovog bacanja je upola manji: 215 umesto 430','Igračka se zaustavlja na prvom dinosaurusu kog pogodi, i kad gađa bosa (ranije je tada prolazila kroz male dinose)','Igračka leti samo do svoje mete, ne iza nje']},
+ {v:'4.07',n:['Brojač dinosaurusa 🦖 u donjem levom uglu: koliko je dinosaurusa pobeđeno u ovoj igri']},
+ {v:'4.06',n:['Nove, življe animacije Korgija (idle, hod, napad)','Korgi sada napada sa distance: baca crveni frizbi na najbliže dinosauruse (do oko 420 jedinica)','Frizbi se odbija i pogađa sledeće dinose u blizini (šteta 2 po pogotku)','Svaki upgrade Korgija dodaje +2 mete za frizbi: nivo 1 pogađa 1, nivo 2 pogađa 3, nivo 3 pogađa 5, nivo 4 pogađa 7','Postoji samo jedan Korgi (nema drugog); najviši nivo je 4']},
+ {v:'4.05',n:['Korgi pomagač zamenjuje Dino drugara: pas ima idle, hod i napad animaciju','Power up se zove Korgi pomagač (ikonica 🐕)']},
+ {v:'4.04',n:['Ceo tekst u igri je preveden na srpski: meniji, power upovi, pauza, ekrani učitavanja i verzija, patch notes','Prevedena su i imena bosova: Šiljko, Kamenko, Veliki Tup, Nebeska Kraljica, Kapetan Rogovi i T-Reks Kralj']},
+ {v:'4.03',n:['Novi izgled šiljaka prvog bosa (Spike): kost sa oštrim vrhom umesto običnog trougla']},
+ {v:'4.02',n:['Preuzimanje novih verzija u aplikaciji više ne puni memoriju telefona (snima se direktno u fajl), pa preuzimanje ne puca na slabijim telefonima','Aplikacija sada traži više memorije za igru']},
+ {v:'4.01',n:['Ispravljeno: na Android telefonu dugmad za Blast Wave i Super Novu rade na dodir (aplikacija za TV instalirana na telefonu sada prepozna dodir i prebaci se na telefonski prikaz)']},
+ {v:'4.0',n:['Na glavnom ekranu je dugme 🔊 Zvuk za isključivanje zvuka (radi i džojstikom/daljinskim na TV-u)','Igra pamti da li je zvuk isključen']},
+ {v:'3.9',n:['Zid se ne razvlači: slika zida se lepi komad do komada u svojoj pravoj proporciji, a poslednji komad se samo preseče']},
+ {v:'3.8',n:['Zid oko arene je sada jedna slika, razvučena preko cele strane, bez ponavljanja i spojeva','Zid je malo deblji (200) da slika bolje izgleda']},
+ {v:'3.7',n:['Ograda oko arene je sada tvoja slika kamenog zida i ne može da se pređe','Ekran učitavanja sa trakom: glavni meni se pojavljuje tek kad su sve slike i muzika spremne','Dugme 🏠 Glavni meni u pauzi (i na kraju igre) vraća na glavni meni; Back na TV-u otvara pauzu','Manje laga: igra na TV-u se crta u još manjoj rezoluciji i sama je dodatno smanjuje čim zapinje','Manje seckanja: liste dinosaurusa, dijamanata i efekata se više ne prave iznova svaki kadar','Zamrznut ekran (pauza, biranje power upa) se ne crta 60 puta u sekundi','Sve slike se dekodiraju unapred, pa nema zastoja na početku igre']},
+ {v:'3.6',n:['Arena više nije beskonačna: veličine je oko 5x5 ekrana i ograničena je kamenim zidom','Trava je sada poseban sloj iza igre koji se samo pomera, umesto da se crta svaki kadar','Dinosaurusi se pojavljuju samo unutar arene (bos dolazi sa strane na kojoj ima mesta)','Manje laga na TV-u: igra se iscrtava u manjoj rezoluciji, a ako i dalje laguje, sama je još smanji','Na TV-u je isključen dupli sjaj kod Blast Wave-a i Super Nove','Ne crta se ono što je van ekrana, a srca se crtaju brže','Brža provera sudara između dinosaurusa','Patch notes tab na glavnom meniju sada otvara istoriju svih patcheva']},
+ {v:'3.5',n:['Selekcija power upa je sada preko džojstika i X dugmeta','A dugme je sada Blast Wave ability','Dodati upgrejdovi za Blast Wave','X dugme je sada Super Nova','Dodati upgrejdovi za Super Novu','Patch notes na glavnom meniju']},
+ {v:'3.4',n:['Dodat meni ⚙ Verzije: igra se može ažurirati i birati verzija direktno na TV-u preko interneta']},
+];
+function renderPatches(){
+  $('patchBox').innerHTML=PATCHES.map(p=>'<button class="pb'+(p.v===VERSION?' now':'')+'"><b>Verzija '+p.v+(p.v===VERSION?' · ova verzija':'')+'</b><ul>'+p.n.map(t=>'<li>'+t+'</li>').join('')+'</ul></button>').join('');
+}
+$('patchBtn').onclick=()=>{show('patches');renderPatches();focusI=0;paintFocus()};
+$('patchBack').onclick=()=>show('menu');
+// ---------- star ratings: one per device, kept in the Firebase database (rules there allow writing each entry only once) ----------
+const RATE_DB='https://dino-vule-default-rtdb.europe-west1.firebasedatabase.app/';
+const RATE_ON=!window.NO_RATE;                                    // the claude.ai page may not talk to other sites, so it has no ratings
+const RATE={id:null,mine:null,pick:null,sum:null,busy:false,known:false};
+try{
+  if(typeof Android!=='undefined'){if(Android.device)RATE.id=String(Android.device())}      // apps older than 4.12 cannot remember who they are
+  else{RATE.id=localStorage.getItem('vuleDevice');if(!RATE.id){RATE.id=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('vuleDevice',RATE.id);if(localStorage.getItem('vuleDevice')!==RATE.id)RATE.id=null}}
+}catch(e){RATE.id=null}
+if(RATE.id&&!/^[A-Za-z0-9-]{8,40}$/.test(RATE.id))RATE.id=null;
+function rateCall(path,opt){                                      // resolves to the data, or throws
+  return Promise.race([fetch(RATE_DB+path,opt).then(r=>{if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json()}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),9000))]);
+}
+const plural=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c);
+function rateLoad(){
+  if(!RATE_ON)return Promise.resolve(false);
+  return Promise.all([rateCall('ratings.json'),rateCall('players.json?shallow=true')]).then(([r,p])=>{
+    const v=Object.entries(r||{}).filter(e=>typeof e[1]==='number'&&e[1]>=0&&e[1]<=5);
+    const own=v.find(e=>e[0]===RATE.id);if(own)RATE.mine=own[1];
+    RATE.known=true;RATE.played=!!(p&&RATE.id&&p[RATE.id]);
+    const n=v.length,avg=n?v.reduce((s,e)=>s+e[1],0)/n:0,pl=Object.keys(p||{}).length;
+    RATE.sum=(n?avg.toFixed(1).replace('.',',')+' · ':'')+plural(n,'ocena','ocene','ocena')+' · '+plural(pl,'igrač','igrača','igrača');
+    ratePaint();return true;
+  },()=>false);
+}
+function ratePaint(){
+  $('rateSum').textContent=RATE.sum||'';
+  const shown=RATE.mine!=null?RATE.mine:RATE.pick;
+  [...$('stars').children].forEach((b,i)=>b.classList.toggle('on',shown!=null&&(i===0?shown===0:i<=shown)));
+  $('rateSend').hidden=RATE.mine!=null||!RATE.id;
+}
+function rateSay(t){$('rateInfo').textContent=t}
+function rateIntro(){
+  rateSay(!RATE.id?(typeof Android!=='undefined'?'Za ocenjivanje instaliraj najnoviji APK.':'Ovaj pregledač ne pamti podatke, pa ocena ne može da se pošalje.')
+    :RATE.mine!=null?'Hvala! Tvoja ocena: '+RATE.mine+' ★':'Izaberi od 0 do 5 zvezdica, pa pošalji. Ocena se daje samo jednom.');
+}
+for(let i=0;i<=5;i++){const b=document.createElement('button');b.textContent=i?'★':'0';b.setAttribute('aria-label',plural(i,'zvezdica','zvezdice','zvezdica'));
+  b.onclick=()=>{if(RATE.mine!=null||!RATE.id||RATE.busy)return;RATE.pick=i;ratePaint();rateSay('Tvoja ocena: '+plural(i,'zvezdica','zvezdice','zvezdica')+'. Pritisni „Pošalji ocenu“.')};$('stars').appendChild(b)}
+$('rateBtn').hidden=!RATE_ON;
+$('rateBtn').onclick=()=>{show('rate');RATE.pick=null;ratePaint();rateIntro();rateLoad().then(ok=>{if(RATE.pick==null&&!RATE.busy){if(ok)rateIntro();else rateSay('Nema interneta. Probaj kasnije.')}})};
+$('rateBack').onclick=()=>show('menu');
+$('rateSend').onclick=()=>{
+  if(RATE.busy||RATE.mine!=null||!RATE.id)return;
+  if(RATE.pick==null)return rateSay('Prvo izaberi zvezdice.');
+  RATE.busy=true;rateSay('Šaljem…');const n=RATE.pick;
+  rateCall('ratings/'+RATE.id+'.json',{method:'PUT',body:String(n)}).then(()=>{RATE.mine=n;ratePlayed();rateIntro();beep(880,.12,'triangle',.06,200);return rateLoad()},
+    ()=>rateLoad().then(()=>{if(RATE.mine!=null)rateIntro();else rateSay('Slanje nije uspelo. Proveri internet i probaj ponovo.')})).then(()=>{RATE.busy=false;ratePaint();if(state==='rate'){focusI=buttons().length-1;paintFocus()}});
+};
+function ratePlayed(){                                            // counts this device once, the first time someone presses play
+  if(!RATE_ON||!RATE.id||RATE.played)return;
+  RATE.played=true;rateCall('players/'+RATE.id+'.json',{method:'PUT',body:'true'}).catch(()=>{if(!RATE.known)RATE.played=false});
+}
+const NATIVE=()=>typeof Android!=='undefined'&&Android.info;
+if(NATIVE())$('versBtn').hidden=false;
+let versDl={};
+function versInfo(){try{return JSON.parse(Android.info())}catch(e){return{cur:'builtin',app:VERSION,list:[]}}}
+function renderVers(){
+  const info=versInfo(), box=$('versList');box.innerHTML='';
+  const row=(html,cls,fn)=>{const b=document.createElement('button');b.innerHTML=html;if(cls)b.className=cls;b.onclick=fn;box.appendChild(b);return b};
+  const cur=info.cur;
+  row('Ugrađena verzija <small>v'+info.app+(cur==='builtin'?' · trenutno igraš':' · dodirni da se vratiš na nju')+'</small>',cur==='builtin'?'cur':'',()=>{if(cur==='builtin')show('menu');else Android.use('builtin')});
+  info.list.forEach((v,i)=>{
+    const dl=versDl[v.id], mb=v.size?' · '+(v.size/1048576).toFixed(1)+' MB':'';
+    let st=v.have?(cur===v.id?'trenutno igraš':'dodirni da igraš'):(dl&&dl.st==='run'?'preuzimanje '+dl.pct+'%':dl&&dl.st==='err'?'preuzimanje nije uspelo, dodirni da probaš ponovo':'dodirni da preuzmeš'+mb);
+    const isNew=!v.have&&i===0&&cur!==v.id;
+    const b=row((isNew?'⭐ NOVO · ':'')+'Verzija '+v.id+(v.name?' — '+v.name:'')+'<small>'+st+(v.notes?' · '+v.notes:'')+'</small>',cur===v.id?'cur':isNew?'new':'',()=>{
+      if(cur===v.id)return show('menu');
+      if(v.have)return Android.use(v.id);
+      if(dl&&dl.st==='run')return;
+      versDl[v.id]={pct:0,st:'run'};Android.get(v.id);renderVers();
+    });
+  });
+  if(!info.list.length)$('versInfo').textContent=$('versInfo').textContent||'Još nema drugih verzija.';
+  focusI=Math.min(focusI,buttons().length-1);paintFocus();
+}
+window.openVersions=()=>{if(!NATIVE())return;show('vers');$('versInfo').textContent='Proveravam nove verzije…';focusI=0;renderVers();Android.refresh()};
+window.onVers=r=>{
+  const n=versInfo().list.length;
+  $('versInfo').textContent=r==='ok'?(n?'Izaberi verziju za igru':'Još nema drugih verzija'):'Nema interneta — prikazane su verzije sačuvane na ovom uređaju';
+  if(state==='vers')renderVers();
+};
+window.onDl=(id,pct,st)=>{
+  versDl[id]={pct,st};
+  if(st==='ok'){delete versDl[id];Android.use(id);return}
+  if(state==='vers')renderVers();
+};
+$('versBtn').onclick=()=>openVersions();
+$('versBack').onclick=()=>show('menu');
+$('versRefresh').onclick=()=>{$('versInfo').textContent='Proveravam nove verzije…';Android.refresh()};
+$('pauseBtn').onclick=e=>{show('paused');e.currentTarget.blur()};
+$('resumeBtn').onclick=()=>show(null);
+const toMenu=()=>{G=null;btnCache.k='';show('menu')};
+$('menuBtn').onclick=toMenu;$('winMenuBtn').onclick=toMenu;
+$('eggBtn').onclick=()=>{if(G&&!G.egg)startEgg();show(null)};
+$('stampBtn').onclick=()=>{if(G&&!G.stampede)startStampede();show(null)};
+$('skipBtn').onclick=()=>{if(!G.boss)G.nextBossAt=G.t;else{G.enemies=G.enemies.filter(e=>e!==G.boss);bossDown(G.boss)}if(state==='paused')show(null)};
+$('wakeBtn').onclick=()=>{G.hazards=[];G.hp=G.maxHp;G.safe=4;blast(260);show(null);tune([392,523,659,784])};
+function setMuted(m){muted=m;if(m)waveSound(false);$('muteBtn').textContent=m?'🔇':'🔊';$('soundBtn').textContent=m?'🔇 Zvuk: ISKLJUČEN':'🔊 Zvuk: UKLJUČEN';try{localStorage.setItem('vuleMuted',m?'1':'0')}catch(e){}music()}
+$('muteBtn').onclick=e=>{setMuted(!muted);e.currentTarget.blur()};
+$('soundBtn').onclick=e=>{setMuted(!muted);e.currentTarget.blur()};        // the same switch on the main screen (works with the TV remote too)
+try{if(localStorage.getItem('vuleMuted')==='1')setMuted(true)}catch(e){}
+
+// ---------- game rules ----------
+function burst(x,y,col,n=9){for(let i=0;i<n;i++){const a=rand(0,6.28),v=rand(50,170);G.bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(.3,.6),col})}}
+// ---------- the arena: about 5 x 5 wide screens, closed in by a stone wall ----------
+const ARENA_W=5500, ARENA_H=3100, WALL_T=200;
+const AX=ARENA_W/2, AY=ARENA_H/2;
+const inArena=(x,y,m=30)=>Math.abs(x)<AX-m&&Math.abs(y)<AY-m;
+const clampArena=(o,m)=>{o.x=Math.max(-AX+m,Math.min(AX-m,o.x));o.y=Math.max(-AY+m,Math.min(AY-m,o.y))};
+function spawn(type){
+  const d=DESIGN.enemies[type],R=Math.hypot(W,H)/S/2+60;
+  let a,x,y,ok=false;
+  for(let i=0;i<10&&!ok;i++){a=rand(0,6.28);x=G.x+Math.cos(a)*R;y=G.y+Math.sin(a)*R;ok=inArena(x,y)}
+  if(!ok)return;                                      // squeezed into a corner: try again next time
+  G.enemies.push({type,x,y,hp:d.hp,speed:d.speed*rand(.85,1.15),r:d.r,hit:0,face:1,t:rand(0,9)});
+}
+function hurt(e,dmg,quiet){
+  if(e.hp<=0)return;
+  e.hp-=dmg;e.hit=.12;
+  if(e.hp>0){if(!quiet)beep(220,.05);return}
+  G.popped++;
+  if(e.type==='boss'){burst(e.x,e.y,'#ffd84a',16);bossDown(e);return}
+  // regular dinos keel over where they stood, then fade away
+  G.fallen.push({type:e.type,x:e.x,y:e.y,r:e.r,face:e.face,scale:e.small?.65:1,t:0,life:FALL_TIME});
+  if(G.fallen.length>30)G.fallen.shift();
+  beep(rand(500,700),.09,'square',.035,400);
+  G.gems.push({x:e.x,y:e.y,v:DESIGN.enemies[e.type].gem});
+}
+const FALL_TIME=1.1;          // seconds a fallen dino stays on screen
+function harm(fromX,fromY){
+  if(G.safe>0||G.beam||G.nova)return false;      // nothing can hurt him while he channels or bursts
+  G.hp--;G.safe=DESIGN.safeSeconds;burst(G.x,G.y,'#ff6b6b',12);beep(180,.2,'sawtooth',.06,-90);
+  return true;
+}
+// ---------- random events (between bosses, at a different moment in every game) ----------
+const EVENTS={stampede:startStampede, egg:startEgg};                            // new events are added here
+function stepEvents(dt){
+  if(G.nextEventAt==null)G.nextEventAt=G.t+rand(55,110);
+  if(G.stampede)stepStampede(dt);
+  if(G.egg)stepEgg(dt);
+  if(!G.stampede&&!G.egg&&G.t>=G.nextEventAt&&!G.boss&&!G.winAt&&G.nextBossAt-G.t>9){
+    if(!G.bag.length)G.bag=Object.keys(EVENTS).sort(()=>Math.random()-.5);   // every event once, in random order, before any repeats
+    EVENTS[G.bag.pop()]();
+    G.nextEventAt=G.t+rand(100,170);
+  }
+}
+// Dino egg: lies somewhere near by for 45 s. Vuk's toys (and the wave and the nova) crack it open and a heap of gems flies out.
+const EGG_LIFE=45;
+function startEgg(){
+  let x=0,y=0;
+  for(let i=0;i<20;i++){const a=rand(0,6.28),d=rand(380,520);x=G.x+Math.cos(a)*d;y=G.y+Math.sin(a)*d;if(inArena(x,y,120))break}
+  x=Math.max(-AX+120,Math.min(AX-120,x));y=Math.max(-AY+120,Math.min(AY-120,y));
+  const hp=8+4*P('coco');                                         // more toys in the air, a harder shell
+  G.egg={egg:true,x,y,t:0,hp,max:hp,hit:0,burst:null,r:44};G.banner='Dino jaje!';G.bannerT=2.5;tune([523,659,784]);
+}
+function hurtEgg(n){
+  const e=G.egg;if(!e||e.burst!=null)return;
+  const stage=eggStage(e);e.hp-=n;e.hit=.12;beep(300,.05,'triangle',.05,-60);
+  if(e.hp<=0){
+    e.burst=0;tune([523,659,784,1047,1319]);burst(e.x,e.y,'#fdeab0',14);
+    for(let i=0;i<26;i++){const a=i*2.4,v=rand(90,420);G.gems.push({x:e.x,y:e.y,v:i<7?3:1,c:i%3,ph:rand(0,8),vx:Math.cos(a)*v,vy:Math.sin(a)*v*.8,fly:rand(.3,.5)})}
+  }else if(eggStage(e)!==stage){burst(e.x,e.y,'#fdeab0',7);beep(160,.12,'square',.05,-60)}
+}
+const eggStage=e=>e.hp>e.max*.67?'whole':e.hp>e.max*.34?'crack1':'crack2';
+function stepEgg(dt){
+  const e=G.egg;e.t+=dt;e.hit-=dt;
+  if(e.burst!=null){e.burst+=dt;if(e.burst>=.8)G.egg=null}
+  else if(e.t>EGG_LIFE)G.egg=null;
+}
+function drawEgg(e){
+  if(e.burst==null&&e.t>EGG_LIFE-6&&(e.t*6|0)%2)return;              // blinks before it goes away
+  const k=e.burst!=null?'burst':eggStage(e),A=EGG[k],h=A.img.naturalHeight;if(!h)return;
+  const f=e.burst!=null?Math.min(A.n-1,e.burst/.08|0):(e.t*(k==='whole'?7:k==='crack1'?8:10)|0)%A.n,z=e.hit>0?150:142;
+  if(e.burst==null)shadow(e.x,e.y+44,44);
+  ctx.imageSmoothingEnabled=true;ctx.drawImage(A.img,f*h,0,h,h,e.x-z/2,e.y+48-z*215/240,z,z);ctx.imageSmoothingEnabled=false;
+}
+function drawEggArrow(){                                           // a small egg at the screen edge shows where it lies
+  const e=G.egg;if(!e||e.burst!=null)return;
+  const sx=(e.x-G.x)*S+W/2,sy=(e.y-G.y)*S+H/2;if(sx>-10&&sx<W+10&&sy>-10&&sy<H+10)return;
+  const x=Math.max(54,Math.min(W-54,sx)),y=Math.max(110,Math.min(H-120,sy)),a=Math.atan2(sy-y,sx-x),p=1+.08*Math.sin(e.t*8),I=EGG.whole.img,h=I.naturalHeight;
+  ctx.save();ctx.translate(x,y);ctx.scale(p,p);
+  ctx.fillStyle='#ffd84a';ctx.strokeStyle='#3b2410';ctx.lineWidth=4;
+  ctx.save();ctx.rotate(a);ctx.beginPath();ctx.arc(0,0,30,.55,5.73);ctx.lineTo(46,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  ctx.imageSmoothingEnabled=true;ctx.drawImage(I,0,0,h,h,-32,-38,64,64);ctx.imageSmoothingEnabled=false;ctx.restore();
+}
+// Stampede: one big and two small Centrosaurus charge across the screen in a triangle. They cannot be hurt or stopped;
+// they cost Vuk one heart and flatten every small dino in their way.
+const STAMPEDE_WARN=2.2, STAMPEDE_SPEED=460;
+const stampedeFar=()=>Math.max(W/S/2+170,620);
+function startStampede(){
+  let dir=Math.random()<.5?-1:1;const D=stampedeFar();
+  if(Math.abs(G.x-dir*D)>AX)dir=-dir;                               // come from the side with room
+  let tilt=rand(-.3,.3);if(Math.abs(G.y-Math.sin(tilt)*D)>AY-60)tilt=-tilt;
+  G.stampede={t:0,dir,tilt,list:null,rum:0};G.banner='Stampedo!';G.bannerT=STAMPEDE_WARN;
+}
+function stepStampede(dt){
+  const s=G.stampede;s.t+=dt;s.rum-=dt;
+  if(s.rum<=0){s.rum=.22;beep(rand(60,85),.16,'sawtooth',.05,-20)}      // rumble of feet
+  const ux=Math.cos(s.tilt)*s.dir, uy=Math.sin(s.tilt);
+  if(!s.list){
+    if(s.t<STAMPEDE_WARN)return;
+    const D=stampedeFar(), x=G.x-ux*D, y=G.y-uy*D;                      // aimed at where he is now; from here on they only run straight
+    s.list=[[0,0,1],[-150,-100,.58],[-150,100,.58]].map(([b,l,k])=>({x:x+ux*b-uy*l,y:y+uy*b+ux*l,k,f:rand(0,8)}));
+  }
+  let gone=true;
+  for(const c of s.list){
+    c.x+=ux*STAMPEDE_SPEED*dt;c.y+=uy*STAMPEDE_SPEED*dt;c.f+=dt*16;
+    if((c.x-G.x)*s.dir<W/S/2+190)gone=false;
+    const hit=(o,r)=>((o.x-c.x)/(95*c.k+r))**2+((o.y-c.y)/(46*c.k+r))**2<1;
+    if(hit(G,8))harm(c.x,c.y);
+    for(const e of G.enemies)if(e.type!=='boss'&&e.hp>0&&hit(e,e.r*.5))hurt(e,999,true);
+    if(Math.random()<dt*14)burst(c.x-ux*90*c.k,c.y+40*c.k,'#c9a36a',1);
+  }
+  if(gone||s.t>12)G.stampede=null;
+}
+function drawCentro(c,s){
+  const I=CENTRO_IMG;if(!I.naturalWidth)return;
+  const fw=I.naturalWidth/SCENE.centro.n,h=I.naturalHeight,w=270*c.k,hh=w*h/fw,foot=c.y+44*c.k;
+  shadow(c.x,foot-20*c.k,90*c.k);
+  ctx.save();ctx.translate(c.x,foot);ctx.scale(s.dir,1);ctx.rotate(s.tilt);ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(I,(c.f%SCENE.centro.n|0)*fw,0,fw,h,-w/2,-hh*.97,w,hh);ctx.restore();ctx.imageSmoothingEnabled=false;
+}
+function drawStampedeArrow(){                                       // big red arrow at the side they come from, pointing the way they run
+  const s=G.stampede;if(!s||s.t>STAMPEDE_WARN+.5)return;
+  const p=1+.12*Math.sin(s.t*12), m=window.IS_TV?W*.04:0, x=s.dir>0?70+m:W-70-m, y=Math.max(130,Math.min(H-130,H/2-Math.sin(s.tilt)*(W/2-70)));
+  ctx.save();ctx.translate(x+s.dir*8*Math.sin(s.t*12),y);ctx.scale(s.dir*p,p);ctx.rotate(s.tilt);
+  ctx.beginPath();ctx.moveTo(52,0);ctx.lineTo(4,-44);ctx.lineTo(4,-19);ctx.lineTo(-48,-19);ctx.lineTo(-48,19);ctx.lineTo(4,19);ctx.lineTo(4,44);ctx.closePath();
+  ctx.lineJoin='round';ctx.lineWidth=12;ctx.strokeStyle='#3b0a06';ctx.stroke();ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.stroke();ctx.fillStyle='#ff2a1c';ctx.fill();ctx.restore();
+}
+function spawnBoss(){
+  const d=DESIGN.bosses[G.bossI];
+  // arrives from the side on wide screens and from above on tall ones
+  const wide=W>H; let side=Math.random()<.5?-1:1;
+  let x=G.x+(wide?side*(W/S/2+90):0), y=G.y-(wide?0:side*(H/S/2+90));
+  if(!inArena(x,y,60)){side=-side;x=G.x+(wide?side*(W/S/2+90):0);y=G.y-(wide?0:side*(H/S/2+90))}   // not through the wall
+  x=Math.max(-AX+60,Math.min(AX-60,x));y=Math.max(-AY+60,Math.min(AY-60,y));
+  G.boss={type:'boss',kind:d.kind,def:d,x,y,hp:d.hp,speed:d.speed,r:d.r,hit:0,face:1,t:0,cd:3,n:0,wind:0,dash:0,trick:null};
+  G.enemies.push(G.boss);G.banner=d.name+'!';G.bannerT=2.5;tune([196,165,131,98]);
+}
+function bossDown(e){
+  G.boss=null;G.hazards=[];G.bossI++;
+  G.fallen.push({boss:e.kind,x:e.x,y:e.y,r:e.r,face:e.face,t:0,life:2.4});
+  for(let i=0;i<5;i++)burst(e.x+rand(-50,50),e.y+rand(-50,50),['#ffd84a','#ff8fb1','#8ff6ff'][i%3],10);
+  G.banner='⭐ Uspeo si! ⭐';G.bannerT=2.5;tune([523,659,784,1047]);
+  if(G.bossI>=DESIGN.bosses.length){G.winAt=G.t+2.2;G.nextBossAt=Infinity;G.safe=99;return}
+  G.restFrom=G.t;G.nextBossAt=G.t+DESIGN.bossGap;
+  G.hp=G.maxHp;                              // reward: all hearts back
+  for(let i=0;i<8;i++)G.gems.push({x:e.x+rand(-60,60),y:e.y+rand(-60,60),v:2});
+}
+// each boss trick gives a warning first, so there is time to run.
+// HIT is the picture in the attack animation where the trick happens.
+const HIT={spikes:4,rocks:4,stomp:5,babies:4,charge:4};
+function startTrick(b){
+  b.trick=b.def.tricks[b.n++%b.def.tricks.length];
+  const warn=b.trick==='stomp'?1.6:1;
+  b.wind=warn;
+  b.anim={t:0,warn,after:b.trick==='charge'?0:.5,hit:HIT[b.trick]};
+  if(b.trick==='stomp')G.hazards.push({kind:'stomp',x:b.x,y:b.y,r:200,t:0,delay:warn});
+  beep(300,.25,'sawtooth',.04,250);
+}
+function doTrick(b){
+  if(b.trick==='spikes')for(let i=0;i<8;i++){const a=i*Math.PI/4+b.n*.4;
+    G.hazards.push({kind:'spike',x:b.x,y:b.y,vx:Math.cos(a)*135,vy:Math.sin(a)*135,t:0,delay:2.8,r:14})}
+  // rocks fly from Rocky's paws to the red circles
+  if(b.trick==='rocks')for(let i=0;i<3;i++)G.hazards.push({kind:'rock',x:G.x+(i?rand(-170,170):0),y:G.y+(i?rand(-170,170):0),
+    fx:b.x+b.face*70,fy:b.y-20,r:55,t:0,delay:1.2+i*.25});
+  if(b.trick==='babies'){const type=b.kind==='queen'?'allo':'raptor';
+    for(let i=0;i<3&&G.enemies.length<80;i++)G.enemies.push({type,x:b.x+rand(-70,70),y:b.y+rand(-70,70),hp:1,speed:DESIGN.enemies[type].speed,r:18,small:true,hit:0,face:1,t:rand(0,9)})}
+  if(b.trick==='charge'){const dx=G.x-b.x,dy=G.y-b.y,d=Math.hypot(dx,dy)||1;b.vx=dx/d*330;b.vy=dy/d*330;b.dash=1}
+  b.trick=null;
+}
+function bossStep(b,dt){
+  const dx=G.x-b.x,dy=G.y-b.y,d=Math.hypot(dx,dy)||1;
+  if(b.stun>0){b.stun-=dt;return}          // dazed by the roar: stands still, cannot hurt
+  if(b.anim){b.anim.t+=dt;if(b.anim.t>=b.anim.warn+b.anim.after)b.anim=null}
+  if(b.dash>0){b.dash-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.face=b.vx<0?-1:1}
+  else if(b.wind>0){b.wind-=dt;b.face=dx<0?-1:1;if(b.wind<=0)doTrick(b)}
+  else if(!b.anim){                                   // stands still until the attack is over
+    const sp=d>560?170:b.speed;              // catches up if he runs far away
+    b.x+=dx/d*sp*dt;b.y+=dy/d*sp*dt;b.face=dx<0?-1:1;
+    b.cd-=dt;if(b.cd<=0&&d<430){b.cd=b.def.every;startTrick(b)}
+  }
+  if(d<b.r+20)harm(b.x,b.y);
+}
+function hazardStep(dt){
+  for(const h of G.hazards){
+    h.t+=dt;
+    if(h.kind==='spike'){h.x+=h.vx*dt;h.y+=h.vy*dt;if(Math.hypot(G.x-h.x,G.y-h.y)<h.r+18&&harm(h.x,h.y))h.t=h.delay}
+    else if(h.t>=h.delay){
+      if(Math.hypot(G.x-h.x,G.y-h.y)<h.r)harm(h.x,h.y);
+      burst(h.x,h.y,h.kind==='rock'?'#b59a82':'#ffe9a8',14);beep(90,.25,'sawtooth',.07,-40);
+    }
+  }
+  G.hazards=G.hazards.filter(h=>h.t<h.delay);
+}
+// the roar (and waking up): knocks dinos back; an upgraded roar also dazes bosses and calls in the gems
+function blast(radius,dmg=2,bossDmg=dmg,stun=0){
+  G.rings.push({x:G.x,y:G.y,r:20,max:radius,w:stun?14+P('roar')*10:14});
+  for(const e of G.enemies){const dx=e.x-G.x,dy=e.y-G.y,d=Math.hypot(dx,dy)||1;
+    if(d<radius){
+      if(e.type!=='boss'){e.x+=dx/d*90;e.y+=dy/d*90;hurt(e,dmg)}
+      else{
+        if(stun){e.stun=stun;e.wind=0;e.dash=0;e.anim=null;e.trick=null;G.hazards=G.hazards.filter(h=>h.kind!=='stomp')}
+        hurt(e,bossDmg);
+      }
+    }}
+  if(stun)for(const g of G.gems)if(Math.hypot(g.x-G.x,g.y-G.y)<radius)g.pull=true;
+}
+function firstTarget(x,y,max){let t=null,best=max;for(const e of G.enemies)if(e.hp>0){const d=Math.hypot(e.x-x,e.y-y);if(d<best){best=d;t=e}}return t}
+function nextTarget(d,max){let t=null,best=max;for(const e of G.enemies)if(e.hp>0&&!d.hit.includes(e)){const q=Math.hypot(e.x-d.x,e.y-d.y);if(q<best){best=q;t=e}}return t}
+function nearest(x,y,max){
+  return G.enemies.filter(e=>e.hp>0).map(e=>[Math.hypot(e.x-x,e.y-y),e]).filter(p=>p[0]<max).sort((a,b)=>a[0]-b[0]).map(p=>p[1]);
+}
+const THROW_RANGE=215;                 // how near a dino must be before Vuk throws (was 430)
+function shoot(x,y,target,spread=0){
+  const toy=Math.random()*TOYS.length|0;
+  const a=Math.atan2(target.y-y,target.x-x)+spread;
+  G.shots.push({toy,x,y,vx:Math.cos(a)*420,vy:Math.sin(a)*420,life:Math.min(THROW_RANGE+60,Math.hypot(target.x-x,target.y-y)+30)/420,dmg:1,size:32});   // flies as far as its target, never behind it
+}
+function throwTargets(max){                                        // dinos by distance, with the egg in its place among them
+  const t=nearest(G.x,G.y,max),e=G.egg;
+  if(e&&e.burst==null){const d=Math.hypot(e.x-G.x,e.y-G.y);if(d<max){let i=0;while(i<t.length&&Math.hypot(t[i].x-G.x,t[i].y-G.y)<d)i++;t.splice(i,0,e)}}
+  return t;
+}
+function throwToys(th){
+  const t=throwTargets(THROW_RANGE+30);
+  if(t.length)th.face=t[0].x<G.x?-1:1;
+  const hx=G.x+th.face*30, hy=G.y-20, n=1+P('coco');
+  const big=t.indexOf(G.boss);if(big>0){t.splice(big,1);t.unshift(G.boss)}
+  for(let i=0;i<n;i++)shoot(hx,hy,t.length?t[i%t.length]:th.aim,i&&i>=t.length?rand(-.3,.3):0);
+  beep(330,.06,'triangle',.05,-120);
+}
+function levelUp(){
+  G.xp-=G.need;G.lv++;G.need=Math.min(90,G.need+6);
+  const pool=POWERS.filter(p=>P(p.id)<p.max);
+  if(pool.length<2){G.hp=Math.min(G.maxHp,G.hp+1);return}   // every power is full: just heal, no interruption
+  const picks=pool.map(p=>[Math.random(),p]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(a=>a[1]);
+  const box=$('cards');box.innerHTML='';
+  const openedAt=performance.now();box.classList.add('wait');setTimeout(()=>box.classList.remove('wait'),600);
+  for(const p of picks){
+    const b=document.createElement('button');b.className='card';
+    b.innerHTML=`<span class="ico">${p.ico}</span><span>${p.name}<br><small>${typeof p.tip==='function'?p.tip(P(p.id)):p.tip}</small></span>`;
+    b.onclick=()=>{
+      if(performance.now()-openedAt<600)return;   // stops accidental taps
+      G.pow[p.id]=P(p.id)+1;
+      if(p.id==='heart'){G.maxHp=Math.min(8,G.maxHp+1);G.hp=Math.min(G.maxHp,G.hp+2)}
+      if(p.id==='buddy'&&!G.buddies.length)G.buddies.push({x:G.x,y:G.y,cd:.5,face:1,thr:null});
+      G.safe=Math.max(G.safe,1);show(null);beep(880,.2,'triangle',.08,300);
+    };
+    box.appendChild(b);
+  }
+  show('levelup');tune([659,784,1047]);
+}
+function win(){
+  $('winStars').textContent='⭐'.repeat(3)+'  '+G.popped+' dinosaurusa';
+  show('win');tune([523,659,784,1047,784,1047]);
+}
+
+function update(dt){
+  G.t+=dt;G.safe-=dt;G.bannerT-=dt;
+  let mx=0,my=0;
+  for(const k of keys){mx+=MOVE[k][0];my+=MOVE[k][1]}
+  if(stick){mx+=stick.dx;my+=stick.dy}
+  mx+=pad.x;my+=pad.y;
+  const m=Math.hypot(mx,my);
+  if(m>1){mx/=m;my/=m}
+  const sp=DESIGN.heroSpeed*(1+P('shoes')*.16);
+  const aimX=mx,aimY=my;
+  if(G.beam||G.nova){mx=0;my=0}
+  G.x+=mx*sp*dt;G.y+=my*sp*dt;clampArena(G,40);
+  G.moving=!G.beam&&!G.nova&&m>.1;G.running=m>.75;      // a gentle push walks, a full push runs
+G.walk=G.moving?G.walk+dt*(G.running?12:8)*(1+P('shoes')*.16):0;
+  if(Math.abs(mx)>.15)G.face=mx<0?-1:1;
+  stepBeam(dt,aimX,aimY);stepNova(dt);
+
+  G.spawnIn-=dt;
+  if(G.winAt)G.spawnIn=1;
+  if(G.spawnIn<=0){
+    G.spawnIn=Math.max(.28,.9-G.t*.0055)*(G.boss?2.2:1);
+    const types=Object.keys(DESIGN.enemies).filter(k=>G.t>=DESIGN.enemies[k].from);
+    if(G.enemies.length<80)spawn(Math.random()<.5?'raptor':types[Math.random()*types.length|0]);
+  }
+  if(!G.boss&&G.t>=G.nextBossAt&&G.bossI<DESIGN.bosses.length)spawnBoss();
+  stepEvents(dt);
+
+  for(const e of G.enemies){
+    e.t+=dt;e.hit-=dt;
+    if(e.type==='boss'){if(e.hp>0){bossStep(e,dt);clampArena(e,50)}continue}
+    const dx=G.x-e.x,dy=G.y-e.y,d=Math.hypot(dx,dy)||1;
+    e.x+=dx/d*e.speed*dt;e.y+=dy/d*e.speed*dt;e.face=dx<0?-1:1;
+    if(d<e.r+20&&harm(e.x,e.y)){e.x-=dx/d*110;e.y-=dy/d*110}
+    clampArena(e,20);
+  }
+  hazardStep(dt);
+  // keep dinos from stacking on top of each other
+  const EN=G.enemies;
+  for(let i=0;i<EN.length;i++)for(let j=i+1;j<EN.length;j++){
+    const a=EN[i],b=EN[j],dx=b.x-a.x,dy=b.y-a.y,min=(a.r+b.r)*.8;
+    if(dx>min||dx<-min||dy>min||dy<-min)continue;                 // far apart: no need to measure
+    const d=Math.hypot(dx,dy)||1;
+    if(d<min){const k=(min-d)/d/2;if(a.type!=='boss'){a.x-=dx*k;a.y-=dy*k}if(b.type!=='boss'){b.x+=dx*k;b.y+=dy*k}}
+  }
+
+  // throwing: start the arm swing first, let the toys fly when the arm comes forward
+  G.shootIn-=dt;
+  const th=G.throwing;
+  if(th){
+    th.t+=dt;
+    if(!th.released&&th.t>=th.releaseAt){th.released=true;throwToys(th)}
+    if(th.t>=th.dur)G.throwing=null;
+  }else if(G.shootIn<=0&&!G.nova&&!G.beam){
+    const t=throwTargets(THROW_RANGE)[0];
+    if(t){
+      const wait=.85*Math.pow(.82,P('fast'));
+      // a shorter swing while running, so his legs get back to walking quickly
+      const from=G.moving?2:0, to=G.moving?7:8, release=5, dur=Math.min(G.moving?.3:.5,wait*.9);
+      G.throwing={t:0,dur,from,to,releaseAt:dur*(release-from)/(to-from),released:false,face:t.x<G.x?-1:1,aim:{x:t.x,y:t.y}};
+      G.shootIn=wait;
+    }else G.shootIn=.1;
+  }
+  G.buddies.forEach(b=>{
+    // the corgi stays at Vuk's heel and throws a frisbee at the nearest dino; the frisbee then bounces on to more dinos
+    const hx=G.x-70,hy=G.y+26;
+    b.cd-=dt;
+    if(b.thr!=null){                                             // throwing: 12 frames, the frisbee leaves his mouth on the 7th
+      b.thr+=dt;b.moving=false;
+      if(!b.sent&&b.thr>=.48){
+        b.sent=true;const t=firstTarget(b.x,b.y,460);
+        if(t){const ang=Math.atan2(t.y-b.y,t.x-b.x);G.discs.push({x:b.x+b.face*36,y:b.y+16,t:0,life:4,left:1+2*(P('buddy')-1),tgt:t,hit:[],ang})}
+      }
+      if(b.thr>=.96){b.thr=null;b.cd=.54}
+      return;
+    }
+    if(b.cd<=0){const t=firstTarget(b.x,b.y,420);if(t){b.face=t.x<b.x?-1:1;b.thr=0;b.sent=false;b.moving=false;return}}
+    b.moving=Math.hypot(hx-b.x,hy-b.y)>8;
+    const f=Math.min(1,dt*(Math.hypot(hx-b.x,hy-b.y)>300?9:4));b.x+=(hx-b.x)*f;b.y+=(hy-b.y)*f;
+    if(b.moving)b.face=hx<b.x?-1:1;
+    clampArena(b,30);
+  });
+  for(const d of G.discs){                                        // frisbees: fly to a dino, hit it, bounce to the next one nearby
+    d.t+=dt;d.life-=dt;
+    if(!d.tgt||d.tgt.hp<=0){d.tgt=nextTarget(d,330)}
+    if(!d.tgt){d.life=0;burst(d.x,d.y,'#ff8a3c',5);continue}
+    const dx=d.tgt.x-d.x,dy=d.tgt.y-d.y,dist=Math.hypot(dx,dy)||1,sp=620*dt;
+    if(dist<=sp+d.tgt.r*.6){
+      d.x=d.tgt.x;d.y=d.tgt.y;hurt(d.tgt,2);d.hit.push(d.tgt);burst(d.x,d.y,'#ffb35c',5);d.left--;
+      if(d.left<=0){d.life=0}else d.tgt=nextTarget(d,330);
+    }else{d.x+=dx/dist*sp;d.y+=dy/dist*sp}
+  }
+  const leaf=leafStats();
+  for(let i=0;i<leaf.n;i++){
+    const a=G.t*2.6+i*6.283/leaf.n,lx=G.x+Math.cos(a)*leaf.R,ly=G.y+Math.sin(a)*leaf.R;
+    for(const e of G.enemies)if(e.hp>0&&e.hit<=-.3&&Math.hypot(e.x-lx,e.y-ly)<e.r+18*leaf.k){
+      if(e.type!=='boss'){const dx=e.x-G.x,dy=e.y-G.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*30;e.y+=dy/d*30}
+      hurt(e,leaf.dmg);
+    }
+  }
+
+  for(const s of G.shots){
+    s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;
+    if(G.egg&&G.egg.burst==null&&s.life>0&&Math.hypot(G.egg.x-s.x,G.egg.y-s.y)<G.egg.r+s.size/2){hurtEgg(1);s.life=0}
+    for(const e of G.enemies){
+      if(s.life<=0)break;
+      if(e.hp>0&&Math.hypot(e.x-s.x,e.y-s.y)<e.r+s.size/2){
+        hurt(e,s.dmg);s.life=0;                             // the first dino it touches stops the toy
+      }
+    }
+  }
+  const mag=90+P('magnet')*80;
+  for(const g of G.gems){
+    if(g.c==null){g.c=Math.random()*3|0;g.ph=rand(0,8)}             // every gem gets a random colour
+    if(g.fly>0){g.fly-=dt;g.x+=g.vx*dt;g.y+=g.vy*dt;clampArena(g,24);continue}   // popping out of the egg
+    const dx=G.x-g.x,dy=G.y-g.y,d=Math.hypot(dx,dy)||1;
+    if(d<mag||g.pull){g.pull=true;const v=Math.min(d,480*dt);g.x+=dx/d*v;g.y+=dy/d*v}
+    if(d<24){g.got=true;G.xp+=g.v;beep(1200+G.xp*30,.05,'sine',.05)}
+  }
+  for(const c of G.fallen)c.t+=dt;
+  prune(G.fallen,c=>c.t<c.life);
+  for(const b of G.bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt}
+  for(const r of G.rings)r.r+=600*dt;
+
+  prune(G.enemies,e=>e.hp>0);prune(G.shots,s=>s.life>0);prune(G.gems,g=>!g.got);if(G.gems.length>250)G.gems.splice(0,G.gems.length-250);
+  prune(G.discs,d=>d.life>0);prune(G.bits,b=>b.life>0);prune(G.rings,r=>r.r<r.max);
+
+  if(state!=='play')return;
+  if(G.winAt){if(G.t>=G.winAt)win();return}
+  if(G.hp<=0){show('nap');tune([523,392,330,262])}
+  else if(G.xp>=G.need)levelUp();
+}
+
+// ---------- drawing ----------
+function sprite(img,x,y,w,face=1,flash=false){
+  const h=w*img.height/img.width;
+  ctx.save();ctx.translate(x,y);ctx.scale(face,1);
+  ctx.drawImage(flash&&img.white||img,-w/2,-h/2,w,h);ctx.restore();
+}
+function drawGem(g){                                              // big gems are the same three pictures, only larger
+  if(!GEM_IMG.naturalWidth)return;
+  const q=SCENE.gems.size,z=g.v>1?56:36,f=(G.t*10+g.ph|0)%SCENE.gems.n;
+  ctx.imageSmoothingEnabled=true;ctx.drawImage(GEM_IMG,f*q,g.c*q,q,q,g.x-z/2,g.y-z/2,z,z);ctx.imageSmoothingEnabled=false;
+}
+function shadow(x,y,rx){ctx.fillStyle='rgba(0,20,0,.28)';ctx.beginPath();ctx.ellipse(x,y,rx,rx*.35,0,0,6.29);ctx.fill()}
+const THP=[],THL=[];
+function draw(){
+  const g=G||{x:0,y:0};
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  ctx.save();ctx.translate(W/2,H/2);ctx.scale(S,S);ctx.translate(-g.x,-g.y);
+  const vw=W/S,vh=H/S;
+  const vx0=g.x-vw/2-220,vx1=g.x+vw/2+220,vy0=g.y-vh/2-220,vy1=g.y+vh/2+220;
+  const vis=(x,y)=>x>vx0&&x<vx1&&y>vy0&&y<vy1;
+  slideGround(g);
+  // the dark jungle outside the arena (the grass shows through everywhere else)
+  ctx.fillStyle='#0f2a18';
+  const L=g.x-vw/2-2,R=g.x+vw/2+2,T=g.y-vh/2-2,B=g.y+vh/2+2;
+  if(L<-AX)ctx.fillRect(L,T,-AX-L,B-T);
+  if(R>AX)ctx.fillRect(AX,T,R-AX,B-T);
+  if(T<-AY)ctx.fillRect(Math.max(L,-AX-WALL_T),T,Math.min(R,AX+WALL_T)-Math.max(L,-AX-WALL_T),-AY-T);       // (they overlap the side pieces, so no thin line shows between them)
+  if(B>AY)ctx.fillRect(Math.max(L,-AX-WALL_T),AY,Math.min(R,AX+WALL_T)-Math.max(L,-AX-WALL_T),B-AY);
+  drawWalls(g,vw,vh);
+  if(G){
+    for(const c of G.fallen){
+      if(!vis(c.x,c.y))continue;
+      ctx.globalAlpha=Math.min(1,(c.life-c.t)/.35);
+      if(!c.boss)drawDino(c.type,'death',Math.min(DINO[c.type].death.n-1,c.t/.14|0),c.x,c.y+c.r*.9,c.face,c.scale);
+      else if(BOSS[c.boss].death)drawBoss(c.boss,'death',c.t/.16|0,c.x,c.y+c.r*.8,c.face);
+      else{                       // no falling drawing for this one, so he tips over backwards
+        ctx.save();ctx.translate(c.x-c.face*60,c.y+c.r*.8);ctx.rotate(-c.face*Math.min(1,c.t/.7)**2*1.45);
+        drawBoss(c.boss,'walk',0,c.face*60,0,c.face);ctx.restore();
+      }
+      ctx.globalAlpha=1;
+    }
+    for(const gm of G.gems)if(gm.c!=null&&vis(gm.x,gm.y))drawGem(gm);
+    for(const r of G.rings){ctx.strokeStyle=`rgba(255,226,90,${1-r.r/r.max})`;ctx.lineWidth=r.w||14;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,6.29);ctx.stroke()}
+    for(const h of G.hazards)if(h.kind!=='spike'){       // warning circle that fills up
+      ctx.fillStyle='rgba(255,70,50,.22)';ctx.strokeStyle='#ff5a48';ctx.lineWidth=5;
+      ctx.beginPath();ctx.arc(h.x,h.y,h.r,0,6.29);ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.arc(h.x,h.y,h.r*Math.min(1,h.t/h.delay),0,6.29);ctx.fill();
+    }
+    let tn=0;const put=(y,e,b,c)=>{const o=THP[tn]||(THP[tn]={});o.y=y;o.e=e;o.b=b;o.c=c||null;THL[tn++]=o};     // the same few objects every frame
+    for(const e of G.enemies)if(e.type==='boss'||vis(e.x,e.y))put(e.y,e,null);
+    put(G.y,null,null);for(const b of G.buddies)put(b.y,null,b);
+    if(G.stampede&&G.stampede.list)for(const c of G.stampede.list)put(c.y,null,null,c);
+    if(G.egg)put(G.egg.y,null,null,G.egg);
+    THL.length=tn;THL.sort((a,b)=>a.y-b.y);const things=THL;
+    for(const th of things){
+      if(th.e&&th.e.type!=='boss'){const e=th.e,scale=e.small?.65:1;
+        shadow(e.x,e.y+e.r*.9,e.r*1.1);
+        drawDino(e.type,'walk',e.t*(e.speed/e.r>1.8?9:7)|0,e.x,e.y+e.r*.9,e.face,scale,e.hit>0);
+      }else if(th.e){const e=th.e, footY=e.y+e.r*.8, an=e.anim, tall=BOSS[e.kind].h;
+        shadow(e.x,footY,e.r*1.25);
+        if(an){
+          const f=an.t<an.warn?Math.floor(an.t/an.warn*an.hit):an.after?an.hit+Math.floor((an.t-an.warn)/an.after*(8-an.hit)):an.hit;
+          drawBoss(e.kind,'attack',f,e.x,footY,e.face,e.hit>0);
+        }else drawBoss(e.kind,'walk',(e.t*(e.dash>0?18:7)|0)%BOSS[e.kind].walk.n,e.x,footY,e.face,e.hit>0);
+        if(e.stun>0){ctx.font='44px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffd84a';   // dazed
+          for(let i=0;i<3;i++){const q=G.t*5+i*2.09;ctx.fillText('⭐',e.x+Math.cos(q)*48,footY-tall-14+Math.sin(q)*12)}}
+        if(e.wind>0){ctx.font='900 54px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=8;ctx.strokeStyle='#3b2410';ctx.fillStyle='#ffd84a';
+          ctx.strokeText('!',e.x,footY-tall-30);ctx.fillText('!',e.x,footY-tall-30)}
+      }else if(th.c){if(th.c.egg)drawEgg(th.c);else drawCentro(th.c,G.stampede)}
+      else if(th.b){const b=th.b;
+        // the corgi helper, with a gold ring like Vuk's so he is not mistaken for an enemy
+        ctx.fillStyle='rgba(255,236,120,.30)';ctx.strokeStyle='rgba(255,226,90,.85)';ctx.lineWidth=3;
+        ctx.beginPath();ctx.ellipse(b.x,b.y+22,30,10,0,0,6.29);ctx.fill();ctx.stroke();
+        if(b.thr!=null)drawCorgi('attack',Math.min(11,b.thr/.08|0),b.x,b.y+22,b.face);
+        else if(b.moving)drawCorgi('walk',G.t/.1|0,b.x,b.y+22,b.face);
+        else drawCorgi('idle',G.t/.15|0,b.x,b.y+22,b.face);
+      }
+      else{
+        const th=G.throwing, rr=G.roaring;
+        let name='idle', frame=G.t/.13|0, face=G.face;
+        if(G.beam){name='cast';face=G.beam.face;frame=(G.beam.t/.09|0)%ANIM.cast.n}
+        else if(G.nova){name='nova';const t=G.nova.t;frame=t<NOVA_BURST?Math.min(5,t/(NOVA_BURST/6)|0):Math.min(11,6+((t-NOVA_BURST)/.07|0));face=G.nova.face}
+        else if(rr){name='ability';frame=Math.min(7,rr.t/rr.dur*8|0);face=rr.face}
+        else if(th){name='throw';frame=Math.min(th.to-1,th.from+(th.t/th.dur*(th.to-th.from)|0));face=th.face}
+        else if(G.moving){name=G.running?'run':'walk';frame=G.walk|0}
+        const A=ANIM[name];
+        // a soft gold ring so the green dino suit stands out from the green jungle
+        ctx.fillStyle='rgba(255,236,120,.30)';ctx.strokeStyle='rgba(255,226,90,.85)';ctx.lineWidth=3;
+        ctx.beginPath();ctx.ellipse(G.x,G.y+46,36,13,0,0,6.29);ctx.fill();ctx.stroke();
+        ctx.save();ctx.translate(G.x,G.y+46);ctx.scale(face,1);
+        if(G.safe>0&&(G.safe*10|0)%2)ctx.globalAlpha=.45;
+        ctx.imageSmoothingEnabled=true;
+        if(A.img.complete&&A.img.width){
+          const fw=A.img.width/A.n, h=A.img.height;
+          ctx.drawImage(A.img,(frame%A.n)*fw,0,fw,h,-A.ax*A.s,-h*A.s,fw*A.s,h*A.s);
+        }
+        ctx.restore();ctx.imageSmoothingEnabled=false;
+      }
+    }
+    for(const h of G.hazards){
+      if(h.kind==='spike'){ctx.save();ctx.translate(h.x,h.y);ctx.rotate(Math.atan2(h.vy,h.vx));
+        const L=84,Hh=L*SCENE.spikeH/SCENE.spikeW;ctx.drawImage(SPIKE_IMG,-L*.4,-Hh/2,L,Hh);ctx.restore()}      // the bone spike picture, tip first
+      else if(h.kind==='rock'){
+        const at=k=>[h.fx+(h.x-h.fx)*k, h.fy+(h.y-h.fy)*k-Math.sin(k*Math.PI)*190], k=Math.min(1,h.t/h.delay);
+        const [x,y]=at(k), [nx,ny]=at(k+.02);
+        drawRock(x,y,Math.atan2(ny-y,nx-x),h.t);
+      }
+    }
+    for(const s of G.shots)if(vis(s.x,s.y))drawToy(s);
+    for(const d of G.discs)if(vis(d.x,d.y)){                          // the red frisbee: a shadow on the grass and the disc wobbling above it
+      const w=50,h=w*SCENE.corgi.disc.h/SCENE.corgi.disc.w,wob=.65+.35*Math.abs(Math.sin(d.t*26));
+      ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(d.x,d.y+10,w*.4,6,0,0,6.29);ctx.fill();
+      ctx.save();ctx.translate(d.x,d.y-22);ctx.rotate(Math.sin(d.t*9)*.12);ctx.imageSmoothingEnabled=true;ctx.drawImage(DISC_IMG,-w/2,-h*wob/2,w,h*wob);ctx.restore();ctx.imageSmoothingEnabled=false}
+    drawBeam();drawNova();
+    const lf=leafStats();
+    ctx.imageSmoothingEnabled=true;
+    for(let i=0;i<lf.n;i++){const a=G.t*2.6+i*6.283/lf.n;ctx.save();ctx.translate(G.x+Math.cos(a)*lf.R,G.y+Math.sin(a)*lf.R);ctx.rotate(a+1.57);ctx.drawImage(LEAF_ART,-23*lf.k,-15*lf.k,46*lf.k,30*lf.k);ctx.restore()}
+    ctx.imageSmoothingEnabled=false;
+    for(const b of G.bits)if(vis(b.x,b.y)){ctx.fillStyle=b.col;ctx.fillRect(b.x-4,b.y-4,8,8)}
+  }
+  ctx.restore();
+  if(!G||state==='menu')return;
+  if(stick){ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.arc(stick.x,stick.y,50,0,6.29);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(stick.x+stick.dx*50,stick.y+stick.dy*50,22,0,6.29);ctx.fill()}
+  hud();
+}
+const HEARTS={};
+function heartPic(ch,size){
+  const key=ch+size+'|'+DPR;let c=HEARTS[key];
+  if(!c){c=HEARTS[key]=document.createElement('canvas');c.width=Math.ceil(size*1.5*DPR);c.height=Math.ceil(size*1.5*DPR);
+    const x=c.getContext('2d');x.font=`${size*DPR}px system-ui`;x.textBaseline='middle';x.textAlign='left';x.fillText(ch,0,c.height/2)}
+  return c;
+}
+function bar(x,y,w,h,f,col){ctx.fillStyle='#1b1208';ctx.fillRect(x-3,y-3,w+6,h+6);ctx.fillStyle='#4a3b28';ctx.fillRect(x,y,w,h);ctx.fillStyle=col;ctx.fillRect(x,y,w*Math.max(0,Math.min(1,f)),h)}
+function hud(){
+  ctx.textBaseline='middle';ctx.textAlign='left';
+  const hs=Math.min(28,(W-150)/G.maxHp);
+  const mx=window.IS_TV?Math.round(W*.04):0,my=window.IS_TV?Math.round(H*.05):0;   // TVs crop the edges
+  ctx.font=`${hs-3}px system-ui`;
+  for(let i=0;i<G.maxHp;i++){const c=heartPic(i<G.hp?'❤️':'🖤',hs-3);ctx.drawImage(c,10+mx+i*hs,28+my-c.height/DPR/2,c.width/DPR,c.height/DPR)}
+  bar(13+mx,52+my,Math.min(220,W-150),12,G.xp/G.need,'#4fe3ff');
+  const bw=Math.min(420,W-70),bx=(W-bw)/2,by=H-30-my;
+  const def=DESIGN.bosses[Math.min(G.bossI,DESIGN.bosses.length-1)];
+  if(G.boss){
+    bar(bx,by,bw,14,G.boss.hp/def.hp,'#ff5a48');
+    ctx.font='900 18px ui-rounded,system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#3b2410';ctx.fillStyle='#fff';
+    ctx.strokeText(def.name,W/2,by-16);ctx.fillText(def.name,W/2,by-16);
+    // little arrow picture at the screen edge when the boss is out of view
+    const sx=(G.boss.x-G.x)*S+W/2, sy=(G.boss.y-G.y)*S+H/2;
+    if(sx<0||sx>W||sy<0||sy>H){const ix=Math.max(34,Math.min(W-34,sx)),iy=Math.max(110,Math.min(H-80,sy));
+      ctx.fillStyle='rgba(255,90,72,.85)';ctx.beginPath();ctx.arc(ix,iy,28,0,6.29);ctx.fill();bossIcon(def.kind,ix,iy,46)}
+  }else bar(bx,by,bw,14,(G.t-G.restFrom)/(G.nextBossAt-G.restFrom),'#ffd84a');
+  bossIcon(def.kind,bx+bw+8,by+2,44);
+  ctx.font='800 13px system-ui';ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText(`${Math.min(G.bossI+1,DESIGN.bosses.length)}/${DESIGN.bosses.length}`,bx,by-14);
+  {                                                              // how many dinos were beaten: bottom-left corner (above the boss bar on a narrow phone screen)
+    const cy=bx>=150?H-20-my:by-48, ix=12+mx+24;
+    drawDino('raptor','walk',0,ix,cy+16,1,.5);                    // a little Velociraptor as the icon (works on every TV, no emoji needed)
+    ctx.font='900 24px ui-rounded,system-ui';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle='#3b2410';ctx.fillStyle='#fff';
+    ctx.strokeText('× '+G.popped,ix+30,cy+1);ctx.fillText('× '+G.popped,ix+30,cy+1);ctx.textBaseline='alphabetic';
+  }
+  drawStampedeArrow();drawEggArrow();
+  if(G.bannerT>0){ctx.font='900 40px ui-rounded,system-ui';ctx.lineWidth=8;ctx.strokeStyle='#3b2410';ctx.fillStyle='#ffd84a';
+    ctx.textAlign='center';ctx.strokeText(G.banner,W/2,H*.22,W-24);ctx.fillText(G.banner,W/2,H*.22,W-24)}
+}
+
+let last=performance.now(), perfT=0, perfN=0, btnCache={};
+function frame(now){
+  const raw=(now-last)/1000, dt=Math.min(.05,raw);last=now;
+  if(state==='play'){                                          // slow for a while? draw smaller (never below 55%)
+    perfT+=Math.min(.1,raw);perfN++;
+    if(perfN>=90){if(perfT/perfN>.03&&RS>.52){RS=Math.max(.5,RS*.88);resize()}perfT=perfN=0}
+  }else perfT=perfN=0;
+  pollGamepad();
+  if(state==='play')update(dt);
+  if(G&&state==='play'){                                       // only touch the page when something changed
+    const busy=!!G.beam||!!G.nova;
+    const wp=Math.min(1,G.charge/waveStats().cd).toFixed(2),np=Math.min(1,G.nc/novaStats().cd).toFixed(2);
+    const k=wp+'|'+np+'|'+(G.ready&&!G.beam)+'|'+(G.nready&&!busy)+'|'+busy;
+    if(btnCache.k!==k){btnCache.k=k;const wb=$('waveBtn'),nb=$('novaBtn');
+      wb.style.setProperty('--p',wp);wb.classList.toggle('ready',G.ready&&!G.beam);wb.classList.toggle('busy',busy);
+      nb.style.setProperty('--p',np);nb.classList.toggle('ready',G.nready&&!busy);nb.classList.toggle('busy',busy)}
+  }
+  if(state==='play'||redraw>0){redraw=Math.max(0,redraw-1);draw()}
+  requestAnimationFrame(frame);
+}
+// keep the current run if a newer version of the page loads while playing
+function boot(saved){
+  if(saved&&saved.run){
+    G=Object.assign(fresh(),saved.run);
+    if(P('buddy'))G.buddies.push({x:G.x,y:G.y,cd:.5,face:1,thr:null});
+    show('paused');
+  }
+  paintFocus();
+  music();
+  requestAnimationFrame(frame);
+}
+window.claude?.hot?.snapshot?.(()=>{
+  if(!G||G.winAt||state==='menu'||state==='win')return {};
+  const {t,hp,maxHp,lv,xp,need,pow,popped,bossI,nextBossAt,restFrom}=G;return {run:{t,hp:Math.max(1,hp),maxHp,lv,xp,need,pow,popped,bossI,nextBossAt,restFrom}};
+});
+const go=()=>{window.claude?.hot?.ready?window.claude.hot.ready(d=>boot(d||{})):boot(window.claude?.hot?.data??{})};
+// wait until every picture is decoded and both songs can play, then drop the loading screen
+function waitForAssets(report){
+  const imgs=[...new Set([...ASSET_IMGS,...document.images])], auds=[MUSIC.menu,MUSIC.game,WAVE_SND];
+  const total=imgs.length+auds.length;let done=0;
+  const one=(start,ms)=>new Promise(res=>{let ok=false;const fin=()=>{if(ok)return;ok=true;done++;report(done/total);res()};start(fin);setTimeout(fin,ms)});
+  const dec=(img,fin)=>{try{(img.decode?img.decode():Promise.resolve()).then(fin,fin)}catch(e){fin()}};
+  const ps=imgs.map(img=>one(fin=>{
+    if(!img.getAttribute('src')&&!img.src)return fin();
+    if(img.complete)dec(img,fin);else{img.addEventListener('load',()=>dec(img,fin),{once:true});img.addEventListener('error',fin,{once:true})}
+  },30000));
+  for(const a of auds)ps.push(one(fin=>{
+    a.preload='auto';
+    if(a.readyState>=3)return fin();
+    a.addEventListener('canplay',fin,{once:true});a.addEventListener('canplaythrough',fin,{once:true});a.addEventListener('error',fin,{once:true});
+  },12000));
+  return Promise.all(ps);
+}
+const LD_BASE=window.LD_BASE||0;
+waitForAssets(f=>{const v=LD_BASE+(1-LD_BASE)*f;$('ldFill').style.width=(v*100).toFixed(0)+'%';$('ldTxt').textContent='Učitavanje… '+(v*100|0)+'%'}).then(()=>{
+  $('ldFill').style.width='100%';$('ldTxt').textContent='Učitavanje… 100%';
+  READY=true;
+  setTimeout(()=>{$('loader').classList.add('done');setTimeout(()=>$('loader').remove(),500);go();rateLoad()},150);
+});
+
+Object.assign(window,{padMove,padButton,padBack,appPause});
+const pb=document.getElementById('playBtn');pb.disabled=false;pb.textContent='▶ IGRAJ';
+})();
+</script>
+</body>
+</html>
