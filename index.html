@@ -75,6 +75,7 @@
   #patchBox{display:flex;flex-direction:column;gap:12px;width:min(760px,92vw);max-height:56vh;overflow:auto;padding:12px 16px}
   #patchBox button.pb{display:block;text-align:left;font-size:17px;line-height:1.4;font-weight:600;padding:12px 18px;border-radius:16px;background:rgba(18,42,26,.92);color:#f2fff0;border:4px solid #ffd84a;box-shadow:0 4px 0 #3b2410;cursor:default}
   #patchBox button.pb b{display:block;color:#ffd84a;font-size:20px;margin-bottom:4px}#patchBox button.pb ul{margin:0;padding-left:20px}#patchBox button.pb li{margin:3px 0}
+  #patchBox h3{margin:6px 0 0;font-size:22px;color:#fff;text-align:left}
   #patchBox button.pb.now{border-color:#9be37a}
   #verTag{position:absolute;right:16px;bottom:14px;color:#cfe6cf;font-weight:700;font-size:15px;opacity:.8}
   #versList{display:flex;flex-direction:column;gap:10px;width:min(760px,92vw);max-height:48vh;overflow:auto;padding:12px 16px}
@@ -684,30 +685,21 @@ $('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.19';
+const VERSION='4.20';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
+// everything new since 4.0 in one text, by category: a new change is added to its category here (older versions are listed one by one below)
+const NEWS=[
+ {c:'⚔️ Vule i moći',n:['Domet bacanja je upola manji: 215 umesto 430','Igračka staje na prvom dinosaurusu kog pogodi, i kad gađa bosa, i ne leti iza svoje mete','Korgi pomagač zamenjuje Dino drugara: baca crveni frizbi na najbližeg dinosaurusa (domet oko 420, šteta 2)','Frizbi se odbija na sledeće dinose; svaki nivo dodaje 2 mete: 1, 3, 5, pa 7','Postoji samo jedan Korgi, najviši nivo je 4']},
+ {c:'💀 Hardcore režim',n:['Uključuje se lobanjom u donjem levom uglu menija, a dugme za igru tada pita „Jesi li siguran?“','Vule ima samo jedno srce i nema moći Dodatno srce','Moći su duplo skuplje','Bosovi imaju duplo više života, pa je za svakog potreban ceo Blast Wave','Ima svoju rang listu']},
+ {c:'🎲 Događaji',n:['Stampedo: jedan veliki i dva mala Centrosaurusa protrče preko ekrana u trouglu. Najave ih poruka i crvena strelica','Stampedo ne može da se povredi ni zaustavi: Vuletu uzima jedno srce, a male dinose zgazi','Dino jaje: stoji u blizini 45 sekundi, puca u tri koraka i iz njega izleti 26 dijamanata. Razbijaju ga igračke, Blast Wave i Super Nova','Dolaze u nasumično vreme između bosova, a nijedan se ne ponavlja dok ne prođu svi']},
+ {c:'🏁 Tok igre i poeni',n:['Kad se izgube sva srca, igra je gotova','Poeni: dinosaurus 10, boss 1.000. Vide se u igri gore levo','Brojač pobeđenih dinosaurusa je u donjem levom uglu']},
+ {c:'🏆 Rang lista i ocene',n:['Rang lista preko interneta: 15 najboljih, posebno za običnu i za hardcore igru','Na kraju igre se upisuje ime ako je rezultat u top 15 i ima bar 500 poena; ako nije, igra kaže zašto','Ime se kuca tastaturom, a na TV-u džojstikom. Može i ćirilica, na listi se piše latinicom','Za svako ime se pamti najbolji rezultat','⭐ Oceni igru: od 1 do 5 zvezdica, jedna ocena po uređaju. Vide se prosek, broj ocena i broj igrača']},
+ {c:'🎨 Izgled',n:['Dijamanti u tri boje, ljubičasti, zeleni i plavi, sa animacijom; vredniji su veći','Korgi ima animacije za mirovanje, hod i napad','Šiljko, prvi boss, baca nove koštane šiljke','Nova dugmad: žuto IGRAJ, kamena u meniju i zlatna u igri']},
+ {c:'🎮 Meni i upravljanje',n:['Cela igra je na srpskom, i imena bosova: Šiljko, Kamenko, Veliki Tup, Nebeska Kraljica, Kapetan Rogovi i T-Reks Kralj','Dugmad u meniju su gore levo i sva su iste veličine','U meniju se džojstikom ide u sva četiri smera','Zvuk se isključuje na glavnom meniju i igra to pamti','Patch notes su od verzije 4.0 jedan tekst, podeljen po kategorijama']},
+ {c:'🔧 Aplikacija i ispravke',n:['Na Android telefonu dugmad za Blast Wave i Super Novu rade na dodir','Preuzimanje novih verzija troši manje memorije, pa ne puca na slabijim telefonima','Za ocenjivanje u aplikaciji treba APK 4.12 ili noviji']},
+];
 const PATCHES=[
- {v:'4.19',n:['Lobanja za hardcore režim je sada u donjem levom uglu menija i 30% manja','Hardcore: moći su duplo skuplje, a bosovi imaju duplo više života, pa im je potreban ceo Blast Wave','Posebna hardcore rang lista (top 15); prebacuje se dugmetom na rang listi']},
- {v:'4.18',n:['Nova dugmad: žuto IGRAJ, kamena dugmad u gornjem levom uglu menija (sva iste veličine) i zlatna dugmad u igri','Težak režim: lobanja na glavnom meniju; Vule ima samo jedno srce i nema moći Dodatno srce, a dugme za igru pita „Jesi li siguran?“','U meniju se džojstikom ide u sva četiri smera']},
- {v:'4.17',n:['Kad se izgube sva srca, igra je gotova (Vule više ne može da se probudi i nastavi)','Posle kraja igre ili pobede upis imena se otvara sam, ako je rezultat u top 15','Izbačena su dugmad za testiranje iz pauze','Poeni: dinosaurus 10, boss 1.000, više nema oduzimanja za dremku']},
- {v:'4.16',n:['Rang lista sada prikazuje 15 najboljih, a ime se upisuje ako je rezultat u top 15','Ime se kuca ručno: dodirni polje i koristi tastaturu telefona ili računara; na TV-u se biraju slova džojstikom','Polje za ime je na početku uvek prazno; može i ćirilica, na listi se piše latinicom']},
- {v:'4.15',n:['Kad Vule zaspi, postoji dugme 🏁 Završi igru i upiši rezultat','Ako rezultat ne ide na rang listu, igra kaže zašto (test dugme, manje od 500 poena ili nije u top 10) i pokaže listu','Ako lista ne može da se učita, ime se ipak traži, da se rezultat ne izgubi']},
- {v:'4.14',n:['Ime se na kraju igre upisuje samo ako je rezultat ušao u top 10','Ako ime već ima bolji rezultat na listi, igra to kaže i nudi da se upiše drugo']},
- {v:'4.13',n:['Rang lista 🏆 na glavnom meniju: 10 najboljih rezultata svih igrača preko interneta','Na kraju igre (pobeda, Glavni meni ili Počni ispočetka) upisuje se ime, dodirom, tastaturom ili džojstikom','Poeni: dinosaurus 10, boss 1.000, svaka dremka −500; vide se u igri gore levo','Igre u kojima je korišćeno dugme za testiranje ne ulaze na rang listu','Ocena igre je sada od 1 do 5 zvezdica']},
- {v:'4.12',n:['Novo dugme ⭐ Oceni igru na glavnom meniju: od 0 do 5 zvezdica, jedna ocena po uređaju','Ispod dugmeta se vide prosek, broj ocena i broj igrača koji su probali igru','Aplikacija sada pamti da li je zvuk isključen (ranije je to radilo samo u pregledaču)','Za ocenjivanje u aplikaciji treba instalirati APK 4.12 ili noviji']},
- {v:'4.11',n:['Novi dijamanti: ljubičasti, zeleni i plavi, sa animacijom; boja je nasumična, a vredniji su ista slika samo veća','Novi događaj: Dino jaje! Pojavi se u blizini na 45 sekundi; Vule ga gađa igračkama, jaje puca u tri koraka i iz njega izleti 26 dijamanata','Blast Wave i Super Nova takođe razbijaju jaje','Kad je jaje van ekrana, sličica jajeta na ivici pokazuje gde je','Događaji se smenjuju nasumičnim redom i nijedan se ne ponavlja dok ne prođu svi','U pauzi su dugmad za testiranje oba događaja']},
- {v:'4.10',n:['Prvi nasumični događaj: Stampedo! Jedan veliki i dva mala Centrosaurusa protrče preko ekrana u trouglu','Pre naleta se pojave poruka i crvena strelica na strani sa koje dolaze','Trče pravo i ne skreću; ne mogu da se povrede ni zaustave. Vuletu uzimaju jedno srce, a male dinose zgaze (i oni ostavljaju dijamante)','Dešava se u nasumično vreme između bosova, u svakoj igri drugačije','U pauzi je dugme za testiranje stampeda']},
- {v:'4.09',n:['Nova slika šiljka koji baca prvi boss (Šiljko)','Nova animacija napada za Korgija: namršti se, zamahne i ispali frizbi iz usta']},
- {v:'4.08',n:['Domet Vuletovog bacanja je upola manji: 215 umesto 430','Igračka se zaustavlja na prvom dinosaurusu kog pogodi, i kad gađa bosa (ranije je tada prolazila kroz male dinose)','Igračka leti samo do svoje mete, ne iza nje']},
- {v:'4.07',n:['Brojač dinosaurusa 🦖 u donjem levom uglu: koliko je dinosaurusa pobeđeno u ovoj igri']},
- {v:'4.06',n:['Nove, življe animacije Korgija (idle, hod, napad)','Korgi sada napada sa distance: baca crveni frizbi na najbliže dinosauruse (do oko 420 jedinica)','Frizbi se odbija i pogađa sledeće dinose u blizini (šteta 2 po pogotku)','Svaki upgrade Korgija dodaje +2 mete za frizbi: nivo 1 pogađa 1, nivo 2 pogađa 3, nivo 3 pogađa 5, nivo 4 pogađa 7','Postoji samo jedan Korgi (nema drugog); najviši nivo je 4']},
- {v:'4.05',n:['Korgi pomagač zamenjuje Dino drugara: pas ima idle, hod i napad animaciju','Power up se zove Korgi pomagač (ikonica 🐕)']},
- {v:'4.04',n:['Ceo tekst u igri je preveden na srpski: meniji, power upovi, pauza, ekrani učitavanja i verzija, patch notes','Prevedena su i imena bosova: Šiljko, Kamenko, Veliki Tup, Nebeska Kraljica, Kapetan Rogovi i T-Reks Kralj']},
- {v:'4.03',n:['Novi izgled šiljaka prvog bosa (Spike): kost sa oštrim vrhom umesto običnog trougla']},
- {v:'4.02',n:['Preuzimanje novih verzija u aplikaciji više ne puni memoriju telefona (snima se direktno u fajl), pa preuzimanje ne puca na slabijim telefonima','Aplikacija sada traži više memorije za igru']},
- {v:'4.01',n:['Ispravljeno: na Android telefonu dugmad za Blast Wave i Super Novu rade na dodir (aplikacija za TV instalirana na telefonu sada prepozna dodir i prebaci se na telefonski prikaz)']},
- {v:'4.0',n:['Na glavnom ekranu je dugme 🔊 Zvuk za isključivanje zvuka (radi i džojstikom/daljinskim na TV-u)','Igra pamti da li je zvuk isključen']},
  {v:'3.9',n:['Zid se ne razvlači: slika zida se lepi komad do komada u svojoj pravoj proporciji, a poslednji komad se samo preseče']},
  {v:'3.8',n:['Zid oko arene je sada jedna slika, razvučena preko cele strane, bez ponavljanja i spojeva','Zid je malo deblji (200) da slika bolje izgleda']},
  {v:'3.7',n:['Ograda oko arene je sada tvoja slika kamenog zida i ne može da se pređe','Ekran učitavanja sa trakom: glavni meni se pojavljuje tek kad su sve slike i muzika spremne','Dugme 🏠 Glavni meni u pauzi (i na kraju igre) vraća na glavni meni; Back na TV-u otvara pauzu','Manje laga: igra na TV-u se crta u još manjoj rezoluciji i sama je dodatno smanjuje čim zapinje','Manje seckanja: liste dinosaurusa, dijamanata i efekata se više ne prave iznova svaki kadar','Zamrznut ekran (pauza, biranje power upa) se ne crta 60 puta u sekundi','Sve slike se dekodiraju unapred, pa nema zastoja na početku igre']},
@@ -716,7 +708,7 @@ const PATCHES=[
  {v:'3.4',n:['Dodat meni ⚙ Verzije: igra se može ažurirati i birati verzija direktno na TV-u preko interneta']},
 ];
 function renderPatches(){
-  $('patchBox').innerHTML=PATCHES.map(p=>'<button class="pb'+(p.v===VERSION?' now':'')+'"><b>Verzija '+p.v+(p.v===VERSION?' · ova verzija':'')+'</b><ul>'+p.n.map(t=>'<li>'+t+'</li>').join('')+'</ul></button>').join('');
+  $('patchBox').innerHTML='<h3>Šta je novo od 4.0 do '+VERSION+'</h3>'+NEWS.map(p=>'<button class="pb now"><b>'+p.c+'</b><ul>'+p.n.map(t=>'<li>'+t+'</li>').join('')+'</ul></button>').join('')+'<h3>Starije verzije</h3>'+PATCHES.map(p=>'<button class="pb'+(p.v===VERSION?' now':'')+'"><b>Verzija '+p.v+(p.v===VERSION?' · ova verzija':'')+'</b><ul>'+p.n.map(t=>'<li>'+t+'</li>').join('')+'</ul></button>').join('');
 }
 $('patchBtn').onclick=()=>{show('patches');renderPatches();focusI=0;paintFocus()};
 $('patchBack').onclick=()=>show('menu');
