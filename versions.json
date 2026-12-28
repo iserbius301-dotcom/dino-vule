@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.18",
+      "name": "Novi meni i težak režim",
+      "date": "2026-12-28",
+      "file": "v4.18.html",
+      "size": 12520419,
+      "notes": "Nova dugmad i težak režim sa jednim srcem"
+    },
+    {
       "id": "4.17",
       "name": "Kraj igre",
       "date": "2026-12-28",
@@ -193,5 +201,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.17"
+  "latest": "4.18"
 }

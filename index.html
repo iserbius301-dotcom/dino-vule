@@ -20,16 +20,34 @@
   #backdrop{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(16px) brightness(.6)}
   #titleBox{position:relative;flex:none;width:min(100vw,calc(100vh * 1672 / 941));height:min(100vh,calc(100vw * 941 / 1672))}
   #titleArt{display:block;width:100%;height:100%}
-  #playBtn{position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:3%;font-size:clamp(18px,4.8vh,40px);line-height:1.2;padding:.1em 1.7em}
   #howTo{position:relative;display:none;padding:0 20px}
-  #musicHint{position:fixed;left:10px;top:max(10px,env(safe-area-inset-top));z-index:2;padding:8px 14px;border-radius:14px;background:#ffd84a;color:#3b2410;border:3px solid #3b2410;font-weight:800;font-size:16px}
-  @media (max-aspect-ratio:1/1){
-    #playBtn{position:relative;bottom:auto;margin:28px auto 0;font-size:34px;padding:14px 54px}
-    #howTo{display:block;margin-top:26px}
-  }
+  #musicHint{position:fixed;right:10px;top:max(10px,env(safe-area-inset-top));z-index:2;padding:8px 14px;border-radius:14px;background:#ffd84a;color:#3b2410;border:3px solid #3b2410;font-weight:800;font-size:16px}
   button{font:inherit;font-weight:800;border:4px solid #3b2410;border-radius:22px;background:#ffd84a;color:#3b2410;cursor:pointer;box-shadow:0 6px 0 #3b2410;touch-action:manipulation}
   button:active{transform:translateY(4px);box-shadow:0 2px 0 #3b2410}
   .big{font-size:34px;padding:14px 54px}
+  /* painted buttons: --art is the picture, --h the height; the round ends keep their shape at any width */
+  button.art{--h:min(58px,14.5vh);height:var(--h);width:calc(var(--h)*4.2);padding:0 calc(var(--h)*.3);line-height:1.1;font-size:calc(var(--h)*.36);white-space:nowrap;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex:none;
+    box-shadow:none;border-radius:calc(var(--h)*.5);border:0;background:var(--art-gold) center/100% 100% no-repeat}
+  button.art.main{--h:min(78px,19vh)}
+  button.art:active{box-shadow:none;transform:translateY(3px)}
+  #playBtn{--h:15.5vh;background-image:var(--art-play);position:absolute;left:0;right:0;margin:0 auto;bottom:1.5%;width:calc(var(--h)*4.02);font-size:calc(var(--h)*.33)}
+  #menuBtns{position:absolute;z-index:2;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));display:grid;gap:.9vh;--h:10.2vh}
+  .tv #menuBtns{left:3vw;top:3vh}
+  #menuBtns button.art{--h:inherit;height:var(--h);width:auto;min-width:calc(var(--h)*4.6);font-size:calc(var(--h)*.35);background:none;border:1px solid transparent;border-image:var(--art-stone) 48% 12.3% fill/calc(var(--h)*.48) calc(var(--h)*.5) stretch}
+  #rateBtn small{font-size:calc(var(--h)*.24);font-weight:700}#rateBtn small:empty{display:none}
+  #hardBtn{position:absolute;left:64.4%;top:63.9%;width:19%;max-width:19vh;min-width:64px;aspect-ratio:300/263;transform:translate(-50%,-50%);padding:0;border:0;background:var(--art-skull-off) center/100% 100% no-repeat;box-shadow:none;border-radius:24%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+  #hardBtn.on{background-image:var(--art-skull-on);filter:drop-shadow(0 0 12px #6dff5a) drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+  #hardBtn:active{transform:translate(-50%,-46%)}#hardBtn.focus{transform:translate(-50%,-50%) scale(1.06)}
+  #hardBtn span{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:4px;padding:2px 10px;border-radius:10px;background:rgba(40,8,4,.85);color:#ffe9a8;font-size:clamp(11px,2.9vh,20px);white-space:nowrap}
+  #hardBtn span:empty{display:none}
+  [hidden]{display:none!important}
+  @media (max-aspect-ratio:1/1){
+    #playBtn{position:relative;bottom:auto;margin:18px auto 0;--h:min(84px,21vw)}
+    #menuBtns{grid-template-columns:1fr 1fr;left:8px;right:8px;--h:min(48px,12.4vw);gap:8px}
+    #menuBtns button.art{min-width:0;font-size:min(16px,4vw)}
+    #hardBtn{width:88px;max-width:none}
+    #howTo{display:block;margin-top:20px}
+  }
   .cards{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%;max-width:640px}
   .card{width:min(100%,190px);padding:12px 8px;font-size:19px;background:#fff6d8;display:flex;flex-direction:column;align-items:center;gap:4px}
   .card .ico{font-size:52px;line-height:1.15}
@@ -37,28 +55,23 @@
   .cards.wait{opacity:.55}
   @media (max-width:520px){.card{flex-direction:row;width:100%;max-width:340px;text-align:left;gap:14px;padding:10px 14px}}
   .corner{position:fixed;top:max(10px,env(safe-area-inset-top));width:48px;height:48px;font-size:22px;border-radius:14px;padding:0;box-shadow:0 3px 0 #3b2410}
-  #versBtn{position:absolute;left:14px;bottom:12px;font-size:16px;padding:6px 14px;background:#d5dcd0;box-shadow:0 4px 0 #3b2410}
-  #soundBtn{position:absolute;left:14px;bottom:56px;font-size:16px;padding:6px 14px;background:#d5dcd0;box-shadow:0 4px 0 #3b2410}
-  #rateBtn{position:absolute;right:14px;bottom:88px;font-size:16px;line-height:1.25;padding:6px 14px;background:#ffe27a;border:4px solid #ffd84a;box-shadow:0 4px 0 #3b2410}
   #rateBtn small{display:block;font-size:12px;font-weight:700}#rateBtn small:empty{display:none}
   #stars{display:flex;gap:min(10px,1.6vw);justify-content:center}
   #stars button{font-size:min(44px,9vw);line-height:1;width:min(76px,14.5vw);height:min(76px,14.5vw);padding:0;color:#b9b39c;background:#f4efdc}
   #stars button.on{color:#ff9d00;background:#fff3b8}
   #rate p{margin:0;max-width:92vw;text-align:center}#rate #rateNote{font-size:13px;opacity:.8}
-  #boardBtn{position:absolute;left:14px;bottom:100px;font-size:16px;padding:6px 14px;background:#ffe27a;border:4px solid #ffd84a;box-shadow:0 4px 0 #3b2410}
   #over,#board{gap:min(1.6vh,12px);padding:10px}#over h2,#board h2{font-size:clamp(22px,min(7vw,7vh),40px)}#over p,#board p{margin:0}
   #overName{font:900 clamp(22px,7vh,40px)/1.1 ui-monospace,monospace;letter-spacing:.12em;color:#fff;background:rgba(0,0,0,.35);border:4px solid #ffd84a;border-radius:14px;padding:4px 18px;min-width:min(70vw,360px);min-height:1.2em}
   #overName{box-sizing:border-box;width:min(80vw,380px);text-align:center;text-transform:uppercase;outline:none}#overName:focus{border-color:#fff}#overName::placeholder{color:rgba(255,255,255,.45);letter-spacing:.03em;text-transform:none}
   #letters{display:grid;grid-template-columns:repeat(11,1fr);gap:min(6px,1vw);width:min(94vw,640px)}
   #letters button{font-size:clamp(16px,4.6vh,26px);padding:0;height:clamp(36px,11vh,54px);border-width:3px;border-radius:12px}
   @media (orientation:portrait){#letters{grid-template-columns:repeat(7,1fr)}#letters button{height:min(12vw,54px);font-size:min(6vw,26px)}}
-  .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}#over .row button,#board .row button{font-size:18px;padding:8px 20px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}#over button.art,#board button.art,#rate button.art{--h:min(50px,13vh)}
   #boardList{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,auto);grid-auto-columns:minmax(0,1fr);gap:6px 10px;width:min(96vw,1000px)}
   #boardList:empty{display:none}
   #boardList div{display:flex;gap:10px;align-items:center;background:rgba(18,42,26,.92);border:3px solid #2f6a3f;border-radius:12px;padding:4px 10px;font-size:clamp(14px,min(4.4vh,2vw),22px);font-weight:800;min-width:0}
   #boardList div.me{border-color:#ffd84a;color:#ffd84a}#boardList span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   @media (orientation:portrait){#boardList{grid-auto-flow:row;grid-template-rows:none;gap:4px;width:min(94vw,460px)}#boardList div{font-size:clamp(14px,2.1vh,22px);padding:3px 12px}}
-  #patchBtn{position:absolute;right:14px;bottom:42px;font-size:16px;padding:6px 14px;background:#ffe27a;border:4px solid #ffd84a;box-shadow:0 4px 0 #3b2410}
   #patchBox{display:flex;flex-direction:column;gap:12px;width:min(760px,92vw);max-height:56vh;overflow:auto;padding:12px 16px}
   #patchBox button.pb{display:block;text-align:left;font-size:17px;line-height:1.4;font-weight:600;padding:12px 18px;border-radius:16px;background:rgba(18,42,26,.92);color:#f2fff0;border:4px solid #ffd84a;box-shadow:0 4px 0 #3b2410;cursor:default}
   #patchBox button.pb b{display:block;color:#ffd84a;font-size:20px;margin-bottom:4px}#patchBox button.pb ul{margin:0;padding-left:20px}#patchBox button.pb li{margin:3px 0}
@@ -68,7 +81,7 @@
   #versList button{text-align:left;font-size:20px;padding:12px 18px;border-radius:16px}
   #versList button small{display:block;font-weight:600;font-size:14px;opacity:.75}
   #versList button.cur{background:#9be37a}#versList button.new{background:#ffe27a}
-  #vers .row{display:flex;gap:14px}#vers .row button{font-size:20px;padding:10px 22px}
+  #vers .row{display:flex;gap:14px}
   #versInfo{margin:0;min-height:1.3em;font-weight:700}
   button.focus{outline:6px solid #fff;outline-offset:4px;transform:scale(1.06)}
   .tv .corner{display:none}
@@ -125,23 +138,27 @@
   <div id="backdrop"></div>
   <div id="musicHint" hidden>🎵 Dodirni za muziku</div>
   <div id="titleBox"><img id="titleArt" alt="Dino Vule! Vuk spava u dino odelu među prijateljskim dinosaurusima"></div>
-  <button class="big" id="playBtn" disabled>Učitavanje…</button>
-  <button id="versBtn" hidden>⚙ Verzije</button><small id="verTag"></small>
-  <button id="boardBtn" hidden>🏆 Rang lista</button>
-  <button id="rateBtn" hidden>⭐ Oceni igru<small id="rateSum"></small></button>
-  <button id="patchBtn">📜 Patch notes</button>
-  <button id="soundBtn">🔊 Zvuk: UKLJUČEN</button>
+  <button class="art" id="playBtn" disabled>Učitavanje…</button>
+  <button id="hardBtn" aria-pressed="false" aria-label="Težak režim"><span id="hardTxt"></span></button>
+  <div id="menuBtns">
+    <button class="art" id="boardBtn" hidden>🏆 Rang lista</button>
+    <button class="art" id="rateBtn" hidden>⭐ Oceni igru<small id="rateSum"></small></button>
+    <button class="art" id="patchBtn">📜 Patch notes</button>
+    <button class="art" id="soundBtn">🔊 Zvuk: UKLJUČEN</button>
+    <button class="art" id="versBtn" hidden>⚙ Verzije</button>
+  </div>
+  <small id="verTag"></small>
   <p id="howTo">Prevuci prst, koristi strelice ili džojstik da trčiš.</p>
 </div>
-<div class="screen" id="patches" hidden><h2>📜 Patch notes</h2><div id="patchBox"></div><div class="row"><button id="patchBack">◀ Nazad</button></div></div>
-<div class="screen" id="rate" hidden><h2>⭐ Oceni igru</h2><p id="rateInfo"></p><div id="stars"></div><div class="row"><button id="rateSend">Pošalji ocenu</button><button id="rateBack">◀ Nazad</button></div><p id="rateNote">Čuvaju se samo broj zvezdica i nasumična oznaka uređaja, bez imena.</p></div>
-<div class="screen" id="over" hidden><h2 id="overTitle"></h2><p id="overInfo"></p><input id="overName" type="text" maxlength="14" placeholder="Tvoje ime" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Ime za rang listu"><div id="letters"></div><div class="row"><button id="overSave">💾 Sačuvaj</button><button id="overSkip">Preskoči</button></div></div>
-<div class="screen" id="board" hidden><h2>🏆 Rang lista</h2><p id="boardInfo"></p><div id="boardList"></div><div class="row"><button id="boardBack">▶ Dalje</button></div></div>
-<div class="screen" id="vers" hidden><h2>⚙ Verzije</h2><p id="versInfo"></p><div id="versList"></div><div class="row"><button id="versRefresh">↻ Osveži</button><button id="versBack">◀ Nazad</button></div></div>
+<div class="screen" id="patches" hidden><h2>📜 Patch notes</h2><div id="patchBox"></div><div class="row"><button class="art" id="patchBack">◀ Nazad</button></div></div>
+<div class="screen" id="rate" hidden><h2>⭐ Oceni igru</h2><p id="rateInfo"></p><div id="stars"></div><div class="row"><button class="art" id="rateSend">Pošalji ocenu</button><button class="art" id="rateBack">◀ Nazad</button></div><p id="rateNote">Čuvaju se samo broj zvezdica i nasumična oznaka uređaja, bez imena.</p></div>
+<div class="screen" id="over" hidden><h2 id="overTitle"></h2><p id="overInfo"></p><input id="overName" type="text" maxlength="14" placeholder="Tvoje ime" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Ime za rang listu"><div id="letters"></div><div class="row"><button class="art" id="overSave">💾 Sačuvaj</button><button class="art" id="overSkip">Preskoči</button></div></div>
+<div class="screen" id="board" hidden><h2>🏆 Rang lista</h2><p id="boardInfo"></p><div id="boardList"></div><div class="row"><button class="art" id="boardBack">▶ Dalje</button></div></div>
+<div class="screen" id="vers" hidden><h2>⚙ Verzije</h2><p id="versInfo"></p><div id="versList"></div><div class="row"><button class="art" id="versRefresh">↻ Osveži</button><button class="art" id="versBack">◀ Nazad</button></div></div>
 <div class="screen" id="levelup" hidden><h2>⭐ Nova moć! ⭐</h2><div class="cards" id="cards"></div></div>
-<div class="screen" id="paused" hidden><h2>Pauza</h2><button class="big" id="resumeBtn">▶</button><button id="restartBtn" style="font-size:18px;padding:10px 24px">Počni ispočetka</button><button id="menuBtn" style="font-size:18px;padding:10px 24px">🏠 Glavni meni</button></div>
-<div class="screen" id="nap" hidden><h2>😴 Kraj igre!</h2><img class="hero" id="napImg" alt="Vuk spava u dino odelu"><p id="napInfo"></p><button class="big" id="napAgain">▶ OPET</button><button id="napMenu" style="font-size:18px;padding:10px 24px">🏠 Glavni meni</button></div>
-<div class="screen" id="win" hidden><h1>🏆<br>Heroj džungle!</h1><img class="hero" id="winImg" alt="Vuk pobednik"><h2 id="winStars"></h2><button class="big" id="againBtn">▶ OPET</button><button id="winMenuBtn" style="font-size:18px;padding:10px 24px">🏠 Glavni meni</button></div>
+<div class="screen" id="paused" hidden><h2>Pauza</h2><button class="art main" id="resumeBtn">▶</button><button class="art" id="restartBtn">Počni ispočetka</button><button class="art" id="menuBtn">🏠 Glavni meni</button></div>
+<div class="screen" id="nap" hidden><h2>😴 Kraj igre!</h2><img class="hero" id="napImg" alt="Vuk spava u dino odelu"><p id="napInfo"></p><button class="art main" id="napAgain">▶ OPET</button><button class="art" id="napMenu">🏠 Glavni meni</button></div>
+<div class="screen" id="win" hidden><h1>🏆<br>Heroj džungle!</h1><img class="hero" id="winImg" alt="Vuk pobednik"><h2 id="winStars"></h2><button class="art main" id="againBtn">▶ OPET</button><button class="art" id="winMenuBtn">🏠 Glavni meni</button></div>
 
 <script>
 // if anything goes wrong, say so on screen instead of leaving a silent, frozen menu
@@ -192,7 +209,8 @@ const cv = $('game'), ctx = cv.getContext('2d');
 const ANIM = {};
 for(const [k,a] of Object.entries(ART_FILES.anims)){const img=mkImg();img.src=a.src;ANIM[k]={...a,img}}
 const SCENE = __D.scene;
-$('titleArt').src=SCENE.title; $('backdrop').style.backgroundImage=`url(${SCENE.title})`; mkImg().src=SCENE.title;
+for(const [k,v] of [['play','play'],['stone','stone'],['gold','gold'],['skull-on','skullOn'],['skull-off','skullOff']]){document.documentElement.style.setProperty('--art-'+k,`url(${SCENE.ui[v]})`);mkImg().src=SCENE.ui[v]}
+$('titleArt').src=SCENE.title; $('titleBox').appendChild($('hardBtn')); $('backdrop').style.backgroundImage=`url(${SCENE.title})`; mkImg().src=SCENE.title;
 const place=()=>{const tall=innerWidth<=innerHeight;($(tall?'menu':'titleBox')).insertBefore($('playBtn'),tall?$('howTo'):null)};
 addEventListener('resize',place); place();
 $('winImg').src=ART_FILES.screens.ability; $('napImg').src=ART_FILES.screens.sleep;
@@ -423,6 +441,7 @@ const SPIKE_IMG=mkImg();SPIKE_IMG.src=SCENE.spike;
 // the corgi helper: idle, walk and attack strips (all drawn facing right, at the same size)
 const CORGI={s:SCENE.corgi.s};
 for(const k of['idle','walk','attack']){const d=SCENE.corgi[k],img=mkImg();img.src=d.src;CORGI[k]={img,n:d.n,feet:d.feet,cx:d.cx}}
+const SKULL_IMG=mkImg();SKULL_IMG.src=SCENE.ui.skullOn;
 const GEM_IMG=mkImg();GEM_IMG.src=SCENE.gems.src;            // rows: purple, green, blue; 8 frames each
 const EGG={};for(const k in SCENE.egg){const img=mkImg();img.src=SCENE.egg[k].src;EGG[k]={img,n:SCENE.egg[k].n}}
 const CENTRO_IMG=mkImg();CENTRO_IMG.src=SCENE.centro.src;
@@ -534,9 +553,11 @@ function drawBeam(){
 
 // ---------- game state ----------
 let G=null, state='menu';
+let HARD=false;                                                  // the skull on the main screen: one heart, no extra hearts
 function fresh(){return{
+  hard:HARD,
   t:0, x:0, y:0, face:1, moving:false, walk:0,
-  hp:DESIGN.hearts, maxHp:DESIGN.hearts, safe:0,
+  hp:HARD?1:DESIGN.hearts, maxHp:HARD?1:DESIGN.hearts, safe:0,
   lv:1, xp:0, need:6, pow:{}, charge:0, beam:null, ready:false,
   enemies:[], fallen:[], shots:[], gems:[], bits:[], rings:[], buddies:[], discs:[],
   spawnIn:.5, shootIn:.6, throwing:null, roaring:null, nc:0, nready:false, nova:null, fx:[], boss:null, nextEventAt:null, stampede:null, egg:null, bag:[], bossI:0, nextBossAt:DESIGN.firstBossAt, restFrom:0, hazards:[], winAt:0, popped:0, banner:'', bannerT:0,
@@ -608,7 +629,7 @@ function padMove(x,y){
   if(tilted)usingPad=true;
   if(tilted&&!pad.held&&state!=='play'){
     const n=buttons().length, step=(Math.abs(x)>Math.abs(y)?x:y)>0?1:-1;
-    if(state==='over')padGrid(x,y);
+    if(state==='over'||state==='menu')padGrid(x,y);
     else if(n){focusI=(focusI+step+n)%n;paintFocus()}
   }
   pad.held=tilted;
@@ -657,14 +678,17 @@ addEventListener('pointerdown',e=>{
   usingPad=false;paintFocus()});
 if(window.IS_TV){document.documentElement.classList.add('tv')}
 
-$('playBtn').onclick=start;$('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start);
+$('playBtn').onclick=start;
+$('hardBtn').onclick=()=>{HARD=!HARD;$('hardBtn').classList.toggle('on',HARD);$('hardBtn').setAttribute('aria-pressed',HARD);$('hardTxt').textContent=HARD?'Samo 1 srce!':'';$('playBtn').textContent=HARD?'Jesi li siguran?':'▶ IGRAJ';beep(HARD?90:420,.25,'sawtooth',.06,HARD?-40:120)};
+$('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start);
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.17';
+const VERSION='4.18';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 const PATCHES=[
+ {v:'4.18',n:['Nova dugmad: žuto IGRAJ, kamena dugmad u gornjem levom uglu menija (sva iste veličine) i zlatna dugmad u igri','Težak režim: lobanja na glavnom meniju; Vule ima samo jedno srce i nema moći Dodatno srce, a dugme za igru pita „Jesi li siguran?“','U meniju se džojstikom ide u sva četiri smera']},
  {v:'4.17',n:['Kad se izgube sva srca, igra je gotova (Vule više ne može da se probudi i nastavi)','Posle kraja igre ili pobede upis imena se otvara sam, ako je rezultat u top 15','Izbačena su dugmad za testiranje iz pauze','Poeni: dinosaurus 10, boss 1.000, više nema oduzimanja za dremku']},
  {v:'4.16',n:['Rang lista sada prikazuje 15 najboljih, a ime se upisuje ako je rezultat u top 15','Ime se kuca ručno: dodirni polje i koristi tastaturu telefona ili računara; na TV-u se biraju slova džojstikom','Polje za ime je na početku uvek prazno; može i ćirilica, na listi se piše latinicom']},
  {v:'4.15',n:['Kad Vule zaspi, postoji dugme 🏁 Završi igru i upiši rezultat','Ako rezultat ne ide na rang listu, igra kaže zašto (test dugme, manje od 500 poena ili nije u top 10) i pokaže listu','Ako lista ne može da se učita, ime se ipak traži, da se rezultat ne izgubi']},
@@ -1092,7 +1116,7 @@ function throwToys(th){
 }
 function levelUp(){
   G.xp-=G.need;G.lv++;G.need=Math.min(90,G.need+6);
-  const pool=POWERS.filter(p=>P(p.id)<p.max);
+  const pool=POWERS.filter(p=>P(p.id)<p.max&&!(G.hard&&p.id==='heart'));
   if(pool.length<2){G.hp=Math.min(G.maxHp,G.hp+1);return}   // every power is full: just heal, no interruption
   const picks=pool.map(p=>[Math.random(),p]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(a=>a[1]);
   const box=$('cards');box.innerHTML='';
@@ -1394,6 +1418,7 @@ function hud(){
   const mx=window.IS_TV?Math.round(W*.04):0,my=window.IS_TV?Math.round(H*.05):0;   // TVs crop the edges
   ctx.font=`${hs-3}px system-ui`;
   for(let i=0;i<G.maxHp;i++){const c=heartPic(i<G.hp?'❤️':'🖤',hs-3);ctx.drawImage(c,10+mx+i*hs,28+my-c.height/DPR/2,c.width/DPR,c.height/DPR)}
+  if(G.hard&&SKULL_IMG.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.drawImage(SKULL_IMG,14+mx+hs,13+my,34,30);ctx.imageSmoothingEnabled=false}
   bar(13+mx,52+my,Math.min(220,W-150),12,G.xp/G.need,'#4fe3ff');
   ctx.font='900 18px ui-rounded,system-ui';ctx.lineWidth=5;ctx.strokeStyle='#3b2410';ctx.fillStyle='#ffd84a';ctx.strokeText(nice(score()),12+mx,82+my);ctx.fillText(nice(score()),12+mx,82+my);
   const bw=Math.min(420,W-70),bx=(W-bw)/2,by=H-30-my;
@@ -1453,7 +1478,7 @@ function boot(saved){
 }
 window.claude?.hot?.snapshot?.(()=>{
   if(!G||G.winAt||state==='menu'||state==='win'||G.hp<=0)return {};
-  const {t,hp,maxHp,lv,xp,need,pow,popped,bossI,nextBossAt,restFrom}=G;return {run:{t,hp:Math.max(1,hp),maxHp,lv,xp,need,pow,popped,bossI,nextBossAt,restFrom}};
+  const {t,hp,maxHp,lv,xp,need,pow,popped,bossI,nextBossAt,restFrom,hard}=G;return {run:{t,hp:Math.max(1,hp),maxHp,lv,xp,need,pow,popped,bossI,nextBossAt,restFrom,hard}};
 });
 const go=()=>{window.claude?.hot?.ready?window.claude.hot.ready(d=>boot(d||{})):boot(window.claude?.hot?.data??{})};
 // wait until every picture is decoded and both songs can play, then drop the loading screen
