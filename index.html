@@ -5,6 +5,7 @@
 <title>Dino Vule!</title>
 <meta name="claude:search" content="A gentle arcade survival game in a pixel-art dinosaur jungle, in the style of horde survivor games. Drag or use arrow keys to move while the hero throws toys on his own, collect gems, pick picture power-ups and meet a big T-rex boss.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;background:#1f4d2e;color:#fff;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
@@ -694,7 +695,7 @@ $('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.25';
+const VERSION='4.26';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 // everything new since 4.0 in one text, by category: a new change is added to its category here (older versions are listed one by one below)
@@ -706,7 +707,7 @@ const NEWS=[
  {c:'🏆 Rang lista i ocene',n:['Rang lista preko interneta: 15 najboljih, posebno za običnu i za hardcore igru','Na kraju igre se upisuje ime ako je rezultat u top 15 i ima bar 500 poena; ako nije, igra kaže zašto','Ime se kuca tastaturom, a na TV-u džojstikom. Može i ćirilica, na listi se piše latinicom','Za svako ime se pamti najbolji rezultat','Od verzije 4.25 obe rang liste kreću iz početka','⭐ Oceni igru: od 1 do 5 zvezdica. Na istom uređaju može da oceni više igrača, dugmetom ➕ Novi igrač. Vide se prosek, broj ocena i broj igrača']},
  {c:'🎨 Izgled',n:['Ispod i iza kamene ograde se nastavlja ista podloga kao u areni, umesto tamne pozadine','Dijamanti u tri boje, ljubičasti, zeleni i plavi, sa animacijom; vredniji su veći','Korgi ima animacije za mirovanje, hod i napad','Šiljko, prvi boss, baca nove koštane šiljke','Nova dugmad: žuto IGRAJ, kamena u meniju i zlatna u igri']},
  {c:'🎮 Meni i upravljanje',n:['Cela igra je na srpskom, i imena bosova: Šiljko, Kamenko, Veliki Tup, Nebeska Kraljica, Kapetan Rogovi i T-Reks Kralj','Dugmad u meniju su gore levo i sva su iste veličine','U meniju se džojstikom ide u sva četiri smera','Zvuk se isključuje na glavnom meniju i igra to pamti','Patch notes su od verzije 4.0 jedan tekst, podeljen po kategorijama']},
- {c:'🔧 Aplikacija i ispravke',n:['Na Android telefonu dugmad za Blast Wave i Super Novu rade na dodir','Preuzimanje novih verzija troši manje memorije, pa ne puca na slabijim telefonima']},
+ {c:'🔧 Aplikacija i ispravke',n:['Nova ikonica aplikacije: Vule jaše T-Reksa (vidi se kad se instalira APK 4.26 ili noviji)','Na Android telefonu dugmad za Blast Wave i Super Novu rade na dodir','Preuzimanje novih verzija troši manje memorije, pa ne puca na slabijim telefonima']},
 ];
 const PATCHES=[
  {v:'3.9',n:['Zid se ne razvlači: slika zida se lepi komad do komada u svojoj pravoj proporciji, a poslednji komad se samo preseče']},

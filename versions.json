@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.26",
+      "name": "Nova ikonica",
+      "date": "2026-12-28",
+      "file": "v4.26.html",
+      "size": 13959108,
+      "notes": "Nova ikonica aplikacije (treba instalirati APK)"
+    },
+    {
       "id": "4.25",
       "name": "Ocene i nova rang lista",
       "date": "2026-12-28",
@@ -257,5 +265,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.25"
+  "latest": "4.26"
 }
