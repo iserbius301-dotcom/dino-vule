@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "id": "4.07",
+      "name": "Dino counter",
+      "date": "2026-12-28",
+      "file": "v4.07.html",
+      "size": 11705026,
+      "notes": "Counter of beaten dinosaurs in the bottom-left corner"
+    },
+    {
       "id": "4.06",
       "name": "Corgi throws a bouncing frisbee",
       "date": "2026-12-28",
@@ -105,5 +113,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.06"
+  "latest": "4.07"
 }
