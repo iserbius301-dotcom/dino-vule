@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.35",
+      "name": "Talas slepih miševa",
+      "date": "2026-12-29",
+      "file": "v4.35.html",
+      "size": 19701570,
+      "notes": "Nov hardcore događaj: dva ukrštena reda slepih miševa",
+      "name_en": "Bat waves",
+      "notes_en": "New hardcore event: two crossing rows of bats"
+    },
+    {
       "id": "4.34",
       "name": "Nove rang liste",
       "date": "2026-12-28",
@@ -347,5 +357,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.34"
+  "latest": "4.35"
 }
