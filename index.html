@@ -170,8 +170,8 @@ window.addEventListener('error',e=>{let d=document.getElementById('errBox');if(!
 addEventListener('unhandledrejection',e=>{window.dispatchEvent(new ErrorEvent('error',{message:String(e.reason&&e.reason.stack||e.reason)}))});
 (async()=>{
 const __D={};
-{let n=0,EN=false;try{EN=localStorage.getItem('vuleLang')==='en'}catch(e){}const setL=()=>{const v=++n/5*.4;const f=document.getElementById('ldFill'),t=document.getElementById('ldTxt');if(f)f.style.width=(v*100)+'%';if(t)t.textContent=EN?'Loading… '+(v*100|0)+'%':'Učitavanje… '+(v*100|0)+'%'};
-await Promise.all(['art','scene','dinos','boss','toys'].map(async k=>{const r=await fetch(k+'.json');if(!r.ok)throw new Error('could not load '+k+'.json ('+r.status+')');__D[k]=await r.json();setL()}));
+{let n=0,EN=false;try{EN=localStorage.getItem('vuleLang')==='en'}catch(e){}const setL=()=>{const v=++n/6*.4;const f=document.getElementById('ldFill'),t=document.getElementById('ldTxt');if(f)f.style.width=(v*100)+'%';if(t)t.textContent=EN?'Loading… '+(v*100|0)+'%':'Učitavanje… '+(v*100|0)+'%'};
+await Promise.all(['art','scene','dinos','boss','toys','sfx'].map(async k=>{const r=await fetch(k+'.json');if(!r.ok)throw new Error('could not load '+k+'.json ('+r.status+')');__D[k]=await r.json();setL()}));
 window.LD_BASE=.4}
 // ===== DESIGN SHEET: the numbers and names you can change =====
 // ===== LANGUAGE: every text is written as T('srpski','english') =====
@@ -373,15 +373,35 @@ function music(){
     else if(m.paused)m.play().catch(()=>{if(state==='menu')$('musicHint').hidden=false});   // browser wants a tap first
   }
 }
-function appPause(hidden){appHidden=hidden;if(hidden)waveSound(false);if(hidden&&state==='play')show('paused');else music()}
+function appPause(hidden){appHidden=hidden;if(hidden&&state==='play')show('paused');else music()}
 addEventListener('pointerdown',()=>music());
 addEventListener('keydown',()=>music());
-// the energy-wave sound: plays once, when he fires
-const WAVE_SND=new Audio('wave.mp3');WAVE_SND.volume=.7;
-function waveSound(on){
-  try{WAVE_SND.pause();WAVE_SND.currentTime=0}catch(e){}
-  if(on&&!muted&&!appHidden)WAVE_SND.play().catch(()=>{});
+// ---------- sound effects: SFX_FILES holds every sound by its name in the pack ----------
+const SFX_FILES=__D.sfx, SFX={}, sfxAt={}; let sfxBus=null, voices=0;
+const sfxReady=(async()=>{                                        // unpacked while the game loads, so each one starts at once
+  const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!O)return;const c=new O(1,1,44100);
+  for(const k in SFX_FILES)try{
+    const t=atob(SFX_FILES[k]),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);
+    SFX[k]=await new Promise((ok,no)=>{const p=c.decodeAudioData(u.buffer,ok,no);if(p&&p.catch)p.catch(no)});
+  }catch(e){}
+})();
+function wakeAudio(){                                              // browsers allow sound only after the first touch or key
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}
 }
+addEventListener('pointerdown',wakeAudio,true);addEventListener('keydown',wakeAudio,true);
+// gap: the least time before the same sound may start again; at: where it happens (farther away is quieter)
+function sfx(name,{vol=1,rate=1,gap=.05,at=null,wait=0}={}){
+  const b=SFX[name];if(muted||appHidden||!AC||!b)return;
+  const t=AC.currentTime+wait;if(t-(sfxAt[name]??-9)<gap||voices>=(window.IS_TV?12:20))return;
+  if(!sfxBus){sfxBus=AC.createGain();sfxBus.gain.value=.55;const c=AC.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=5;c.release.value=.15;sfxBus.connect(c).connect(AC.destination)}
+  if(at)vol*=Math.max(.2,1-Math.hypot(at.x-G.x,at.y-G.y)/1000);
+  sfxAt[name]=t;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;
+  s.connect(g).connect(sfxBus);voices++;s.onended=()=>{voices--;g.disconnect()};s.start(t);
+}
+const sfxAny=(name,o)=>sfx(name+'_'+(1+(Math.random()*3|0)),o);     // one of three, so it does not get dull
+addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))sfx('Dugme')},true);
+const BOSS_SND={stego:'Siljko',anky:'Kamenko',brachio:'Veliki_Tup',queen:'Nebeska_Kraljica',horns:'Kapetan_Rogovi',boss:'T_Reks_Kralj'};
+const MINI_SND={spino:'Spinosaurus',carno:'Carnotaurus',styra:'Styracosaurus'};
 function beep(freq,dur=.08,type='square',vol=.04,slide=0){
   if(muted||!AC)return;
   const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
@@ -436,7 +456,7 @@ function stepNova(dt){
       n.burst=true;
       G.fx.push({x:G.x,y:G.y+20,t:0,R:st.R,r:0,hit:new Set(),stun:st.stun});
       if(!G.hard)for(const g of G.gems)g.pull=true;                         // every gem on the field comes to him
-      burst(G.x,G.y+20,'#9fe8ff',16);beep(90,.5,'sawtooth',.09,-50);beep(420,.35,'triangle',.06,500);
+      burst(G.x,G.y+20,'#9fe8ff',16);sfx('Super_nova',{vol:1.2});
     }
     if(n.t>=NOVA_POSE)G.nova=null;
   }
@@ -560,9 +580,9 @@ function stepBeam(dt,ax,ay){
   }
   const c=Math.cos(b.ang);if(c>.25)b.face=1;else if(c<-.25)b.face=-1;
   const tf=b.t-WAVE_WIND;
-  if(tf>=0&&!b.fired){b.fired=true;waveSound(true)}
+  if(tf>=0&&!b.fired){b.fired=true;sfx('Mega_talas',{vol:1.2})}
   while(b.ticks<WAVE_TICKS&&tf>=WAVE_TICK*b.ticks){b.ticks++;beamHit()}
-  if(tf>=WAVE_TIME+WAVE_FADE){G.beam=null;waveSound(false)}
+  if(tf>=WAVE_TIME+WAVE_FADE)G.beam=null
 }
 function drawBeam(){
   const b=G.beam,A=ANIM.wave;
@@ -598,14 +618,13 @@ function show(name){
   screens.forEach(s=>$(s).hidden=s!==name);
   $('pauseBtn').hidden=state!=='play';
   $('waveBtn').hidden=state!=='play';$('novaBtn').hidden=state!=='play';
-  if(state!=='play'&&WAVE_SND&&!WAVE_SND.paused)waveSound(false);
   stick=null;keys.clear();
   focusI=0;paintFocus?.();
   music();
 }
 function start(){
   if(!READY)return;
-  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+  wakeAudio();
   G=fresh();MUSIC.game.currentTime=MUSIC.hard.currentTime=0;show(null);tune([523,659,784]);
 }
 
@@ -712,14 +731,14 @@ function setLang(l){                                               // all texts 
 }
 const soundLabel=()=>{$('soundBtn').textContent=muted?T('🔇 Zvuk: ISKLJUČEN','🔇 Sound: OFF'):T('🔊 Zvuk: UKLJUČEN','🔊 Sound: ON')};
 const hardLabel=()=>{$('hardTxt').textContent=HARD?T('HARDCORE · 1 srce','HARDCORE · 1 heart'):'';$('playBtn').textContent=HARD?T('Jesi li siguran?','Are you sure?'):T('▶ IGRAJ','▶ PLAY')};
-$('langBtn').onclick=e=>{setLang(LANG==='en'?'sr':'en');try{localStorage.setItem('vuleLang',LANG)}catch(x){}e.currentTarget.blur();beep(660,.1,'triangle',.05,120)};
+$('langBtn').onclick=e=>{setLang(LANG==='en'?'sr':'en');try{localStorage.setItem('vuleLang',LANG)}catch(x){}e.currentTarget.blur()};
 $('playBtn').onclick=start;
-$('hardBtn').onclick=()=>{HARD=!HARD;$('hardBtn').classList.toggle('on',HARD);$('hardBtn').setAttribute('aria-pressed',HARD);hardLabel();beep(HARD?90:420,.25,'sawtooth',.06,HARD?-40:120)};
+$('hardBtn').onclick=()=>{HARD=!HARD;$('hardBtn').classList.toggle('on',HARD);$('hardBtn').setAttribute('aria-pressed',HARD);hardLabel();if(HARD)sfx('T_reks_rika')};
 $('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start);
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.35';
+const VERSION='4.36';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 // everything new since 4.0 in one text, by category: a new change is added to its category here (older versions are listed one by one below)
@@ -729,6 +748,7 @@ const NEWS=[
  {c:'🎲 Događaji',n:['Četiri nova događaja: Meteorska kiša, Gusta magla, Drevno svetilište i Izgubljena kutija igračaka','Meteorska kiša: 15 sekundi padaju meteoriti na mesta označena crvenim krugom. Pogađaju i Vuleta i dinosauruse','Gusta magla: 20 sekundi se vidi samo prostor oko Vuleta, a dinosaurusi izranjaju iz magle','Drevno svetilište: ako Vule ostane u krugu 8 sekundi, dobija nasumičnu moć. Dok stoji u njemu dolazi više dinosaurusa, a kad izađe vreme se polako vraća','Izgubljena kutija igračaka: otvara se posle 12 pogodaka i daje nasumičnu moć i 15 dijamanata','Događaji dolaze mnogo češće, sa kratkom pauzom od oko 9 sekundi između njih','Stampedo: jedan veliki i dva mala Centrosaurusa protrče preko ekrana u trouglu. Najave ih poruka i crvena strelica','Stampedo ne može da se povredi ni zaustavi: Vuletu uzima jedno srce, a male dinose zgazi','Dino jaje: stoji u blizini 36 sekundi, puca u tri koraka i iz njega izleti 26 dijamanata. Razbijaju ga igračke, Mega talas i Super Nova','Swarm: gomila malih brzih dinosaurusa stvori se daleko i juri Vuleta. Dovoljan je po jedan pogodak, a crvena strelica pokazuje odakle dolaze','Mini boss: jedan od tri, Spinosaurus, Carnotaurus ili Styracosaurus, malo veći od ostalih. Treba mu 15 udaraca (30 u hardcore režimu) i ostavlja 5 velikih dijamanata','Dolaze u nasumično vreme između bosova, a nijedan se ne ponavlja dok ne prođu svi']},
  {c:'🏁 Tok igre i poeni',n:['Četiri nova, tvrđa dinosaurusa koji dolaze povremeno, jedan po jedan','Posle 2 pobeđena bosa: Therizinosaurus i Oviraptor, treba im po 5 udaraca','Posle 4 pobeđena bosa: Stegosaurus i Pachycephalosaurus, treba im po 10 udaraca','Ostavljaju vrednije dijamante, a Mega talas i Super Nova ih pobede odmah','Partija je upola kraća, oko 10 minuta: prvi boss dolazi posle 1 minut i 20 sekundi, a sledeći oko minut posle pobede','Dinosaurusa je mnogo više, a moći se dobijaju brže, pa ih se do T-Reksa skupi oko 50 (u hardcore režimu oko 30)','Kad se izgube sva srca, igra je gotova','Poeni: dinosaurus 10, boss 1.000. Vide se u igri gore levo','Brojač pobeđenih dinosaurusa je u donjem levom uglu']},
  {c:'🏆 Rang lista',n:['Rang lista preko interneta: 15 najboljih, posebno za običnu i za hardcore igru','Na kraju igre se upisuje ime ako je rezultat u top 15 i ima bar 500 poena; ako nije, igra kaže zašto','Ime se kuca tastaturom, a na TV-u džojstikom. Može i ćirilica, na listi se piše latinicom','Za svako ime se pamti najbolji rezultat','Od verzije 4.34 obe rang liste kreću iz početka']},
+ {c:'🔊 Zvuk',n:['Preko 70 novih zvukova: svaki bos i mini bos ima svoj dolazak i pad, a bosovi i zvuk za svaki napad','Svaki događaj ima svoj zvuk: meteori, magla, svetilište, kutija, jaje, stampedo, Swarm i slepi miševi','Novi zvukovi za bacanje, pogodak, dijamante, led, raketu, Mega talas, Super Novu, dugmad, novu moć, pobedu i kraj igre','Što je nešto dalje od Vuleta, to se tiše čuje']},
  {c:'🎨 Izgled',n:['Nove kartice za izbor moći: kamen, lišće i pergament','Svaka moć ima svoju nacrtanu sliku umesto emojija, i na karticama i na dugmadima za Mega talas i Super Novu','Nacrtani efekti umesto starih: list, raketa sa živim plamenom, eksplozija, led oko zaleđenog dinosaurusa i pahulje oko usporenog bosa','Crvena staza pokazuje kuda će bos da se zaleti','Ispod i iza kamene ograde se nastavlja ista podloga kao u areni, umesto tamne pozadine','Dijamanti u tri boje, ljubičasti, zeleni i plavi, sa animacijom; vredniji su veći','Korgi ima animacije za mirovanje, hod i napad','Šiljko, prvi boss, baca nove koštane šiljke','Nova dugmad: žuto IGRAJ, kamena u meniju i zlatna u igri']},
  {c:'🎮 Meni i upravljanje',n:['Igra je na srpskom ili engleskom: jezik se bira na glavnom meniju i igra ga pamti','Ocenjivanje igre je izbačeno','Dugmad u meniju su gore levo i sva su iste veličine','U meniju se džojstikom ide u sva četiri smera','Zvuk se isključuje na glavnom meniju i igra to pamti','Patch notes su od verzije 4.0 jedan tekst, podeljen po kategorijama']},
  {c:'🔧 Aplikacija i ispravke',n:['Nova ikonica aplikacije: Vule jaše T-Reksa (vidi se kad se instalira APK 4.26 ili noviji)','Na Android telefonu dugmad za Mega talas i Super Novu rade na dodir','Preuzimanje novih verzija troši manje memorije, pa ne puca na slabijim telefonima']},
@@ -747,6 +767,7 @@ const NEWS_EN=[
  {c:'🎲 Events',n:['Four new events: Meteor shower, Thick fog, Ancient shrine and Lost toy chest','Meteor shower: for 15 seconds meteors fall on spots marked with a red circle. They hit both Vule and the dinosaurs','Thick fog: for 20 seconds you only see what is close to Vule, and dinosaurs step out of the fog','Ancient shrine: if Vule stays in the circle for 8 seconds he gets a random power. More dinosaurs come while he stands there, and the time slowly runs back when he leaves','Lost toy chest: opens after 12 hits and gives a random power and 15 gems','Events come much more often, with a short break of about 9 seconds between them','Stampede: one big and two small Centrosaurus run across the screen in a triangle. A message and a red arrow announce them','A stampede cannot be hurt or stopped: it takes one heart from Vule and flattens small dinosaurs','Dino egg: lies near by for 36 seconds, cracks in three steps and 26 gems fly out. Toys, Mega Wave and Super Nova break it','Swarm: a crowd of small quick dinosaurs appears far away and runs after Vule. One hit is enough for each, and a red arrow shows where they come from','Mini boss: one of three, Spinosaurus, Carnotaurus or Styracosaurus, a little bigger than the others. Takes 15 hits (30 in hardcore) and drops 5 big gems','They come at random times between bosses, and none repeats until all have been played']},
  {c:'🏁 Game flow and points',n:['Four new, tougher dinosaurs that come now and then, one by one','After 2 beaten bosses: Therizinosaurus and Oviraptor, they take 5 hits','After 4 beaten bosses: Stegosaurus and Pachycephalosaurus, they take 10 hits','They drop more valuable gems, and Mega Wave and Super Nova beat them at once','A game is half as long, about 10 minutes: the first boss comes after 1 minute 20 seconds, the next about a minute after each win','There are many more dinosaurs and powers come faster, about 50 of them before the T-Rex (about 30 in hardcore)','When all hearts are gone, the game is over','Points: dinosaur 10, boss 1,000. They are shown at the top left','The number of beaten dinosaurs is at the bottom left']},
  {c:'🏆 High scores',n:['Online list: the best 15, separate for the normal and the hardcore game','At the end you enter a name if the score is in the top 15 and at least 500 points; if not, the game says why','The name is typed on a keyboard, on a TV with the joystick. Cyrillic works too and is shown in Latin letters','Every name keeps its best score','Both lists started over with version 4.34']},
+ {c:'🔊 Sound',n:['More than 70 new sounds: every boss and mini boss has its own arrival and fall, and bosses a sound for each attack','Every event has its own sound: meteors, fog, shrine, chest, egg, stampede, Swarm and bats','New sounds for throwing, hits, gems, ice, the rocket, Mega Wave, Super Nova, buttons, a new power, winning and the end of a game','The farther something is from Vule, the quieter it sounds']},
  {c:'🎨 Looks',n:['New cards for choosing powers: stone, leaves and parchment','Every power has its own painted picture instead of an emoji, on the cards and on the Mega Wave and Super Nova buttons','Painted effects: leaf, rocket with a living flame, explosion, ice around a frozen dinosaur and snowflakes around a slowed boss','A red lane shows where a boss is about to charge','The same ground continues under and behind the stone fence, instead of a dark background','Gems in three colours, purple, green and blue, with animation; the more valuable ones are bigger','The Corgi has animations for standing, walking and attacking','Spike, the first boss, throws new bone spikes','New buttons: a yellow PLAY, stone ones in the menu and golden ones in the game']},
  {c:'🎮 Menu and controls',n:['The game is in Serbian or English: choose the language in the main menu and the game remembers it','Rating the game has been removed','The menu buttons are at the top left and all the same size','The joystick moves in all four directions in the menu','Sound can be turned off in the main menu and the game remembers it','Since version 4.0 the patch notes are one text, split by category']},
  {c:'🔧 App and fixes',n:['New app icon: Vule riding the T-Rex (you see it after installing APK 4.26 or newer)','On Android phones the Mega Wave and Super Nova buttons work by touch','Downloading new versions uses less memory, so it does not crash on weaker phones']},
@@ -891,7 +912,7 @@ $('resumeBtn').onclick=()=>show(null);
 const toMenu=()=>{G=null;btnCache.k='';show('menu')};
 $('napAgain').onclick=()=>finish(start);$('napMenu').onclick=()=>finish(toMenu);
 $('menuBtn').onclick=()=>finish(toMenu);$('winMenuBtn').onclick=()=>finish(toMenu);
-function setMuted(m){muted=m;if(m)waveSound(false);$('muteBtn').textContent=m?'🔇':'🔊';soundLabel();try{localStorage.setItem('vuleMuted',m?'1':'0')}catch(e){}music()}
+function setMuted(m){muted=m;if(sfxBus)sfxBus.gain.value=m?0:.55;$('muteBtn').textContent=m?'🔇':'🔊';soundLabel();try{localStorage.setItem('vuleMuted',m?'1':'0')}catch(e){}music()}
 $('muteBtn').onclick=e=>{setMuted(!muted);e.currentTarget.blur()};
 $('soundBtn').onclick=e=>{setMuted(!muted);e.currentTarget.blur()};        // the same switch on the main screen (works with the TV remote too)
 try{if(localStorage.getItem('vuleMuted')==='1')setMuted(true)}catch(e){}
@@ -919,7 +940,7 @@ function toyHit(e,dmg){                                            // a thrown t
   hurt(e,dmg);
   if(e.hp>0&&Math.random()<.05*P('ice')){
     if(e.type==='boss'||e.mini)e.slow=1;else e.ice=2;              // bosses are only slowed, for one second
-    burst(e.x,e.y,'#bfeeff',8);beep(1500,.12,'triangle',.05,-500);
+    burst(e.x,e.y,'#bfeeff',8);sfx('Led',{vol:1.3,at:e});
   }
 }
 // toy rocket: finds its own target, a boss before anyone else, and blows up on contact
@@ -928,7 +949,7 @@ const rocketTarget=(x,y)=>G.boss&&G.boss.hp>0&&!G.boss.up?G.boss:G.mini&&G.mini.
 function stepRockets(dt){
   if(P('rocket')&&!G.winAt&&(G.rkIn-=dt)<=0){
     const t=rocketTarget(G.x,G.y);
-    if(t){G.rkIn=14-2*P('rocket');G.rockets.push({x:G.x,y:G.y-40,ang:Math.atan2(t.y-G.y+40,t.x-G.x),t:0,tgt:t});beep(200,.4,'sawtooth',.05,500)}
+    if(t){G.rkIn=14-2*P('rocket');G.rockets.push({x:G.x,y:G.y-40,ang:Math.atan2(t.y-G.y+40,t.x-G.x),t:0,tgt:t});sfx('Raketa')}
     else G.rkIn=.2;
   }
   for(const k of G.rockets){
@@ -941,7 +962,7 @@ function stepRockets(dt){
     const only=e&&(e.type==='boss'||e.mini)?e:null;                // on its way to a boss it flies over the small ones
     let hit=k.t>6;for(const o of G.enemies)if(!hit&&(!only||o===only)&&o.hp>0&&Math.hypot(o.x-k.x,o.y-k.y)<o.r+14)hit=true;
     if(!hit)continue;
-    k.done=true;G.booms.push({x:k.x,y:k.y,t:0});burst(k.x,k.y,'#ff8a2a',14);beep(110,.35,'sawtooth',.08,-60);
+    k.done=true;G.booms.push({x:k.x,y:k.y,t:0});burst(k.x,k.y,'#ff8a2a',14);sfx('Eksplozija',{vol:1.3,at:k});
     for(const o of [...G.enemies])if(o.hp>0&&Math.hypot(o.x-k.x,o.y-k.y)<ROCKET.r+o.r*.5)hurt(o,plain(o,ROCKET.dmg),true);
   }
   prune(G.rockets,k=>!k.done);
@@ -982,19 +1003,19 @@ function drawIce(x,y,w,h){                                        // a frame of 
 function hurt(e,dmg,quiet){
   if(e.hp<=0)return;
   e.hp-=dmg;e.hit=.12;if(e.hp<1e-6)e.hp=Math.min(0,e.hp);          // no crumbs left over from +10%
-  if(e.hp>0){if(!quiet)beep(220,.05);return}
+  if(e.hp>0){if(!quiet)sfxAny('Pogodak',{vol:1.4,gap:.07,at:e});return}
   G.popped++;
   if(P('batt')){G.charge=Math.min(waveStats().cd,G.charge+.1*P('batt'));G.nc=Math.min(novaStats().cd,G.nc+.1*P('batt'))}      // battery: every beaten dino fills both abilities a little
   if(e.type==='boss'){burst(e.x,e.y,'#ffd84a',16);bossDown(e);return}
   // regular dinos keel over where they stood, then fade away
   G.fallen.push({type:e.type,x:e.x,y:e.y,r:e.r,face:e.face,scale:e.small?.65:1,t:0,life:FALL_TIME});
   if(G.fallen.length>30)G.fallen.shift();
-  beep(rand(500,700),.09,'square',.035,400);
+  if(!e.mini)sfx('Dino_pop',{vol:.55,rate:rand(.92,1.1),gap:.08,at:e});
   if(Math.random()<.05*P('clover')){                              // lucky clover: one more gem, thrown a little to the side
     const a=rand(0,6.28);G.gems.push({x:e.x,y:e.y,v:DESIGN.enemies[e.type].gem,vx:Math.cos(a)*130,vy:Math.sin(a)*100,fly:.3});pop(e.x,e.y-e.r,'🍀');
   }
   if(e.mini){                                                    // five big gems hop out in a ring
-    tune([523,659,784,1047]);burst(e.x,e.y,'#ffd84a',12);
+    sfx(MINI_SND[e.type]+'_pad',{at:e});burst(e.x,e.y,'#ffd84a',12);
     for(let i=0;i<5;i++){const a=i*1.257+.3;G.gems.push({x:e.x,y:e.y,v:3,c:i%3,ph:rand(0,8),vx:Math.cos(a)*190,vy:Math.sin(a)*150,fly:.4})}
     return;
   }
@@ -1003,7 +1024,7 @@ function hurt(e,dmg,quiet){
 const FALL_TIME=1.1;          // seconds a fallen dino stays on screen
 function harm(fromX,fromY){
   if(G.safe>0||G.beam||G.nova)return false;      // nothing can hurt him while he channels or bursts
-  G.hp--;G.safe=DESIGN.safeSeconds;burst(G.x,G.y,'#ff6b6b',12);beep(180,.2,'sawtooth',.06,-90);
+  G.hp--;G.safe=DESIGN.safeSeconds;burst(G.x,G.y,'#ff6b6b',12);sfx('Vule_steta',{vol:1.2});
   return true;
 }
 // ---------- random events (between bosses, at a different moment in every game) ----------
@@ -1037,17 +1058,17 @@ const nearSpot=(d0,d1,m)=>{let x=0,y=0;for(let i=0;i<20;i++){const a=rand(0,6.28
 function randomPower(){                                            // a present: one random power, without choosing
   const pool=POWERS.filter(p=>P(p.id)<p.max&&!(G.hard&&p.id==='heart'));
   if(!pool.length){G.hp=Math.min(G.maxHp,G.hp+1);G.banner='❤️ +1';G.bannerT=2.5;return}
-  const p=pool[Math.random()*pool.length|0];grantPower(p);G.banner=nameOf(p)+'!';G.bannerIco={id:p.id,text:G.banner};G.bannerT=3.5;tune([523,659,784,1047,1319]);
+  const p=pool[Math.random()*pool.length|0];grantPower(p);G.banner=nameOf(p)+'!';G.bannerIco={id:p.id,text:G.banner};G.bannerT=3.5;
 }
 function grantPower(p){
   G.pow[p.id]=P(p.id)+1;
-  if(p.id==='heart'){G.maxHp=Math.min(8,G.maxHp+1);G.hp=Math.min(G.maxHp,G.hp+2)}
+  if(p.id==='heart'){sfx('Srce',{vol:1.3,wait:.12});G.maxHp=Math.min(8,G.maxHp+1);G.hp=Math.min(G.maxHp,G.hp+2)}
   if(p.id==='buddy'&&!G.buddies.length)G.buddies.push({x:G.x,y:G.y,cd:.5,face:1,thr:null});
 }
 const evFrame=(k,f,x,y,z)=>{const A=EV[k],h=A.img.naturalHeight;if(!h)return;ctx.imageSmoothingEnabled=true;ctx.drawImage(A.img,f*h,0,h,h,x,y,z,z);ctx.imageSmoothingEnabled=false};
 // Meteor shower: for 15 s rocks fall from the sky; a red circle shows each spot 1.4 s before. They hurt Vuk and the dinos alike.
 const METEOR={time:15,every:.42,warn:1.4,r:66,dmg:5};
-function startMeteor(){G.meteor={t:0,next:.8,n:0,list:[]};G.banner=T('Meteorska kiša!','Meteor shower!');G.bannerT=2.5;tune([392,330,262,196])}
+function startMeteor(){G.meteor={t:0,next:.8,n:0,list:[]};G.banner=T('Meteorska kiša!','Meteor shower!');G.bannerT=2.5;sfx('Meteor_upozorenje')}
 function stepMeteor(dt){
   const M=G.meteor;M.t+=dt;M.next-=dt;
   if(M.t<METEOR.time&&M.next<=0){
@@ -1058,7 +1079,7 @@ function stepMeteor(dt){
   }
   for(const m of M.list){
     m.t+=dt;if(m.hit||m.t<METEOR.warn)continue;
-    m.hit=true;G.shake=Math.max(G.shake,.18);beep(rand(70,95),.3,'sawtooth',.06,-35);G.craters.push({x:m.x,y:m.y,t:0});
+    m.hit=true;G.shake=Math.max(G.shake,.18);sfx('Meteor_udar',{vol:.8,gap:.25,rate:rand(.9,1.1),at:m});G.craters.push({x:m.x,y:m.y,t:0});
     if(Math.hypot(G.x-m.x,G.y-m.y)<METEOR.r+6)harm(m.x,m.y);
     for(const e of G.enemies)if(e.hp>0&&!e.up&&Math.hypot(e.x-m.x,e.y-m.y)<METEOR.r+e.r*.5)hurt(e,METEOR.dmg,true);
   }
@@ -1088,17 +1109,17 @@ function batWave(down){                                            // down: the 
   for(let i=-n;i<=n;i++)at.push(mid+i*BATS.step);
   return {down,dir,at,t:0,p:(down?G.y:G.x)-dir*(half+130),end:half+150};
 }
-function startBats(){G.bats={waves:[batWave(Math.random()<.5)],f:0};G.banner=T('Talas slepih miševa!','Bat wave!');G.bannerT=2.2;tune([330,311,294,277])}
+function startBats(){G.bats={waves:[batWave(Math.random()<.5)],f:0};G.banner=T('Talas slepih miševa!','Bat wave!');G.bannerT=2.2;sfx('Slepi_misevi_strelice')}
 function stepBats(dt){
   const b=G.bats;b.f+=dt;
   for(const w of b.waves){
     w.t+=dt;if(w.t<BATS.warn)continue;
-    if(!w.off){w.off=true;beep(900,.35,'sawtooth',.04,-500)}
-    w.p+=w.dir*BATS.speed*dt;
+    w.off=true;w.p+=w.dir*BATS.speed*dt;
+    if(!w.snd&&(w.p-(w.down?G.y:G.x))*w.dir>-190){w.snd=true;sfx('Slepi_misevi_prelet',{vol:1.3})}      // as the row reaches him
     for(const a of w.at){const x=w.down?a:w.p,y=w.down?w.p:a;if(((G.x-x)/50)**2+((G.y-y)/36)**2<1)harm(x,y)}
   }
   const l=b.waves[b.waves.length-1],past=(l.p-(l.down?G.y:G.x))*l.dir;
-  if(b.waves.length<2&&past>90)b.waves.push(batWave(!l.down));      // the second, crosswise row, as soon as the first has gone by
+  if(b.waves.length<2&&past>90){b.waves.push(batWave(!l.down));sfx('Slepi_misevi_strelice')}      // the second, crosswise row, as soon as the first has gone by
   else if(b.waves.length===2&&past>l.end)G.bats=null;
 }
 function drawBats(vis){
@@ -1120,7 +1141,7 @@ function drawBats(vis){
 }
 // Thick fog: for 20 s he sees only what is close to him; dinos step out of the fog.
 const FOG_TIME=20, FOG_R=250;
-function startFog(){G.fog={t:0};G.banner=T('Gusta magla!','Thick fog!');G.bannerT=2.5;tune([220,208,196,185])}
+function startFog(){G.fog={t:0};G.banner=T('Gusta magla!','Thick fog!');G.bannerT=2.5;sfx('Gusta_magla',{vol:1.4})}
 let fogCv=null,fogPat=null;
 function drawFog(){                                                // painted small and stretched: soft and cheap, also on a TV
   const f=G.fog;if(!f)return;
@@ -1142,9 +1163,10 @@ function startShrine(){G.shrine={...nearSpot(330,430,260),t:0,p:0,on:false,done:
 function stepShrine(dt){
   const s=G.shrine;s.t+=dt;
   if(s.done!=null){if((s.done+=dt)>1.6)G.shrine=null;return}
-  s.on=((G.x-s.x)/SHRINE.rx)**2+((G.y+34-s.y)/SHRINE.ry)**2<1;
-  if(s.on){const a=s.p|0;s.p+=dt;if((s.p|0)>a)beep(440+60*(s.p|0),.12,'triangle',.06,60)}else s.p=Math.max(0,s.p-dt*.7);
-  if(s.p>=SHRINE.need){s.done=0;s.on=true;burst(s.x,s.y,'#5ff5e0',24);randomPower();return}
+  const was=s.on;s.on=((G.x-s.x)/SHRINE.rx)**2+((G.y+34-s.y)/SHRINE.ry)**2<1;
+  if(s.on!==was)sfx(s.on?'Svetiliste_ulazak':'Svetiliste_izlazak',{vol:.8,gap:.4});
+  if(s.on){const a=s.p|0;s.p+=dt;if((s.p|0)>a)sfx('Svetiliste_sekunda',{vol:1.6,rate:1+.05*(s.p|0)})}else s.p=Math.max(0,s.p-dt*.7);
+  if(s.p>=SHRINE.need){s.done=0;s.on=true;burst(s.x,s.y,'#5ff5e0',24);sfx('Svetiliste_nagrada');randomPower();return}
   if(s.t>SHRINE.life&&!s.on)G.shrine=null;
 }
 function drawShrine(){                                             // lies on the ground: he and the dinos walk over it
@@ -1162,7 +1184,7 @@ function drawShrineCount(){
   const y=s.y-190,t=Math.ceil(SHRINE.need-s.p);ctx.strokeText(t,s.x,y);ctx.fillText(t,s.x,y);
 }
 // Lost toy chest: 12 toys open it. Inside: a random power and 15 gems. It uses the same place as the egg, so everything that cracks the egg opens it too.
-function startBox(){G.egg={egg:true,box:true,...nearSpot(340,460,120),t:0,hp:12,max:12,hit:0,wob:9,burst:null,r:56};G.banner=T('Izgubljena kutija igračaka!','Lost toy chest!');G.bannerT=3;tune([523,587,659,784])}
+function startBox(){G.egg={egg:true,box:true,...nearSpot(340,460,120),t:0,hp:12,max:12,hit:0,wob:9,burst:null,r:56};G.banner=T('Izgubljena kutija igračaka!','Lost toy chest!');G.bannerT=3;sfx('Kutija_pojava')}
 function drawBox(e){
   const o=e.burst!=null,z=o?198:170;                               // the opening pictures show the chest a little smaller, so they are drawn bigger
   shadow(e.x,e.y+50,66);
@@ -1184,17 +1206,18 @@ function startEgg(){
 function hurtEgg(n){
   const e=G.egg;if(!e||e.burst!=null)return;
   if(e.box){
-    e.hp-=n;e.hit=.12;e.wob=0;beep(260,.06,'triangle',.06,90);
+    e.hp-=n;e.hit=.12;e.wob=0;sfx('Kutija_pogodak',{vol:1.5});
     if(e.hp>0)return;
-    e.hp=0;e.burst=0;burst(e.x,e.y,'#ffd84a',18);
+    e.hp=0;e.burst=0;sfx('Kovceg_otvaranje');burst(e.x,e.y,'#ffd84a',18);
     for(let i=0;i<15;i++){const a=i*2.4,v=rand(110,400);G.gems.push({x:e.x,y:e.y,v:i<5?3:1,c:i%3,ph:rand(0,8),vx:Math.cos(a)*v,vy:Math.sin(a)*v*.8,fly:rand(.3,.5)})}
     randomPower();return;
   }
-  const stage=eggStage(e);e.hp-=n;e.hit=.12;beep(300,.05,'triangle',.05,-60);
+  const stage=eggStage(e);e.hp-=n;e.hit=.12;
   if(e.hp<=0){
-    e.burst=0;tune([523,659,784,1047,1319]);burst(e.x,e.y,'#fdeab0',14);
+    e.burst=0;sfx('Dino_jaje_faza_3');burst(e.x,e.y,'#fdeab0',14);
     for(let i=0;i<26;i++){const a=i*2.4,v=rand(90,420);G.gems.push({x:e.x,y:e.y,v:i<7?3:1,c:i%3,ph:rand(0,8),vx:Math.cos(a)*v,vy:Math.sin(a)*v*.8,fly:rand(.3,.5)})}
-  }else if(eggStage(e)!==stage){burst(e.x,e.y,'#fdeab0',7);beep(160,.12,'square',.05,-60)}
+  }else if(eggStage(e)!==stage){burst(e.x,e.y,'#fdeab0',7);sfx(eggStage(e)==='crack1'?'Dino_jaje_faza_1':'Dino_jaje_faza_2',{vol:1.5})}
+  else sfxAny('Pogodak',{vol:1.4,gap:.07})
 }
 const eggStage=e=>e.hp>e.max*.67?'whole':e.hp>e.max*.34?'crack1':'crack2';
 function stepEgg(dt){
@@ -1226,7 +1249,7 @@ function startMini(){
   for(let D=R;!ok&&D>200;D-=60)for(let i=0;i<24&&!ok;i++){const a=rand(0,6.28);x=G.x+Math.cos(a)*D;y=G.y+Math.sin(a)*D;ok=inArena(x,y,60)}
   const hp=d.hp*(G.hard?2:1);
   G.mini={type,mini:true,x,y,hp,max:hp,speed:d.speed,r:d.r,hit:0,face:1,t:0,stun:0,age:0};G.enemies.push(G.mini);
-  G.banner='Mini boss: '+nameOf(d)+'!';G.bannerT=3;tune([196,185,196,262]);
+  G.banner='Mini boss: '+nameOf(d)+'!';G.bannerT=3;sfx('Mini_boss_najava');sfx(MINI_SND[type]+'_dolazak',{wait:.75});
 }
 // Swarm: a crowd of small quick dinos appears far away, all in one heap, and runs after Vuk. One hit is enough for each of them.
 const SWARM_FAR=1700;
@@ -1236,7 +1259,7 @@ function startSwarm(){
   const d=DESIGN.enemies.compy,n=Math.min(32,Math.round(16+G.t/20)),list=[];
   for(let i=0;i<n;i++){const a=i*2.4,q=150*Math.sqrt(i/n);           // an even heap, close together
     const e={type:'compy',x:x+Math.cos(a)*q,y:y+Math.sin(a)*q,hp:d.hp,speed:d.speed*rand(.9,1.1),r:d.r,hit:0,face:1,t:rand(0,9)};list.push(e);G.enemies.push(e)}
-  G.swarm={t:0,list,chirp:0};G.banner='Swarm!';G.bannerT=2.5;tune([988,880,988,880,1175]);
+  G.swarm={t:0,list,chirp:0};G.banner='Swarm!';G.bannerT=2.5;sfx('Swarm');
 }
 function stepSwarm(dt){
   const s=G.swarm;s.t+=dt;s.chirp-=dt;
@@ -1265,7 +1288,7 @@ function startStampede(){
 }
 function stepStampede(dt){
   const s=G.stampede;s.t+=dt;s.rum-=dt;
-  if(s.rum<=0){s.rum=.22;beep(rand(60,85),.16,'sawtooth',.05,-20)}      // rumble of feet
+  if(s.rum<=0){s.rum=1.8;sfx('Stampedo',{vol:1.3})}      // the sound of feet, again and again until they are gone
   const ux=Math.cos(s.tilt)*s.dir, uy=Math.sin(s.tilt);
   if(!s.list){
     if(s.t<STAMPEDE_WARN)return;
@@ -1305,13 +1328,13 @@ function spawnBoss(){
   if(!inArena(x,y,60)){side=-side;x=G.x+(wide?side*(W/S/2+90):0);y=G.y-(wide?0:side*(H/S/2+90))}   // not through the wall
   x=Math.max(-AX+60,Math.min(AX-60,x));y=Math.max(-AY+60,Math.min(AY-60,y));
   G.boss={type:'boss',kind:d.kind,def:d,x,y,hp:d.hp,speed:d.speed,r:d.r,hit:0,face:1,t:0,cd:3,n:0,wind:0,dash:0,trick:null};
-  G.enemies.push(G.boss);G.banner=nameOf(d)+'!';G.bannerT=2.5;tune([196,165,131,98]);
+  G.enemies.push(G.boss);G.banner=nameOf(d)+'!';G.bannerT=2.5;sfx(BOSS_SND[d.kind]+'_dolazak');
 }
 function bossDown(e){
   G.boss=null;G.hazards=[];G.rubble=[];G.bossI++;
   G.fallen.push({boss:e.kind,x:e.x,y:e.y,r:e.r,face:e.face,t:0,life:2.4});
   for(let i=0;i<5;i++)burst(e.x+rand(-50,50),e.y+rand(-50,50),['#ffd84a','#ff8fb1','#8ff6ff'][i%3],10);
-  G.banner=T('⭐ Uspeo si! ⭐','⭐ You did it! ⭐');G.bannerT=2.5;tune([523,659,784,1047]);
+  G.banner=T('⭐ Uspeo si! ⭐','⭐ You did it! ⭐');G.bannerT=2.5;sfx(BOSS_SND[e.kind]+'_pad');
   if(G.bossI>=DESIGN.bosses.length){G.winAt=G.t+2.2;G.nextBossAt=Infinity;G.safe=99;return}
   G.restFrom=G.t;G.nextBossAt=G.t+DESIGN.bossGap;
   G.hp=G.maxHp;                              // reward: all hearts back
@@ -1332,48 +1355,50 @@ function spikeRing(b,off){for(let i=0;i<8;i++){const a=i*Math.PI/4+off;G.hazards
 function hardStep(b,dt,dx,dy,d){                                   // runs the attacks that take several steps
   const m=b.mv,M=MOVES[m.kind];m.t+=dt;
   if(m.kind==='dive'){
-    if(m.ph==='off'){if(m.t>=DIVE.off){m.ph='up';m.t=0;m.sx=b.x;m.sy=b.y;b.up=true;b.x=b.y=1e7;beep(700,.3,'triangle',.05,500)}}   // out of reach while she is in the sky
+    if(m.ph==='off'){if(m.t>=DIVE.off){m.ph='up';m.t=0;m.sx=b.x;m.sy=b.y;b.up=true;b.x=b.y=1e7}}   // out of reach while she is in the sky
     else if(m.ph==='up'){
       if(m.t<DIVE.up-DIVE.lock){const ex=G.x-m.sx,ey=G.y-m.sy,q=Math.hypot(ex,ey)||1,v=Math.min(q,(240+q*.8)*dt);m.sx+=ex/q*v;m.sy+=ey/q*v}   // the shadow follows him, then stays put
-      else if(!m.locked){m.locked=true;clampArena(Object.assign(m,{x:m.sx,y:m.sy}),60);m.sx=m.x;m.sy=m.y;beep(1100,.35,'sawtooth',.05,-700)}
+      else if(!m.locked){m.locked=true;clampArena(Object.assign(m,{x:m.sx,y:m.sy}),60);m.sx=m.x;m.sy=m.y;sfx('Nebeska_Kraljica_obrusavanje')}
       if(m.t>=DIVE.up){m.ph='down';m.t=0}
     }else if(m.ph==='down'){
-      if(m.t>=DIVE.down){m.ph='land';m.t=0;b.up=false;b.x=m.sx;b.y=m.sy;G.shake=.3;burst(b.x,b.y,'#e8c89a',16);beep(80,.3,'sawtooth',.08,-40);if(Math.hypot(G.x-b.x,G.y-b.y)<DIVE.r)harm(b.x,b.y)}
+      if(m.t>=DIVE.down){m.ph='land';m.t=0;b.up=false;b.x=m.sx;b.y=m.sy;G.shake=.3;burst(b.x,b.y,'#e8c89a',16);sfx('Stomp');if(Math.hypot(G.x-b.x,G.y-b.y)<DIVE.r)harm(b.x,b.y)}
     }else if(m.t>=DIVE.land)b.mv=null;
     return;
   }
   if(m.ph==='wind'){                                               // aims, then holds the line for the last moment so it can be dodged
     if(m.t<m.wind-.45){m.ax=dx/d;m.ay=dy/d;b.face=dx<0?-1:1}
-    if(m.t>=m.wind){m.ph='go';m.t=0;m.run=0;beep(140,.3,'sawtooth',.06,120)}
+    if(m.t>=m.wind){m.ph='go';m.t=0;m.run=0;sfx(m.kind==='roll'?'Kamenko_kotrljanje':'Kapetan_Rogovi_zalet')}
     return;
   }
+  if(m.kind==='roll')sfx('Kamenko_kotrljanje',{gap:1.12,at:b});
   const v=M.speed*dt;b.x+=m.ax*v;b.y+=m.ay*v;m.run+=v;m.dist+=v;
   if(m.kind==='roll'){
     let hit=false;if(Math.abs(b.x)>AX-62){m.ax=-Math.sign(b.x)*Math.abs(m.ax);hit=true}if(Math.abs(b.y)>AY-62){m.ay=-Math.sign(b.y)*Math.abs(m.ay);hit=true}
-    if(hit){clampArena(b,62);b.face=m.ax<0?-1:1;m.legs--;m.run=0;G.shake=.2;burst(b.x,b.y,'#b59a82',10);beep(100,.2,'sawtooth',.07,-40);if(m.legs<=0){b.mv=null;return}}
+    if(hit){clampArena(b,62);b.face=m.ax<0?-1:1;m.legs--;m.run=0;G.shake=.2;burst(b.x,b.y,'#b59a82',10);sfx('Kamenko_odbijanje',{at:b});if(m.legs<=0){b.mv=null;return}}
   }
   if(m.run>=M.run||(m.kind==='charge3'&&(Math.abs(b.x)>AX-52||Math.abs(b.y)>AY-52))){
-    m.legs--;if(m.legs<=0)b.mv=null;else{m.ph='wind';m.t=0;m.wind=M.again*(b.rage?.85:1);m.ax=dx/d;m.ay=dy/d}
+    m.legs--;if(m.legs<=0)b.mv=null;else{m.ph='wind';m.t=0;m.wind=M.again*(b.rage?.85:1);m.ax=dx/d;m.ay=dy/d;if(m.kind==='charge3')sfx('Kapetan_Rogovi_nisan')}
   }
 }
 function startTrick(b){
   b.trick=b.def.tricks[b.n++%b.def.tricks.length];
   const M=G.hard&&MOVES[b.trick];
-  if(M){b.mv={kind:b.trick,ph:b.trick==='dive'?'off':'wind',t:0,wind:M.first,legs:M.legs,run:0,dist:0,ax:1,ay:0};b.trick=null;beep(300,.25,'sawtooth',.04,250);return}
+  if(M){b.mv={kind:b.trick,ph:b.trick==='dive'?'off':'wind',t:0,wind:M.first,legs:M.legs,run:0,dist:0,ax:1,ay:0};if(b.trick==='dive')sfx('Nebeska_Kraljica_poletanje');else if(b.trick==='charge3')sfx('Kapetan_Rogovi_nisan');else beep(300,.25,'sawtooth',.04,250);b.trick=null;return}
   const warn=b.trick==='stomp'?1.6:1;
   b.wind=warn;
   b.anim={t:0,warn,after:b.trick==='charge'?0:.5,hit:HIT[b.trick]};
   if(b.trick==='stomp')G.hazards.push({kind:'stomp',x:b.x,y:b.y,r:G.hard?150:200,t:0,delay:warn});
   // hardcore: a ring runs out from the stomp; the only way past is the gap, which is shown while he lifts his foot
   if(b.trick==='stomp'&&G.hard)G.hazards.push({kind:'ring',x:b.x,y:b.y,r:0,t:0,pre:warn,delay:warn+2.3,gap:Math.atan2(G.y-b.y,G.x-b.x)+(Math.random()<.5?-1:1)*rand(.5,1.1),half:.5});
-  beep(300,.25,'sawtooth',.04,250);
+  if(b.kind==='horns')sfx('Kapetan_Rogovi_nisan');else beep(300,.25,'sawtooth',.04,250);      // the soft warning before every attack
 }
 function doTrick(b){
+  const S={spikes:'Siljko_salva',rocks:'Kamenko_bacanje',stomp:'Veliki_Tup_stomp',quake:'T_Reks_Kralj_rika',babies:BOSS_SND[b.kind]+'_poziv',charge:BOSS_SND[b.kind]+'_zalet'}[b.trick];if(S)sfx(S);
   if(b.trick==='spikes')for(let i=0;i<8;i++){const a=i*Math.PI/4+b.n*.4;
     G.hazards.push({kind:'spike',x:b.x,y:b.y,vx:Math.cos(a)*135,vy:Math.sin(a)*135,t:0,delay:2.8,r:14})}
   if(b.trick==='spikes'&&G.hard){b.again=.55;b.againOff=b.n*.4+Math.PI/8}                 // the second ring goes through the gaps of the first
   if(b.trick==='quake'){                                                                  // the roar shakes rocks loose; the first one is meant for him
-    G.shake=.7;beep(70,.7,'sawtooth',.09,-30);
+    G.shake=.7;
     for(let i=0;i<(b.rage?9:7);i++){const a=rand(0,6.28),q=i?rand(90,330):0;G.hazards.push({kind:'fall',x:G.x+Math.cos(a)*q,y:G.y+Math.sin(a)*q,r:60,t:0,delay:1.15+i*.14})}
     if(b.rage)b.cd=1.1;                                                                   // angry: the charge comes right after
   }
@@ -1387,9 +1412,9 @@ function doTrick(b){
 }
 function bossStep(b,dt){
   const dx=G.x-b.x,dy=G.y-b.y,d=Math.hypot(dx,dy)||1;if(b.slow>0)b.slow-=dt;
-  if(G.hard&&!b.rage&&b.hp<=b.def.hp/2){b.rage=true;G.banner=nameOf(b.def)+T(' je besan!',' is angry!');G.bannerT=2;tune([131,123,117,110]);burst(b.x,b.y,'#ff5a3c',16)}
+  if(G.hard&&!b.rage&&b.hp<=b.def.hp/2){b.rage=true;G.banner=nameOf(b.def)+T(' je besan!',' is angry!');G.bannerT=2;sfx('Bes_pola_zdravlja');burst(b.x,b.y,'#ff5a3c',16)}
   if(b.stun>0){b.stun-=dt;b.mv=null;b.again=0;return}          // dazed by the roar: stands still, cannot hurt
-  if(b.again>0){b.again-=dt;if(b.again<=0)spikeRing(b,b.againOff)}
+  if(b.again>0){b.again-=dt;if(b.again<=0){spikeRing(b,b.againOff);sfx('Siljko_druga_salva')}}
   if(b.mv){hardStep(b,dt,dx,dy,d);if(!b.up&&Math.hypot(G.x-b.x,G.y-b.y)<b.r+(b.mv&&b.mv.kind==='roll'?14:20))harm(b.x,b.y);return}
   if(b.anim){b.anim.t+=dt;if(b.anim.t>=b.anim.warn+b.anim.after)b.anim=null}
   if(b.dash>0){b.dash-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.face=b.vx<0?-1:1}
@@ -1408,13 +1433,15 @@ function hazardStep(dt){
     if(h.kind==='spike'){h.x+=h.vx*dt;h.y+=h.vy*dt;if(Math.hypot(G.x-h.x,G.y-h.y)<h.r+18&&harm(h.x,h.y))h.t=h.delay}
     else if(h.kind==='ring'){
       if(h.t<h.pre)continue;
+      if(!h.snd){h.snd=true;sfx('Veliki_Tup_talas',{wait:.2})}
       h.r=60+(h.t-h.pre)*235;const ex=G.x-h.x,ey=G.y-h.y,q=Math.hypot(ex,ey);let da=Math.atan2(ey,ex)-h.gap;da=Math.atan2(Math.sin(da),Math.cos(da));
       if(Math.abs(q-h.r)<20&&Math.abs(da)>h.half)harm(h.x,h.y);
     }
     else if(h.t>=h.delay){
       if(h.kind==='fall')G.rubble.push({x:h.x,y:h.y,t:0});
       if(Math.hypot(G.x-h.x,G.y-h.y)<h.r)harm(h.x,h.y);
-      burst(h.x,h.y,h.kind==='rock'||h.kind==='fall'?'#b59a82':'#ffe9a8',14);beep(90,.25,'sawtooth',.07,-40);
+      burst(h.x,h.y,h.kind==='rock'||h.kind==='fall'?'#b59a82':'#ffe9a8',14);
+      if(h.kind==='fall')sfx('T_Reks_Kralj_kamen',{gap:.1,vol:.8,at:h});else if(h.kind==='rock')sfx('Kamenko_udar',{gap:.1,vol:.9,at:h});
     }
   }
   G.hazards=G.hazards.filter(h=>h.t<h.delay);
@@ -1454,7 +1481,7 @@ function throwToys(th){
   const hx=G.x+th.face*30, hy=G.y-20, n=1+P('coco');
   const big=t.indexOf(G.boss);if(big>0){t.splice(big,1);t.unshift(G.boss)}
   for(let i=0;i<n;i++)shoot(hx,hy,t.length?t[i%t.length]:th.aim,i&&i>=t.length?rand(-.3,.3):0);
-  beep(330,.06,'triangle',.05,-120);
+  sfxAny('Bacanje',{vol:1.2,gap:.09});
 }
 function levelUp(){
   G.xp-=G.need;G.lv++;G.need=G.hard?Math.min(PACE.cap*2,G.need+PACE.step*2):Math.min(PACE.cap,G.need+PACE.step);       // hardcore: powers cost twice as much
@@ -1469,21 +1496,21 @@ function levelUp(){
     b.onclick=()=>{
       if(performance.now()-openedAt<600)return;   // stops accidental taps
       grantPower(p);
-      G.safe=Math.max(G.safe,1);show(null);beep(880,.2,'triangle',.08,300);
+      G.safe=Math.max(G.safe,1);show(null);
     };
     box.appendChild(b);
   }
-  show('levelup');tune([659,784,1047]);
+  show('levelup');sfx('Level_up',{vol:.85});
 }
 // the end of a game, lost or won: a moment to look at the picture, then the name for the list comes up by itself
 function endSoon(){const g=G,s=state;setTimeout(()=>{if(G===g&&state===s&&!g.asked)finish(()=>show(s))},1800)}
 function gameOver(){
   G.hp=0;$('napInfo').textContent=G.popped+T(' dinosaurusa · ',' dinosaurs · ')+nice(score())+T(' poena',' points');
-  show('nap');tune([523,392,330,262]);endSoon();
+  show('nap');sfx('Poraz');endSoon();
 }
 function win(){
   $('winStars').textContent='⭐'.repeat(3)+'  '+G.popped+T(' dinosaurusa · ',' dinosaurs · ')+nice(score())+T(' poena',' points');
-  show('win');tune([523,659,784,1047,784,1047]);endSoon();
+  show('win');sfx('Pobeda');endSoon();
 }
 
 const TOUGH={2:[7,12],4:[9,15],most:5};                            // seconds between two tough dinos of each kind; never more than five at once
@@ -1612,7 +1639,7 @@ G.walk=G.moving?G.walk+dt*(G.running?12:8)*(1+P('shoes')*.16):0;
     if(g.fly>0){g.fly-=dt;g.x+=g.vx*dt;g.y+=g.vy*dt;clampArena(g,24);continue}   // popping out of the egg
     const dx=G.x-g.x,dy=G.y-g.y,d=Math.hypot(dx,dy)||1;
     if(d<mag||g.pull){g.pull=true;const v=Math.min(d,480*dt);g.x+=dx/d*v;g.y+=dy/d*v}
-    if(d<24){g.got=true;G.xp+=g.v;beep(1200+G.xp*30,.05,'sine',.05)}
+    if(d<24){g.got=true;G.xp+=g.v;sfx('Dijamant',{vol:1.5,gap:.045,rate:.95+.4*Math.min(1,G.xp/G.need)})}
   }
   for(const c of G.fallen)c.t+=dt;
   prune(G.fallen,c=>c.t<c.life);
@@ -1886,14 +1913,14 @@ window.claude?.hot?.snapshot?.(()=>{
 const go=()=>{window.claude?.hot?.ready?window.claude.hot.ready(d=>boot(d||{})):boot(window.claude?.hot?.data??{})};
 // wait until every picture is decoded and both songs can play, then drop the loading screen
 function waitForAssets(report){
-  const imgs=[...new Set([...ASSET_IMGS,...document.images])], auds=[MUSIC.menu,MUSIC.game,WAVE_SND];
-  const total=imgs.length+auds.length;let done=0;
+  const imgs=[...new Set([...ASSET_IMGS,...document.images])], auds=[MUSIC.menu,MUSIC.game];
+  const total=imgs.length+auds.length+1;let done=0;
   const one=(start,ms)=>new Promise(res=>{let ok=false;const fin=()=>{if(ok)return;ok=true;done++;report(done/total);res()};start(fin);setTimeout(fin,ms)});
   const dec=(img,fin)=>{try{(img.decode?img.decode():Promise.resolve()).then(fin,fin)}catch(e){fin()}};
-  const ps=imgs.map(img=>one(fin=>{
+  const ps=[one(fin=>sfxReady.then(fin,fin),9000)].concat(imgs.map(img=>one(fin=>{
     if(!img.getAttribute('src')&&!img.src)return fin();
     if(img.complete)dec(img,fin);else{img.addEventListener('load',()=>dec(img,fin),{once:true});img.addEventListener('error',fin,{once:true})}
-  },30000));
+  },30000)));
   for(const a of auds)ps.push(one(fin=>{
     a.preload='auto';
     if(a.readyState>=3)return fin();

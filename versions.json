@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.36",
+      "name": "Novi zvukovi",
+      "date": "2026-12-30",
+      "file": "v4.36.html",
+      "size": 20273725,
+      "notes": "Preko 70 zvukova za bossove, događaje i moći",
+      "name_en": "New sounds",
+      "notes_en": "More than 70 sounds for bosses, events and powers"
+    },
+    {
       "id": "4.35",
       "name": "Talas slepih miševa",
       "date": "2026-12-29",
@@ -357,5 +367,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.35"
+  "latest": "4.36"
 }
