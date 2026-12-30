@@ -470,7 +470,7 @@ function stepNova(dt){
       if(Math.hypot(e.x-f.x,e.y-f.y)>f.r+e.r*.5)continue;
       f.hit.add(e);
       if(e.type==='boss'){e.stun=f.stun;e.wind=0;e.dash=0;e.anim=null;e.trick=null;G.hazards=G.hazards.filter(h=>h.kind!=='stomp'&&!(h.kind==='ring'&&h.t<h.pre));burst(e.x,e.y,'#9fe8ff',8)}
-      else if(e.mini){e.stun=f.stun;hurt(e,5,true);burst(e.x,e.y,'#9fe8ff',8)}
+      else if(e.mini||e.gold){e.stun=f.stun;hurt(e,5,true);burst(e.x,e.y,'#9fe8ff',8)}
       else{hurt(e,9999,true);burst(e.x,e.y,'#bff3ff',4)}
     }
     if(G.meteor)prune(G.meteor.list,m=>m.hit||Math.hypot(m.x-f.x,m.y-f.y)>=f.r);
@@ -558,7 +558,7 @@ function beamHit(){
     const rx=e.x-o.x,ry=e.y-o.y,k=Math.max(0,Math.min(beamLen(b),rx*dx+ry*dy));
     if(Math.hypot(rx-dx*k,ry-dy*k)<e.r+st.w/2){
       if(b.ticks%3===1)burst(e.x,e.y,'#8ff6ff',e.type==='boss'?6:3);
-      let dmg=e.type==='boss'?e.def.hp*st.boss:e.mini?.5:st.small;
+      let dmg=e.type==='boss'?e.def.hp*st.boss:e.mini||e.gold?.5:st.small;
       if(e.type==='boss'&&e.hp-dmg<e.def.hp*1e-4)dmg=e.hp;      // the last tick finishes it exactly
       hurt(e,dmg,true);
       if(e.hp>0)e.hit=b.ticks%3===1?.07:-.3;                     // a quick white flash now and then, not a constant one
@@ -607,7 +607,7 @@ function fresh(){return{
   hp:HARD?1:DESIGN.hearts, maxHp:HARD?1:DESIGN.hearts, safe:0,
   lv:1, xp:0, need:HARD?12:6, pow:{}, charge:0, beam:null, ready:false,
   enemies:[], fallen:[], shots:[], gems:[], bits:[], rings:[], buddies:[], discs:[], tough:{2:4,4:4}, rockets:[], booms:[], pops:[], rkIn:2,
-  spawnIn:.5, shootIn:.6, throwing:null, roaring:null, nc:0, nready:false, nova:null, fx:[], rubble:[], shake:0, boss:null, nextEventAt:null, stampede:null, egg:null, swarm:null, mini:null, bats:null, meteor:null, fog:null, shrine:null, craters:[], bag:[], bossI:0, nextBossAt:DESIGN.firstBossAt, restFrom:0, hazards:[], winAt:0, popped:0, banner:'', bannerT:0,
+  spawnIn:.5, shootIn:.6, throwing:null, roaring:null, nc:0, nready:false, nova:null, fx:[], rubble:[], shake:0, boss:null, nextEventAt:null, stampede:null, egg:null, swarm:null, mini:null, bats:null, gold:null, meteor:null, fog:null, shrine:null, craters:[], bag:[], bossI:0, nextBossAt:DESIGN.firstBossAt, restFrom:0, hazards:[], winAt:0, popped:0, banner:'', bannerT:0,
 }}
 const P=id=>G.pow[id]||0;
 function prune(a,keep){let j=0;for(let i=0;i<a.length;i++){const v=a[i];if(keep(v))a[j++]=v}a.length=j;return a}
@@ -738,14 +738,14 @@ $('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.36';
+const VERSION='4.37';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 // everything new since 4.0 in one text, by category: a new change is added to its category here (older versions are listed one by one below)
 const NEWS=[
  {c:'⚔️ Vule i moći',n:['Dok traje Mega talas, traka iznad Vuleta pokazuje koliko je još ostalo','Šest novih moći: Detelina sreće, T-Reksov zub, Ledene grudve, Lovac na bosseve, Igračka raketa i Baterija','🍀 Detelina sreće: 5, 10, 15, pa 20% šanse da pobeđeni dinosaurus ispusti još jedan dijamant','🦷 T-Reksov zub: 5, 10, 15, pa 20% šanse da igračka nanese dvostruku štetu','❄️ Ledene grudve: 5, 10, 15, pa 20% šanse da igračka zaledi dinosaurusa na 2 sekunde; boss i mini boss samo uspore na 1 sekundu','🏹 Lovac na bosseve: +10, 20, 30, pa 40% štete bossevima i mini bossevima (igračke, lišće, frizbi i raketa)','🚀 Igračka raketa: na 12, 10, 8, pa 6 sekundi sama nađe metu i eksplodira, šteta 5 svima u blizini; boss joj je uvek prva meta','🔋 Baterija: svaki pobeđeni dinosaurus puni Mega talas i Super Novu za 0,1, 0,2, pa 0,3 sekunde','Domet bacanja je upola manji: 215 umesto 430','Igračka staje na prvom dinosaurusu kog pogodi, i kad gađa bosa, i ne leti iza svoje mete','Korgi pomagač zamenjuje Dino drugara: baca crveni frizbi na najbližeg dinosaurusa (domet oko 420, šteta 2)','Frizbi se odbija na sledeće dinose; svaki nivo dodaje 2 mete: 1, 3, 5, pa 7','Postoji samo jedan Korgi, najviši nivo je 4']},
  {c:'💀 Hardcore režim',n:['Novi događaj samo za hardcore, Talas slepih miševa: red slepih miševa preleti ceo ekran, a zatim još jedan, ukršten sa prvim. Ne mogu da se povrede, pa Vule mora da se provuče između njih. Crvene strelice pokazuju kuda će proleteti','Hardcore igra ima svoju muziku','Uključuje se lobanjom u donjem levom uglu menija, a dugme za igru tada pita „Jesi li siguran?“','Vule ima samo jedno srce i nema moći Dodatno srce','Moći su duplo skuplje','Bosovi imaju duplo više života','Mega talas se puni 60 sekundi, a svaki nivo skraćuje za 4. Ceo talas skida 50% zdravlja bosa','Super Nova se puni 30 sekundi, a svaki nivo skraćuje za 3. I dalje ošamuti bosa, ali ne skuplja dijamante','Svaki boss ima nov napad: Šiljko dva talasa šiljaka, Kamenko kotrljanje sa odbijanjem o ogradu, Veliki Tup prsten sa jednim prolazom, Nebeska Kraljica obrušavanje sa neba, Kapetan Rogovi tri zaleta zaredom, a T-Reks Kralj riku od koje padaju stene','Bes: na pola života boss pocrveni i napada oko 30% češće','Svaki nov napad se najavi: crvena staza ili krug pokazuje opasnost, a zeleni prolaz siguran put','Ima svoju rang listu']},
- {c:'🎲 Događaji',n:['Četiri nova događaja: Meteorska kiša, Gusta magla, Drevno svetilište i Izgubljena kutija igračaka','Meteorska kiša: 15 sekundi padaju meteoriti na mesta označena crvenim krugom. Pogađaju i Vuleta i dinosauruse','Gusta magla: 20 sekundi se vidi samo prostor oko Vuleta, a dinosaurusi izranjaju iz magle','Drevno svetilište: ako Vule ostane u krugu 8 sekundi, dobija nasumičnu moć. Dok stoji u njemu dolazi više dinosaurusa, a kad izađe vreme se polako vraća','Izgubljena kutija igračaka: otvara se posle 12 pogodaka i daje nasumičnu moć i 15 dijamanata','Događaji dolaze mnogo češće, sa kratkom pauzom od oko 9 sekundi između njih','Stampedo: jedan veliki i dva mala Centrosaurusa protrče preko ekrana u trouglu. Najave ih poruka i crvena strelica','Stampedo ne može da se povredi ni zaustavi: Vuletu uzima jedno srce, a male dinose zgazi','Dino jaje: stoji u blizini 36 sekundi, puca u tri koraka i iz njega izleti 26 dijamanata. Razbijaju ga igračke, Mega talas i Super Nova','Swarm: gomila malih brzih dinosaurusa stvori se daleko i juri Vuleta. Dovoljan je po jedan pogodak, a crvena strelica pokazuje odakle dolaze','Mini boss: jedan od tri, Spinosaurus, Carnotaurus ili Styracosaurus, malo veći od ostalih. Treba mu 15 udaraca (30 u hardcore režimu) i ostavlja 5 velikih dijamanata','Dolaze u nasumično vreme između bosova, a nijedan se ne ponavlja dok ne prođu svi']},
+ {c:'🎲 Događaji',n:['Zlatni dinosaurus: beži od Vuleta i krije se među ostalim dinosaurusima. Svaki pogodak izbaci jedan dijamant, a posle 20 pogodaka ostavi još 25. Nestaje posle 15 sekundi','Četiri nova događaja: Meteorska kiša, Gusta magla, Drevno svetilište i Izgubljena kutija igračaka','Meteorska kiša: 15 sekundi padaju meteoriti na mesta označena crvenim krugom. Pogađaju i Vuleta i dinosauruse','Gusta magla: 20 sekundi se vidi samo prostor oko Vuleta, a dinosaurusi izranjaju iz magle','Drevno svetilište: ako Vule ostane u krugu 8 sekundi, dobija nasumičnu moć. Dok stoji u njemu dolazi više dinosaurusa, a kad izađe vreme se polako vraća','Izgubljena kutija igračaka: otvara se posle 12 pogodaka i daje nasumičnu moć i 15 dijamanata','Događaji dolaze mnogo češće, sa kratkom pauzom od oko 9 sekundi između njih','Stampedo: jedan veliki i dva mala Centrosaurusa protrče preko ekrana u trouglu. Najave ih poruka i crvena strelica','Stampedo ne može da se povredi ni zaustavi: Vuletu uzima jedno srce, a male dinose zgazi','Dino jaje: stoji u blizini 36 sekundi, puca u tri koraka i iz njega izleti 26 dijamanata. Razbijaju ga igračke, Mega talas i Super Nova','Swarm: gomila malih brzih dinosaurusa stvori se daleko i juri Vuleta. Dovoljan je po jedan pogodak, a crvena strelica pokazuje odakle dolaze','Mini boss: jedan od tri, Spinosaurus, Carnotaurus ili Styracosaurus, malo veći od ostalih. Treba mu 15 udaraca (30 u hardcore režimu) i ostavlja 5 velikih dijamanata','Dolaze u nasumično vreme između bosova, a nijedan se ne ponavlja dok ne prođu svi']},
  {c:'🏁 Tok igre i poeni',n:['Četiri nova, tvrđa dinosaurusa koji dolaze povremeno, jedan po jedan','Posle 2 pobeđena bosa: Therizinosaurus i Oviraptor, treba im po 5 udaraca','Posle 4 pobeđena bosa: Stegosaurus i Pachycephalosaurus, treba im po 10 udaraca','Ostavljaju vrednije dijamante, a Mega talas i Super Nova ih pobede odmah','Partija je upola kraća, oko 10 minuta: prvi boss dolazi posle 1 minut i 20 sekundi, a sledeći oko minut posle pobede','Dinosaurusa je mnogo više, a moći se dobijaju brže, pa ih se do T-Reksa skupi oko 50 (u hardcore režimu oko 30)','Kad se izgube sva srca, igra je gotova','Poeni: dinosaurus 10, boss 1.000. Vide se u igri gore levo','Brojač pobeđenih dinosaurusa je u donjem levom uglu']},
  {c:'🏆 Rang lista',n:['Rang lista preko interneta: 15 najboljih, posebno za običnu i za hardcore igru','Na kraju igre se upisuje ime ako je rezultat u top 15 i ima bar 500 poena; ako nije, igra kaže zašto','Ime se kuca tastaturom, a na TV-u džojstikom. Može i ćirilica, na listi se piše latinicom','Za svako ime se pamti najbolji rezultat','Od verzije 4.34 obe rang liste kreću iz početka']},
  {c:'🔊 Zvuk',n:['Preko 70 novih zvukova: svaki bos i mini bos ima svoj dolazak i pad, a bosovi i zvuk za svaki napad','Svaki događaj ima svoj zvuk: meteori, magla, svetilište, kutija, jaje, stampedo, Swarm i slepi miševi','Novi zvukovi za bacanje, pogodak, dijamante, led, raketu, Mega talas, Super Novu, dugmad, novu moć, pobedu i kraj igre','Što je nešto dalje od Vuleta, to se tiše čuje']},
@@ -764,7 +764,7 @@ const PATCHES=[
 const NEWS_EN=[
  {c:'⚔️ Vule and his powers',n:['While the Mega Wave lasts, a bar above Vule shows how much of it is left','Six new powers: Lucky Clover, T-Rex Tooth, Snowballs, Boss Hunter, Toy Rocket and Battery','🍀 Lucky Clover: 5, 10, 15, then 20% chance that a beaten dinosaur drops one more gem','🦷 T-Rex Tooth: 5, 10, 15, then 20% chance that a toy does double damage','❄️ Snowballs: 5, 10, 15, then 20% chance that a toy freezes a dinosaur for 2 seconds; bosses and mini bosses only slow down for 1 second','🏹 Boss Hunter: +10, 20, 30, then 40% damage to bosses and mini bosses (toys, leaves, frisbee and rocket)','🚀 Toy Rocket: every 12, 10, 8, then 6 seconds it finds a target and blows up, 5 damage to everyone near; a boss is always its first target','🔋 Battery: every beaten dinosaur charges Mega Wave and Super Nova by 0.1, 0.2, then 0.3 seconds','The throwing range is half as long: 215 instead of 430','A toy stops at the first dinosaur it hits, bosses included, and does not fly past its target','The Corgi Helper replaces the Dino Buddy: it throws a red frisbee at the nearest dinosaur (range about 420, damage 2)','The frisbee bounces on to more dinosaurs; every level adds 2 targets: 1, 3, 5, then 7','There is only one Corgi, the highest level is 4']},
  {c:'💀 Hardcore mode',n:['New event only for hardcore, Bat waves: a row of bats flies right across the screen, then another one crosswise to the first. They cannot be hurt, so Vule has to slip between them. Red arrows show where they will fly','The hardcore game has its own music','The skull at the bottom left of the menu turns it on, and the play button then asks “Are you sure?”','Vule has only one heart and cannot get Extra Heart','Powers cost twice as much','Bosses have twice as much health','Mega Wave needs 60 seconds to charge, 4 less with every level. A full wave takes 50% of a boss\'s health','Super Nova needs 30 seconds to charge, 3 less with every level. It still stuns bosses, but does not collect gems','Every boss has a new attack: Spike two rings of spikes, Rocky a roll that bounces off the fence, Big Stomp a ring with a single gap, Sky Queen a dive from the sky, Captain Horns three charges in a row, and T-Rex King a roar that makes rocks fall','Rage: at half health a boss turns red and attacks about 30% more often','Every new attack is announced: a red lane or circle shows the danger, green shows the safe way','It has its own high score list']},
- {c:'🎲 Events',n:['Four new events: Meteor shower, Thick fog, Ancient shrine and Lost toy chest','Meteor shower: for 15 seconds meteors fall on spots marked with a red circle. They hit both Vule and the dinosaurs','Thick fog: for 20 seconds you only see what is close to Vule, and dinosaurs step out of the fog','Ancient shrine: if Vule stays in the circle for 8 seconds he gets a random power. More dinosaurs come while he stands there, and the time slowly runs back when he leaves','Lost toy chest: opens after 12 hits and gives a random power and 15 gems','Events come much more often, with a short break of about 9 seconds between them','Stampede: one big and two small Centrosaurus run across the screen in a triangle. A message and a red arrow announce them','A stampede cannot be hurt or stopped: it takes one heart from Vule and flattens small dinosaurs','Dino egg: lies near by for 36 seconds, cracks in three steps and 26 gems fly out. Toys, Mega Wave and Super Nova break it','Swarm: a crowd of small quick dinosaurs appears far away and runs after Vule. One hit is enough for each, and a red arrow shows where they come from','Mini boss: one of three, Spinosaurus, Carnotaurus or Styracosaurus, a little bigger than the others. Takes 15 hits (30 in hardcore) and drops 5 big gems','They come at random times between bosses, and none repeats until all have been played']},
+ {c:'🎲 Events',n:['Golden dinosaur: runs from Vule and hides among the other dinosaurs. Every hit throws out one gem, and after 20 hits he leaves 25 more. He is gone after 15 seconds','Four new events: Meteor shower, Thick fog, Ancient shrine and Lost toy chest','Meteor shower: for 15 seconds meteors fall on spots marked with a red circle. They hit both Vule and the dinosaurs','Thick fog: for 20 seconds you only see what is close to Vule, and dinosaurs step out of the fog','Ancient shrine: if Vule stays in the circle for 8 seconds he gets a random power. More dinosaurs come while he stands there, and the time slowly runs back when he leaves','Lost toy chest: opens after 12 hits and gives a random power and 15 gems','Events come much more often, with a short break of about 9 seconds between them','Stampede: one big and two small Centrosaurus run across the screen in a triangle. A message and a red arrow announce them','A stampede cannot be hurt or stopped: it takes one heart from Vule and flattens small dinosaurs','Dino egg: lies near by for 36 seconds, cracks in three steps and 26 gems fly out. Toys, Mega Wave and Super Nova break it','Swarm: a crowd of small quick dinosaurs appears far away and runs after Vule. One hit is enough for each, and a red arrow shows where they come from','Mini boss: one of three, Spinosaurus, Carnotaurus or Styracosaurus, a little bigger than the others. Takes 15 hits (30 in hardcore) and drops 5 big gems','They come at random times between bosses, and none repeats until all have been played']},
  {c:'🏁 Game flow and points',n:['Four new, tougher dinosaurs that come now and then, one by one','After 2 beaten bosses: Therizinosaurus and Oviraptor, they take 5 hits','After 4 beaten bosses: Stegosaurus and Pachycephalosaurus, they take 10 hits','They drop more valuable gems, and Mega Wave and Super Nova beat them at once','A game is half as long, about 10 minutes: the first boss comes after 1 minute 20 seconds, the next about a minute after each win','There are many more dinosaurs and powers come faster, about 50 of them before the T-Rex (about 30 in hardcore)','When all hearts are gone, the game is over','Points: dinosaur 10, boss 1,000. They are shown at the top left','The number of beaten dinosaurs is at the bottom left']},
  {c:'🏆 High scores',n:['Online list: the best 15, separate for the normal and the hardcore game','At the end you enter a name if the score is in the top 15 and at least 500 points; if not, the game says why','The name is typed on a keyboard, on a TV with the joystick. Cyrillic works too and is shown in Latin letters','Every name keeps its best score','Both lists started over with version 4.34']},
  {c:'🔊 Sound',n:['More than 70 new sounds: every boss and mini boss has its own arrival and fall, and bosses a sound for each attack','Every event has its own sound: meteors, fog, shrine, chest, egg, stampede, Swarm and bats','New sounds for throwing, hits, gems, ice, the rocket, Mega Wave, Super Nova, buttons, a new power, winning and the end of a game','The farther something is from Vule, the quieter it sounds']},
@@ -939,7 +939,7 @@ function toyHit(e,dmg){                                            // a thrown t
   if(Math.random()<.05*P('tooth')){dmg*=2;pop(e.x,e.y-e.r,'×2');burst(e.x,e.y,'#ffd84a',7);beep(760,.08,'square',.05,300)}
   hurt(e,dmg);
   if(e.hp>0&&Math.random()<.05*P('ice')){
-    if(e.type==='boss'||e.mini)e.slow=1;else e.ice=2;              // bosses are only slowed, for one second
+    if(e.type==='boss'||e.mini||e.gold)e.slow=1;else e.ice=2;              // bosses are only slowed, for one second
     burst(e.x,e.y,'#bfeeff',8);sfx('Led',{vol:1.3,at:e});
   }
 }
@@ -1002,6 +1002,7 @@ function drawIce(x,y,w,h){                                        // a frame of 
 }
 function hurt(e,dmg,quiet){
   if(e.hp<=0)return;
+  if(e.gold)return goldHurt(e,dmg);
   e.hp-=dmg;e.hit=.12;if(e.hp<1e-6)e.hp=Math.min(0,e.hp);          // no crumbs left over from +10%
   if(e.hp>0){if(!quiet)sfxAny('Pogodak',{vol:1.4,gap:.07,at:e});return}
   G.popped++;
@@ -1028,9 +1029,9 @@ function harm(fromX,fromY){
   return true;
 }
 // ---------- random events (between bosses, at a different moment in every game) ----------
-const EVENTS={stampede:startStampede, egg:startEgg, swarm:startSwarm, mini:startMini, meteor:startMeteor, fog:startFog, shrine:startShrine, box:startBox, bats:startBats};
+const EVENTS={stampede:startStampede, egg:startEgg, swarm:startSwarm, mini:startMini, meteor:startMeteor, fog:startFog, shrine:startShrine, box:startBox, bats:startBats, gold:startGold};
 const HARD_EVENTS=['bats'];                                         // these come only in the hardcore game
-const EVENT_ROOM={bats:13,meteor:16,fog:17,shrine:24};                     // seconds that must be left before the next boss (others: 8)
+const EVENT_ROOM={gold:18,bats:13,meteor:16,fog:17,shrine:24};                     // seconds that must be left before the next boss (others: 8)
 //                          // new events are added here
 function stepEvents(dt){
   if(G.nextEventAt==null)G.nextEventAt=G.t+rand(20,32);
@@ -1042,12 +1043,14 @@ function stepEvents(dt){
   if(G.fog&&(G.fog.t+=dt)>FOG_TIME)G.fog=null;
   if(G.shrine)stepShrine(dt);
   if(G.bats)stepBats(dt);
+  if(G.gold)stepGold(dt);
   for(const c of G.craters)c.t+=dt;prune(G.craters,c=>c.t<7);
-  if(G.stampede||G.egg||G.swarm||G.mini||G.meteor||G.fog||G.shrine||G.bats){G.nextEventAt=Math.max(G.nextEventAt,G.t+EVENT_REST);return}      // one at a time, then a short rest
+  if(G.stampede||G.egg||G.swarm||G.mini||G.meteor||G.fog||G.shrine||G.bats||G.gold){G.nextEventAt=Math.max(G.nextEventAt,G.t+EVENT_REST);return}      // one at a time, then a short rest
   const left=G.nextBossAt-G.t;
   if(G.t>=G.nextEventAt&&!G.boss&&!G.winAt&&left>8){
     if(!G.bag.length)G.bag=Object.keys(EVENTS).filter(k=>G.hard||!HARD_EVENTS.includes(k)).sort(()=>Math.random()-.5);   // every event once, in random order, before any repeats
-    let i=G.bag.length-1;while(i>=0&&left<(EVENT_ROOM[G.bag[i]]||8))i--;      // the next one that still fits before the boss
+    let i=G.bag.length-1;while(i>=0&&(left<(EVENT_ROOM[G.bag[i]]||8)||(G.bag[i]==='gold'&&G.bossI<1)))i--;      // the golden one waits until he has a few powers
+    //      // the next one that still fits before the boss
     if(i<0)return;
     EVENTS[G.bag.splice(i,1)[0]]();
   }
@@ -1138,6 +1141,66 @@ function drawBats(vis){
       ctx.save();ctx.translate(x,y);if(w.down)ctx.rotate(w.dir*.45);else ctx.scale(w.dir,1);
       fxFrame('bat',(b.f*13+i*3)%A.n|0,-BATS.w/2,-h*.56,BATS.w,h);ctx.restore()});
   }
+}
+// Golden dinosaur: runs away from Vuk, into the crowd if there is one. Every hit throws out a gem; 20 health; gone after 15 s.
+// Beaten in time he leaves 25 more gems. He never hurts anyone. While he runs he is one of G.enemies, so every attack finds him.
+const GOLD={hp:20,time:15,z:122,fast:262,slow:112,sprint:2.1,tired:.95};
+function startGold(){
+  const p=nearSpot(300,400,170);G.gold={...p,ph:'spawn',t:0,left:GOLD.time,face:p.x<G.x?-1:1,trail:[],e:null};
+  G.banner=T('Zlatni dinosaurus! Uhvati ga!','Golden dinosaur! Catch him!');G.bannerT=2.8;sfx('Zlatni_pojava');
+}
+function stepGold(dt){
+  const g=G.gold;g.t+=dt;for(const q of g.trail)q.t+=dt;prune(g.trail,q=>q.t<q.life);
+  if(g.ph==='spawn'){
+    if(g.t>=.54){g.ph='run';g.t=0;g.e={type:'gold',gold:true,x:g.x,y:g.y,hp:GOLD.hp,max:GOLD.hp,r:30,hit:0,hitT:9,face:g.face,t:0,ang:Math.atan2(g.y-G.y,g.x-G.x),vx:0,vy:0,part:0};G.enemies.push(g.e)}
+  }else if(g.ph==='run'){
+    const e=g.e,was=Math.ceil(g.left);g.x=e.x;g.y=e.y;g.face=e.face;
+    if(e.hp<=0){g.ph='down';g.t=0;sfx('Zlatni_pad',{at:g});return}
+    g.left-=dt;if(Math.ceil(g.left)<was&&was<=4&&was>1)sfx('Zlatni_sat',{vol:1.7});             // 3, 2, 1
+    if(g.left<=0){e.hp=0;g.ph='away';g.t=0;sfx('Zlatni_bekstvo',{at:g})}
+  }else if(g.ph==='down'){
+    if(g.t>=1.15){g.ph='bonus';g.t=0;g.paid=false;sfx('Zlatni_bonus',{vol:1.1})}
+  }else if(g.ph==='bonus'){
+    if(!g.paid&&g.t>=.5){g.paid=true;for(let i=0;i<25;i++){const a=i*.2513;G.gems.push({x:g.x+Math.cos(a)*62,y:g.y-34+Math.sin(a)*46,v:1,c:3,ph:0,vx:Math.cos(a)*90,vy:Math.sin(a)*70,fly:.1+.02*i,pull:true})}}      // they come to him by themselves
+    if(g.t>=.9)G.gold=null;
+  }else if(g.t>=.6)G.gold=null;
+}
+function goldRun(e,dt){                                            // sprints, then has to catch his breath: that is the moment to get close
+  const g=G.gold;e.hit-=dt;e.hitT+=dt;e.t+=dt;if(!g||g.ph!=='run')return;
+  if(e.stun>0){e.stun-=dt;e.vx=e.vy=0;return}
+  if(e.slow>0)e.slow-=dt;
+  const dx=e.x-G.x,dy=e.y-G.y,d=Math.hypot(dx,dy)||1,cyc=g.t%(GOLD.sprint+GOLD.tired),tired=cyc>GOLD.sprint;
+  let ax=dx/d,ay=dy/d,n=0,cx=0,cy=0;
+  for(const o of G.enemies)if(o!==e&&o.hp>0&&Math.abs(o.x-e.x)<620&&Math.abs(o.y-e.y)<620){n++;cx+=o.x;cy+=o.y}
+  if(n>2){cx=cx/n-e.x;cy=cy/n-e.y;const q=Math.hypot(cx,cy)||1;ax+=cx/q*.55;ay+=cy/q*.55}      // hides among the others
+  const w=Math.sin(g.t*2.4)*.45;ax+=-dy/d*w;ay+=dx/d*w;
+  for(const [p,lim,k] of [[e.x,AX,0],[e.y,AY,1]]){const room=lim-Math.abs(p);if(room<280){const f=-Math.sign(p)*(1-room/280)*2.4;if(k)ay+=f;else ax+=f}}      // turns away from the fence
+  let da=Math.atan2(ay,ax)-e.ang;da=Math.atan2(Math.sin(da),Math.cos(da));e.ang+=Math.max(-6*dt,Math.min(6*dt,da));
+  const v=(d>460?GOLD.slow*1.2:tired?GOLD.slow:GOLD.fast)*(e.slow>0?.5:1);e.vx=Math.cos(e.ang)*v;e.vy=Math.sin(e.ang)*v;
+  e.x+=e.vx*dt;e.y+=e.vy*dt;clampArena(e,40);if(Math.abs(e.vx)>25)e.face=e.vx<0?-1:1;
+  sfx('Zlatni_korak',{gap:v>200?.24:.4,vol:1.1,at:e});
+  if((g.puff=(g.puff||0)-dt)<=0){g.puff=.1;g.trail.push({k:'i_sparkle',x:e.x+rand(-26,26),y:e.y+rand(-46,20),t:0,life:.55,z:24});if(v>200&&Math.random()<.4)g.trail.push({k:'i_dust',x:e.x-e.face*24,y:e.y+28,t:0,life:.4,z:30})}
+}
+function goldHurt(e,dmg){                                          // every hit throws out one gem; the wave hits 10 times a second, so there one for each point of health
+  e.hp-=dmg;e.hit=.12;e.hitT=0;e.part+=Math.min(1,dmg);if(e.hp<1e-6)e.hp=Math.min(0,e.hp);
+  if(e.part>=.999){e.part=0;const a=rand(0,6.28);G.gems.push({x:e.x,y:e.y+10,v:1,c:3,ph:0,vx:Math.cos(a)*120,vy:Math.sin(a)*90,fly:.45,hop:.45});sfxAny('Zlatni_pogodak',{gap:.05,at:e});sfx('Zlatni_dijamant',{gap:.1,vol:.7,at:e})}
+  if(e.hp<=0)G.popped++;
+}
+function drawGold(vis){
+  const g=G.gold;if(!g)return;const z=GOLD.z,put=(k,f,a=1)=>{ctx.save();ctx.globalAlpha=a;ctx.translate(g.x,g.y+30);ctx.scale(g.face,1);fxFrame(k,f,-z/2,-z*.875,z,z);ctx.restore()};
+  for(const q of g.trail)if(vis(q.x,q.y)){const k=1-q.t/q.life,w=q.z*(.4+.6*k);ctx.globalAlpha=k;fxFrame(q.k,0,q.x-w/2,q.y-w/2,w,w);ctx.globalAlpha=1}
+  if(g.ph==='spawn')put('g_spawn',Math.min(8,g.t/.06|0));
+  else if(g.ph==='down')put('g_defeat',Math.min(9,g.t/.08|0));
+  else if(g.ph==='bonus')fxFrame('g_bonus25',Math.min(14,g.t/.06|0),g.x-115,g.y-150,230,230);
+  else if(g.ph==='away'){if(g.t>.24)put('g_escape',Math.min(9,g.t/.06|0));else put('g_escape',5,Math.min(1,g.t*6));      // he dashes off and only the dust is left
+    ctx.save();ctx.globalAlpha=Math.max(0,1-g.t/.3);ctx.translate(g.x+g.face*g.t*620,g.y+30);ctx.scale(g.face,1);fxFrame('g_run',g.t/.05%8|0,-z/2,-z*.875,z,z);ctx.restore()}
+}
+function drawGoldRun(e){
+  const z=GOLD.z,g=G.gold,fast=Math.hypot(e.vx,e.vy)>200;
+  ctx.save();if(g&&g.left<3&&(g.left*8|0)%2)ctx.globalAlpha=.55;ctx.translate(e.x,e.y+30);ctx.scale(e.face,1);
+  if(e.hitT<.15)fxFrame('g_hit',Math.min(2,e.hitT/.05|0),-z/2,-z*.875,z,z);else fxFrame('g_run',e.t/(fast?.06:.11)%8|0,-z/2,-z*.875,z,z);ctx.restore();
+  if(!g)return;const w=80,x=e.x-w/2,y=e.y-92;ctx.fillStyle='#3b2410';ctx.fillRect(x-3,y-3,w+6,19);ctx.fillStyle='#6b4a12';ctx.fillRect(x,y,w,8);ctx.fillStyle='#ffd84a';ctx.fillRect(x,y,w*Math.max(0,e.hp/e.max),8);
+  ctx.fillStyle='#17455a';ctx.fillRect(x,y+10,w,3);ctx.fillStyle=g.left<4?'#ff5a3c':'#7fe6ff';ctx.fillRect(x,y+10,w*Math.max(0,g.left/GOLD.time),3);      // health, and under it the time he still stays
 }
 // Thick fog: for 20 s he sees only what is close to him; dinos step out of the fog.
 const FOG_TIME=20, FOG_R=250;
@@ -1236,7 +1299,7 @@ function drawEgg(e){
 function drawEggArrow(e=G.egg){                                           // a small egg at the screen edge shows where it lies
   if(!e||e.burst!=null||e.done!=null)return;
   const sx=(e.x-G.x)*S+W/2,sy=(e.y-G.y)*S+H/2;if(sx>-10&&sx<W+10&&sy>-10&&sy<H+10)return;
-  const x=Math.max(54,Math.min(W-54,sx)),y=Math.max(110,Math.min(H-120,sy)),a=Math.atan2(sy-y,sx-x),p=1+.08*Math.sin(e.t*8),I=(e.box?EV.box:e.need||e.p!=null?EV.sh1:EGG.whole).img,h=I.naturalHeight;
+  const x=Math.max(54,Math.min(W-54,sx)),y=Math.max(110,Math.min(H-120,sy)),a=Math.atan2(sy-y,sx-x),p=1+.08*Math.sin(e.t*8),I=(e.trail?FX.i_golden_dino:e.box?EV.box:e.need||e.p!=null?EV.sh1:EGG.whole).img,h=I.naturalHeight;
   ctx.save();ctx.translate(x,y);ctx.scale(p,p);
   ctx.fillStyle='#ffd84a';ctx.strokeStyle='#3b2410';ctx.lineWidth=4;
   ctx.save();ctx.rotate(a);ctx.beginPath();ctx.arc(0,0,30,.55,5.73);ctx.lineTo(46,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
@@ -1467,8 +1530,9 @@ function nearest(x,y,max){
 const THROW_RANGE=215;                 // how near a dino must be before Vuk throws (was 430)
 function shoot(x,y,target,spread=0){
   const toy=Math.random()*TOYS.length|0;
+  if(target.gold){let q=0,tx=target.x,ty=target.y;for(let i=0;i<4;i++){q=Math.hypot(tx-x,ty-y)/420;tx=target.x+target.vx*q;ty=target.y+target.vy*q}target={x:tx,y:ty,lead:true}}      // aims ahead of a running target
   const a=Math.atan2(target.y-y,target.x-x)+spread;
-  G.shots.push({toy,x,y,vx:Math.cos(a)*420,vy:Math.sin(a)*420,life:Math.min(THROW_RANGE+60,Math.hypot(target.x-x,target.y-y)+30)/420,dmg:1,size:32});   // flies as far as its target, never behind it
+  G.shots.push({toy,x,y,vx:Math.cos(a)*420,vy:Math.sin(a)*420,life:Math.min(THROW_RANGE+(target.lead?230:60),Math.hypot(target.x-x,target.y-y)+30)/420,dmg:1,size:32});   // flies as far as its target, never behind it
 }
 function throwTargets(max){                                        // dinos by distance, with the egg in its place among them
   const t=nearest(G.x,G.y,max),e=G.egg;
@@ -1479,6 +1543,7 @@ function throwToys(th){
   const t=throwTargets(THROW_RANGE+30);
   if(t.length)th.face=t[0].x<G.x?-1:1;
   const hx=G.x+th.face*30, hy=G.y-20, n=1+P('coco');
+  const au=t.findIndex(e=>e.gold);if(au>0)t.unshift(t.splice(au,1)[0]);                 // the golden one first, he will not stay long
   const big=t.indexOf(G.boss);if(big>0){t.splice(big,1);t.unshift(G.boss)}
   for(let i=0;i<n;i++)shoot(hx,hy,t.length?t[i%t.length]:th.aim,i&&i>=t.length?rand(-.3,.3):0);
   sfxAny('Bacanje',{vol:1.2,gap:.09});
@@ -1550,6 +1615,7 @@ G.walk=G.moving?G.walk+dt*(G.running?12:8)*(1+P('shoes')*.16):0;
   for(const e of G.enemies){
     e.t+=dt;e.hit-=dt;
     if(e.type==='boss'){if(e.hp>0){bossStep(e,dt);if(!e.up)clampArena(e,50)}continue}
+    if(e.gold){goldRun(e,dt);continue}
     if(e.mini&&e.stun>0){e.stun-=dt;e.t-=dt;continue}                 // stunned by the Super Nova
     if(e.ice>0){e.ice-=dt;e.t-=dt;clampArena(e,20);continue}           // frozen by a snowball: stands still and cannot hurt
     const dx=G.x-e.x,dy=G.y-e.y,d=Math.hypot(dx,dy)||1,v=e.speed*(e.slow>0?.5:1);if(e.slow>0)e.slow-=dt;
@@ -1662,6 +1728,7 @@ function sprite(img,x,y,w,face=1,flash=false){
   ctx.drawImage(flash&&img.white||img,-w/2,-h/2,w,h);ctx.restore();
 }
 function drawGem(g){                                              // big gems are the same three pictures, only larger
+  if(g.c===3){const z=30,h=g.fly>0&&g.hop?Math.sin(Math.PI*(1-g.fly/g.hop))*46:0;fxFrame('i_diamond',0,g.x-z/2,g.y-z/2-h,z,z);return}      // the golden dinosaur's own gems
   if(!GEM_IMG.naturalWidth)return;
   const q=SCENE.gems.size,z=g.v>1?56:36,f=(G.t*10+g.ph|0)%SCENE.gems.n;
   ctx.imageSmoothingEnabled=true;ctx.drawImage(GEM_IMG,f*q,g.c*q,q,q,g.x-z/2,g.y-z/2,z,z);ctx.imageSmoothingEnabled=false;
@@ -1753,6 +1820,7 @@ function draw(){
     for(const th of things){
       if(th.e&&th.e.type!=='boss'){const e=th.e,scale=e.small?.65:1;
         shadow(e.x,e.y+e.r*.9,e.r*1.1);
+        if(e.gold){drawGoldRun(e);if(e.slow>0)snow(e.x,e.y+e.r,e.r*1.2);continue}
         drawDino(e.type,'walk',e.t*(e.type==='compy'?14:e.speed/e.r>1.8?9:7)|0,e.x,e.y+e.r*.9,e.face,scale,e.hit>0);
         if(e.ice>0)drawIce(e.x,e.y+e.r*1.3,e.r*4.8*scale,e.r*(e.type==='theri'?5:3.9)*scale);
         else if(e.slow>0)snow(e.x,e.y+e.r*.9,e.r*1.2);
@@ -1824,7 +1892,7 @@ function draw(){
     for(let i=0;i<lf.n;i++){const a=G.t*2.6+i*6.283/lf.n;ctx.save();ctx.translate(G.x+Math.cos(a)*lf.R,G.y+Math.sin(a)*lf.R);ctx.rotate(a+1.57);{const lw=46*lf.k,lh=lw*FX.leaf.h/FX.leaf.w;ctx.drawImage(FX.leaf.img,-lw/2,-lh/2,lw,lh)};ctx.restore()}
     ctx.imageSmoothingEnabled=false;
     for(const b of G.bits)if(vis(b.x,b.y)){ctx.fillStyle=b.col;ctx.fillRect(b.x-4,b.y-4,8,8)}
-    drawPops(vis);drawWaveBar();drawMeteors(vis);drawBats(vis);drawShrineCount();
+    drawPops(vis);drawWaveBar();drawMeteors(vis);drawGold(vis);drawBats(vis);drawShrineCount();
   }
   ctx.restore();
   if(!G||state==='menu')return;
@@ -1869,7 +1937,7 @@ function hud(){
     ctx.font='900 24px ui-rounded,system-ui';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle='#3b2410';ctx.fillStyle='#fff';
     ctx.strokeText('× '+G.popped,ix+30,cy+1);ctx.fillText('× '+G.popped,ix+30,cy+1);ctx.textBaseline='alphabetic';
   }
-  drawStampedeArrow();drawEggArrow();drawEggArrow(G.shrine);drawDinoArrow(G.swarm,'compy',.75);if(G.mini)drawDinoArrow({t:G.mini.age,list:[G.mini]},G.mini.type,.36);
+  drawStampedeArrow();drawEggArrow();drawEggArrow(G.shrine);if(G.gold&&G.gold.ph==='run')drawEggArrow(G.gold);drawDinoArrow(G.swarm,'compy',.75);if(G.mini)drawDinoArrow({t:G.mini.age,list:[G.mini]},G.mini.type,.36);
   if(G.bannerT>0){ctx.font='900 40px ui-rounded,system-ui';ctx.lineWidth=8;ctx.strokeStyle='#3b2410';ctx.fillStyle='#ffd84a';
     ctx.textAlign='center';ctx.strokeText(G.banner,W/2,H*.22,W-24);ctx.fillText(G.banner,W/2,H*.22,W-24);
     const bi=G.bannerIco;if(bi&&bi.text===G.banner){const z=Math.min(92,H*.17);ctx.imageSmoothingEnabled=true;ctx.drawImage(ICO[bi.id],W/2-z/2,H*.22+22,z,z);ctx.imageSmoothingEnabled=false}}

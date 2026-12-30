@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.37",
+      "name": "Zlatni dinosaurus",
+      "date": "2026-12-30",
+      "file": "v4.37.html",
+      "size": 21010065,
+      "notes": "Nov događaj: uhvati ga pre nego što pobegne",
+      "name_en": "Golden dinosaur",
+      "notes_en": "New event: catch him before he gets away"
+    },
+    {
       "id": "4.36",
       "name": "Novi zvukovi",
       "date": "2026-12-30",
@@ -367,5 +377,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.36"
+  "latest": "4.37"
 }
