@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.40",
+      "name": "Evolucije",
+      "date": "2026-12-30",
+      "file": "v4.40.html",
+      "size": 26479102,
+      "notes": "19 novih moći i 9 evolucija koje nastaju od dve moći",
+      "name_en": "Evolutions",
+      "notes_en": "19 new powers, and 9 evolutions made from two powers"
+    },
+    {
       "id": "4.39",
       "name": "Nedeljna rang lista",
       "date": "2026-12-30",
@@ -397,5 +407,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.39"
+  "latest": "4.40"
 }
