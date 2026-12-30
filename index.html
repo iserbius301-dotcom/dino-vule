@@ -71,11 +71,13 @@
   #letters button{font-size:clamp(16px,4.6vh,26px);padding:0;height:clamp(36px,11vh,54px);border-width:3px;border-radius:12px}
   @media (orientation:portrait){#letters{grid-template-columns:repeat(7,1fr)}#letters button{height:min(12vw,54px);font-size:min(6vw,26px)}}
   .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}#over button.art,#board button.art{--h:min(50px,13vh)}
-  #boardList{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,auto);grid-auto-columns:minmax(0,1fr);gap:6px 10px;width:min(96vw,1000px)}
+  #boardList{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(96vw,920px)}
+  #boardList .lst{display:flex;flex-direction:column;gap:5px;min-width:0}#boardList h3{margin:0 0 2px;font-size:clamp(15px,min(5vh,2.6vw),25px);color:#ffd84a;text-shadow:0 2px 0 #3b2410}
+  #boardList .none{opacity:.55}
   #boardList:empty{display:none}
-  #boardList div{display:flex;gap:10px;align-items:center;background:rgba(18,42,26,.92);border:3px solid #2f6a3f;border-radius:12px;padding:4px 10px;font-size:clamp(14px,min(4.4vh,2vw),22px);font-weight:800;min-width:0}
-  #boardList div.me{border-color:#ffd84a;color:#ffd84a}#boardList span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  @media (orientation:portrait){#boardList{grid-auto-flow:row;grid-template-rows:none;gap:4px;width:min(94vw,460px)}#boardList div{font-size:clamp(14px,2.1vh,22px);padding:3px 12px}}
+  #boardList .row1{display:flex;gap:10px;align-items:center;background:rgba(18,42,26,.92);border:3px solid #2f6a3f;border-radius:12px;padding:4px 10px;font-size:clamp(14px,min(4.4vh,2vw),22px);font-weight:800;min-width:0}
+  #boardList .row1.me{border-color:#ffd84a;color:#ffd84a}#boardList span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media (orientation:portrait){#boardList{grid-template-columns:1fr;gap:14px;width:min(92vw,460px)}#boardList .row1{font-size:clamp(14px,2.2vh,22px)}#boardList h3{font-size:clamp(17px,2.7vh,26px)}}
   #patchBox{display:flex;flex-direction:column;gap:12px;width:min(760px,92vw);max-height:56vh;overflow:auto;padding:12px 16px}
   #patchBox button.pb{display:block;text-align:left;font-size:17px;line-height:1.4;font-weight:600;padding:12px 18px;border-radius:16px;background:rgba(18,42,26,.92);color:#f2fff0;border:4px solid #ffd84a;box-shadow:0 4px 0 #3b2410;cursor:default}
   #patchBox button.pb b{display:block;color:#ffd84a;font-size:20px;margin-bottom:4px}#patchBox button.pb ul{margin:0;padding-left:20px}#patchBox button.pb li{margin:3px 0}
@@ -738,7 +740,7 @@ $('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.38';
+const VERSION='4.39';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 // everything new since 4.0 in one text, by category: a new change is added to its category here (older versions are listed one by one below)
@@ -747,7 +749,7 @@ const NEWS=[
  {c:'💀 Hardcore režim',n:['Novi događaj samo za hardcore, Talas slepih miševa: red slepih miševa preleti ceo ekran, a zatim još jedan, ukršten sa prvim. Ne mogu da se povrede, pa Vule mora da se provuče između njih. Crvene strelice pokazuju kuda će proleteti','Hardcore igra ima svoju muziku','Uključuje se lobanjom u donjem levom uglu menija, a dugme za igru tada pita „Jesi li siguran?“','Vule ima samo jedno srce i nema moći Dodatno srce','Moći su duplo skuplje','Bosovi imaju duplo više života','Mega talas se puni 60 sekundi, a svaki nivo skraćuje za 4. Ceo talas skida 50% zdravlja bosa','Super Nova se puni 30 sekundi, a svaki nivo skraćuje za 3. I dalje ošamuti bosa, ali ne skuplja dijamante','Svaki boss ima nov napad: Šiljko dva talasa šiljaka, Kamenko kotrljanje sa odbijanjem o ogradu, Veliki Tup prsten sa jednim prolazom, Nebeska Kraljica obrušavanje sa neba, Kapetan Rogovi tri zaleta zaredom, a T-Reks Kralj riku od koje padaju stene','Bes: na pola života boss pocrveni i napada oko 30% češće','Svaki nov napad se najavi: crvena staza ili krug pokazuje opasnost, a zeleni prolaz siguran put','Ima svoju rang listu']},
  {c:'🎲 Događaji',n:['Spasi bebu dinosaurusa: kad joj Vule priđe, uplakana beba krene za njim. Za 30 sekundi treba da je odvede do mame, a dinosaurusi pokušavaju da je uhvate. Beba ima tri srca, a nagrada je izbor jedne od tri moći','Zlatni dinosaurus: beži od Vuleta i krije se među ostalim dinosaurusima. Svaki pogodak izbaci jedan dijamant, a posle 20 pogodaka ostavi još 25. Nestaje posle 15 sekundi','Četiri nova događaja: Meteorska kiša, Gusta magla, Drevno svetilište i Izgubljena kutija igračaka','Meteorska kiša: 15 sekundi padaju meteoriti na mesta označena crvenim krugom. Pogađaju i Vuleta i dinosauruse','Gusta magla: 20 sekundi se vidi samo prostor oko Vuleta, a dinosaurusi izranjaju iz magle','Drevno svetilište: ako Vule ostane u krugu 8 sekundi, dobija nasumičnu moć. Dok stoji u njemu dolazi više dinosaurusa, a kad izađe vreme se polako vraća','Izgubljena kutija igračaka: otvara se posle 12 pogodaka i daje nasumičnu moć i 15 dijamanata','Događaji dolaze mnogo češće, sa kratkom pauzom od oko 9 sekundi između njih','Stampedo: jedan veliki i dva mala Centrosaurusa protrče preko ekrana u trouglu. Najave ih poruka i crvena strelica','Stampedo ne može da se povredi ni zaustavi: Vuletu uzima jedno srce, a male dinose zgazi','Dino jaje: stoji u blizini 36 sekundi, puca u tri koraka i iz njega izleti 26 dijamanata. Razbijaju ga igračke, Mega talas i Super Nova','Swarm: gomila malih brzih dinosaurusa stvori se daleko i juri Vuleta. Dovoljan je po jedan pogodak, a crvena strelica pokazuje odakle dolaze','Mini boss: jedan od tri, Spinosaurus, Carnotaurus ili Styracosaurus, malo veći od ostalih. Treba mu 15 udaraca (30 u hardcore režimu) i ostavlja 5 velikih dijamanata','Dolaze u nasumično vreme između bosova, a nijedan se ne ponavlja dok ne prođu svi']},
  {c:'🏁 Tok igre i poeni',n:['Četiri nova, tvrđa dinosaurusa koji dolaze povremeno, jedan po jedan','Posle 2 pobeđena bosa: Therizinosaurus i Oviraptor, treba im po 5 udaraca','Posle 4 pobeđena bosa: Stegosaurus i Pachycephalosaurus, treba im po 10 udaraca','Ostavljaju vrednije dijamante, a Mega talas i Super Nova ih pobede odmah','Partija je upola kraća, oko 10 minuta: prvi boss dolazi posle 1 minut i 20 sekundi, a sledeći oko minut posle pobede','Dinosaurusa je mnogo više, a moći se dobijaju brže, pa ih se do T-Reksa skupi oko 50 (u hardcore režimu oko 30)','Kad se izgube sva srca, igra je gotova','Poeni: dinosaurus 10, boss 1.000. Vide se u igri gore levo','Brojač pobeđenih dinosaurusa je u donjem levom uglu']},
- {c:'🏆 Rang lista',n:['Rang lista preko interneta: 15 najboljih, posebno za običnu i za hardcore igru','Na kraju igre se upisuje ime ako je rezultat u top 15 i ima bar 500 poena; ako nije, igra kaže zašto','Ime se kuca tastaturom, a na TV-u džojstikom. Može i ćirilica, na listi se piše latinicom','Za svako ime se pamti najbolji rezultat','Od verzije 4.34 obe rang liste kreću iz početka']},
+ {c:'🏆 Rang lista',n:['Dve liste preko interneta: 5 najboljih ove nedelje i 5 najboljih svih vremena, posebno za običnu i za hardcore igru','Nedeljna lista kreće iz početka svakog ponedeljka','Na kraju igre se upisuje ime ako je rezultat u top 5 ove nedelje i ima bar 500 poena; ako nije, igra kaže zašto','Ime se kuca tastaturom, a na TV-u džojstikom. Može i ćirilica, na listi se piše latinicom','Za svako ime se pamti najbolji rezultat','Od verzije 4.34 obe rang liste kreću iz početka']},
  {c:'🔊 Zvuk',n:['Preko 70 novih zvukova: svaki bos i mini bos ima svoj dolazak i pad, a bosovi i zvuk za svaki napad','Svaki događaj ima svoj zvuk: meteori, magla, svetilište, kutija, jaje, stampedo, Swarm i slepi miševi','Novi zvukovi za bacanje, pogodak, dijamante, led, raketu, Mega talas, Super Novu, dugmad, novu moć, pobedu i kraj igre','Što je nešto dalje od Vuleta, to se tiše čuje']},
  {c:'🎨 Izgled',n:['Nove kartice za izbor moći: kamen, lišće i pergament','Svaka moć ima svoju nacrtanu sliku umesto emojija, i na karticama i na dugmadima za Mega talas i Super Novu','Nacrtani efekti umesto starih: list, raketa sa živim plamenom, eksplozija, led oko zaleđenog dinosaurusa i pahulje oko usporenog bosa','Crvena staza pokazuje kuda će bos da se zaleti','Ispod i iza kamene ograde se nastavlja ista podloga kao u areni, umesto tamne pozadine','Dijamanti u tri boje, ljubičasti, zeleni i plavi, sa animacijom; vredniji su veći','Korgi ima animacije za mirovanje, hod i napad','Šiljko, prvi boss, baca nove koštane šiljke','Nova dugmad: žuto IGRAJ, kamena u meniju i zlatna u igri']},
  {c:'🎮 Meni i upravljanje',n:['Igra je na srpskom ili engleskom: jezik se bira na glavnom meniju i igra ga pamti','Ocenjivanje igre je izbačeno','Dugmad u meniju su gore levo i sva su iste veličine','U meniju se džojstikom ide u sva četiri smera','Zvuk se isključuje na glavnom meniju i igra to pamti','Patch notes su od verzije 4.0 jedan tekst, podeljen po kategorijama']},
@@ -766,7 +768,7 @@ const NEWS_EN=[
  {c:'💀 Hardcore mode',n:['New event only for hardcore, Bat waves: a row of bats flies right across the screen, then another one crosswise to the first. They cannot be hurt, so Vule has to slip between them. Red arrows show where they will fly','The hardcore game has its own music','The skull at the bottom left of the menu turns it on, and the play button then asks “Are you sure?”','Vule has only one heart and cannot get Extra Heart','Powers cost twice as much','Bosses have twice as much health','Mega Wave needs 60 seconds to charge, 4 less with every level. A full wave takes 50% of a boss\'s health','Super Nova needs 30 seconds to charge, 3 less with every level. It still stuns bosses, but does not collect gems','Every boss has a new attack: Spike two rings of spikes, Rocky a roll that bounces off the fence, Big Stomp a ring with a single gap, Sky Queen a dive from the sky, Captain Horns three charges in a row, and T-Rex King a roar that makes rocks fall','Rage: at half health a boss turns red and attacks about 30% more often','Every new attack is announced: a red lane or circle shows the danger, green shows the safe way','It has its own high score list']},
  {c:'🎲 Events',n:['Save the baby dinosaur: when Vule comes near, the crying baby follows him. He has 30 seconds to take it to its mother while the dinosaurs try to catch it. The baby has three hearts, and the reward is a choice of three powers','Golden dinosaur: runs from Vule and hides among the other dinosaurs. Every hit throws out one gem, and after 20 hits he leaves 25 more. He is gone after 15 seconds','Four new events: Meteor shower, Thick fog, Ancient shrine and Lost toy chest','Meteor shower: for 15 seconds meteors fall on spots marked with a red circle. They hit both Vule and the dinosaurs','Thick fog: for 20 seconds you only see what is close to Vule, and dinosaurs step out of the fog','Ancient shrine: if Vule stays in the circle for 8 seconds he gets a random power. More dinosaurs come while he stands there, and the time slowly runs back when he leaves','Lost toy chest: opens after 12 hits and gives a random power and 15 gems','Events come much more often, with a short break of about 9 seconds between them','Stampede: one big and two small Centrosaurus run across the screen in a triangle. A message and a red arrow announce them','A stampede cannot be hurt or stopped: it takes one heart from Vule and flattens small dinosaurs','Dino egg: lies near by for 36 seconds, cracks in three steps and 26 gems fly out. Toys, Mega Wave and Super Nova break it','Swarm: a crowd of small quick dinosaurs appears far away and runs after Vule. One hit is enough for each, and a red arrow shows where they come from','Mini boss: one of three, Spinosaurus, Carnotaurus or Styracosaurus, a little bigger than the others. Takes 15 hits (30 in hardcore) and drops 5 big gems','They come at random times between bosses, and none repeats until all have been played']},
  {c:'🏁 Game flow and points',n:['Four new, tougher dinosaurs that come now and then, one by one','After 2 beaten bosses: Therizinosaurus and Oviraptor, they take 5 hits','After 4 beaten bosses: Stegosaurus and Pachycephalosaurus, they take 10 hits','They drop more valuable gems, and Mega Wave and Super Nova beat them at once','A game is half as long, about 10 minutes: the first boss comes after 1 minute 20 seconds, the next about a minute after each win','There are many more dinosaurs and powers come faster, about 50 of them before the T-Rex (about 30 in hardcore)','When all hearts are gone, the game is over','Points: dinosaur 10, boss 1,000. They are shown at the top left','The number of beaten dinosaurs is at the bottom left']},
- {c:'🏆 High scores',n:['Online list: the best 15, separate for the normal and the hardcore game','At the end you enter a name if the score is in the top 15 and at least 500 points; if not, the game says why','The name is typed on a keyboard, on a TV with the joystick. Cyrillic works too and is shown in Latin letters','Every name keeps its best score','Both lists started over with version 4.34']},
+ {c:'🏆 High scores',n:['Two online lists: the 5 best of this week and the 5 best of all time, separate for the normal and the hardcore game','The weekly list starts over every Monday','At the end you enter a name if the score is in the top 5 of this week and at least 500 points; if not, the game says why','The name is typed on a keyboard, on a TV with the joystick. Cyrillic works too and is shown in Latin letters','Every name keeps its best score','Both lists started over with version 4.34']},
  {c:'🔊 Sound',n:['More than 70 new sounds: every boss and mini boss has its own arrival and fall, and bosses a sound for each attack','Every event has its own sound: meteors, fog, shrine, chest, egg, stampede, Swarm and bats','New sounds for throwing, hits, gems, ice, the rocket, Mega Wave, Super Nova, buttons, a new power, winning and the end of a game','The farther something is from Vule, the quieter it sounds']},
  {c:'🎨 Looks',n:['New cards for choosing powers: stone, leaves and parchment','Every power has its own painted picture instead of an emoji, on the cards and on the Mega Wave and Super Nova buttons','Painted effects: leaf, rocket with a living flame, explosion, ice around a frozen dinosaur and snowflakes around a slowed boss','A red lane shows where a boss is about to charge','The same ground continues under and behind the stone fence, instead of a dark background','Gems in three colours, purple, green and blue, with animation; the more valuable ones are bigger','The Corgi has animations for standing, walking and attacking','Spike, the first boss, throws new bone spikes','New buttons: a yellow PLAY, stone ones in the menu and golden ones in the game']},
  {c:'🎮 Menu and controls',n:['The game is in Serbian or English: choose the language in the main menu and the game remembers it','Rating the game has been removed','The menu buttons are at the top left and all the same size','The joystick moves in all four directions in the menu','Sound can be turned off in the main menu and the game remembers it','Since version 4.0 the patch notes are one text, split by category']},
@@ -812,18 +814,29 @@ $('overName').addEventListener('pointerdown',()=>{$('overName').readOnly=!!windo
 $('overName').addEventListener('input',()=>{if(overBusy)return;nameNow=cleanName($('overName').value)});
 $('overName').addEventListener('blur',()=>{$('overName').value=nameNow});
 for(const c of [...LETTERS,'␣','⌫']){const b=document.createElement('button');b.textContent=c;if(c==='␣')b.setAttribute('aria-label',T('Razmak','Space'));if(c==='⌫')b.setAttribute('aria-label',T('Obriši','Delete'));b.onclick=()=>typeName(c);$('letters').appendChild(b)}
-const TOP_N=15;
+// One entry serves both lists: its id is list + season + week + random, so the week of a result can be read from the id itself.
+const TOP_N=5;
 const SEASON='3';
-const TOPS={};                                                     // the fifteen best results of each list, one per name, as last read
+const TOPS={};                                                     // per list {all, week}: the five best, one per name, as last read
 let finishing=false, boardNote='', boardHard=false;
 const topOf=hard=>TOPS[hard?'h':'n'];
+const DAY=864e5, clockNow=()=>Date.now()+36e5;                     // everybody's week changes at the same moment, Monday 00:00 in Belgrade (winter time)
+function weekNo(ms=clockNow()){                                    // year and week, for example 2701; weeks run from Monday to Sunday
+  const d=new Date(ms),day=(d.getUTCDay()+6)%7,th=new Date(Math.floor(ms/DAY)*DAY+(3-day)*DAY),y=th.getUTCFullYear();
+  return String(y%100).padStart(2,'0')+String(1+Math.floor((th-Date.UTC(y,0,1))/DAY/7)).padStart(2,'0');
+}
+const FIRST_WEEK='2653';                                           // results from before the weekly list carry no week; they were all made in this one
+const weekOf=id=>{const w=id.slice(2,6);return /^(2[6-9]|3\d)(0[1-9]|[1-4]\d|5[0-3])$/.test(w)?w:FIRST_WEEK};
+const daysLeft=()=>7-(new Date(clockNow()).getUTCDay()+6)%7;
 function loadTop(hard){
-  return dbCall('scores.json?orderBy=%22%24key%22&startAt=%22'+(hard?'h':'n')+SEASON+'%22&endAt=%22'+(hard?'h':'n')+SEASON+'~%22').then(d=>{
-    const all=Object.entries(d||{}).filter(e=>e[0].startsWith((hard?'h':'n')+SEASON)&&e[1]&&typeof e[1].s==='number'&&typeof e[1].n==='string').map(([id,v])=>({id,n:cleanName(v.n).trim()||'?',s:v.s,w:v.w===true})).sort((a,b)=>b.s-a.s);
-    const seen=new Set();return TOPS[hard?'h':'n']=all.filter(e=>!seen.has(e.n)&&seen.add(e.n)).slice(0,TOP_N);
+  const k=(hard?'h':'n')+SEASON;
+  return dbCall('scores.json?orderBy=%22%24key%22&startAt=%22'+k+'%22&endAt=%22'+k+'~%22').then(d=>{
+    const all=Object.entries(d||{}).filter(e=>e[0].startsWith(k)&&e[1]&&typeof e[1].s==='number'&&typeof e[1].n==='string').map(([id,v])=>({id,n:cleanName(v.n).trim()||'?',s:v.s,w:v.w===true})).sort((a,b)=>b.s-a.s);
+    const best=l=>{const seen=new Set();return l.filter(e=>!seen.has(e.n)&&seen.add(e.n)).slice(0,TOP_N)},now=weekNo();
+    return TOPS[hard?'h':'n']={all:best(all),week:best(all.filter(e=>weekOf(e.id)===now))};
   });
 }
-const inTop=(s,t)=>t.length<TOP_N||s>t[TOP_N-1].s;
+const inTop=(s,t)=>t.length<TOP_N||s>t[TOP_N-1].s;                 // who is among the best of all time is among the best of the week too
 const canScore=()=>DB_ON&&G&&!G.sent&&score()>=500;
 // every way out of a game goes through here: a result in the top fifteen gets a name first, then on to whatever was asked for
 function finish(next){
@@ -832,21 +845,21 @@ function finish(next){
   // a result that does not go on the list says why, instead of silently disappearing
   const no=why=>{G.asked=true;myEntry=null;boardNote=T('Tvoj rezultat: ','Your score: ')+nice(score())+'. '+why;openBoard(next,G.hard)};
   if(!canScore())return no(T('Za listu treba bar 500 poena.','You need at least 500 points for the list.'));
-  const from=state,go=()=>{finishing=false;if(state!==from)return;const t=topOf(G.hard);if(!t||inTop(score(),t))askName(next);else no(T('Nije ušao u top 15. Probaj opet!','Not in the top 15. Try again!'))};
+  const from=state,go=()=>{finishing=false;if(state!==from)return;const t=topOf(G.hard);if(!t||inTop(score(),t.week))askName(next);else no(T('Nije ušao u top 5 ove nedelje. Probaj opet!','Not in the top 5 of this week. Try again!'))};
   finishing=true;Promise.race([loadTop(G.hard),new Promise(r=>setTimeout(r,2500))]).then(go,go);      // no internet: use what was read before, never keep a child waiting
 }
 function askName(next){
   G.asked=true;                                                  // once per game
   const won=G.bossI>=DESIGN.bosses.length;
-  overNext=next;myEntry={hard:!!G.hard,id:(G.hard?'h':'n')+SEASON+[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(16).padStart(2,'0')).join(''),s:score(),w:won};
+  overNext=next;myEntry={hard:!!G.hard,id:(G.hard?'h':'n')+SEASON+weekNo()+[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join(''),s:score(),w:won};
   show('over');$('overTitle').textContent=(won?T('🏆 Pobeda! ','🏆 Victory! '):G.hp<=0?T('😴 Kraj igre! ','😴 Game over! '):'')+T('Rezultat: ','Score: ')+nice(myEntry.s);
-  $('overInfo').textContent=(topOf(G.hard)?T('Ušao si u ','You made the ')+(G.hard?'hardcore ':'')+'top 15! ':'')+(window.IS_TV?T('Upiši ime slovima ispod.','Enter your name with the letters below.'):T('Dodirni polje i ukucaj ime, ili koristi slova ispod.','Tap the box and type your name, or use the letters below.'))+T(' Svi ga vide.',' Everyone can see it.');nameNow='';$('overName').value='';focusI=0;paintFocus();
+  $('overInfo').textContent=(topOf(G.hard)?T('Ušao si u ','You made the ')+(G.hard?'hardcore ':'')+'top 5 '+(inTop(score(),topOf(G.hard).all)?T('svih vremena! ','of all time! '):T('ove nedelje! ','of this week! ')):'')+(window.IS_TV?T('Upiši ime slovima ispod.','Enter your name with the letters below.'):T('Dodirni polje i ukucaj ime, ili koristi slova ispod.','Tap the box and type your name, or use the letters below.'))+T(' Svi ga vide.',' Everyone can see it.');nameNow='';$('overName').value='';focusI=0;paintFocus();
 }
 $('overSkip').onclick=()=>{if(overBusy)return;const f=overNext;overNext=null;f&&f()};
 $('overSave').onclick=()=>{
   if(overBusy||!myEntry)return;
   const n=nameNow.trim();if(!n){$('overInfo').textContent=T('Prvo upiši ime.','Enter a name first.');return}
-  const old=(topOf(myEntry.hard)||[]).find(e=>e.n===n);if(old&&old.s>=myEntry.s){$('overInfo').textContent=n+T(' već ima bolji rezultat: ',' already has a better score: ')+nice(old.s)+T('. Upiši drugo ime ili preskoči.','. Enter another name or skip.');return}
+  const old=((topOf(myEntry.hard)||{}).week||[]).find(e=>e.n===n);if(old&&old.s>=myEntry.s){$('overInfo').textContent=n+T(' ove nedelje već ima bolji rezultat: ',' already has a better score this week: ')+nice(old.s)+T('. Upiši drugo ime ili preskoči.','. Enter another name or skip.');return}
   $('overName').blur();$('overName').value=n;
   overBusy=true;$('overInfo').textContent=T('Čuvam…','Saving…');
   const path='scores/'+myEntry.id+'.json',ok=()=>{overBusy=false;if(G)G.sent=true;const f=overNext;overNext=null;openBoard(f,myEntry.hard)};
@@ -861,10 +874,14 @@ function openBoard(next,hard){
   const mine=boardHard;
   loadTop(mine).then(top=>{
     if(mine!==boardHard)return;                                  // the other list was opened meanwhile
-    $('boardList').textContent='';
-    top.forEach((e,i)=>{const r=document.createElement('div'),a=document.createElement('b'),n=document.createElement('span'),s=document.createElement('b');
-      a.textContent=['🥇','🥈','🥉'][i]||i+1+'.';n.textContent=e.n+(e.w?' 👑':'');s.textContent=nice(e.s);if(myEntry&&myEntry.hard===mine&&e.n===nameNow.trim())r.className='me';r.append(a,n,s);$('boardList').appendChild(r)});
-    $('boardInfo').textContent=note||(top.length?(mine?T('1 srce · duplo jači bosovi · duplo skuplje moći','1 heart · bosses twice as tough · powers cost double'):T('Dino 10 · boss 1.000','Dino 10 · boss 1,000'))+(top.some(e=>e.w)?T(' · 👑 pobedio T-Reksa',' · 👑 beat the T-Rex'):''):T('Još nema rezultata. Budi prvi!','No scores yet. Be the first!'));
+      $('boardList').textContent='';
+    const part=(title,l)=>{const c=document.createElement('div'),h=document.createElement('h3');c.className='lst';h.textContent=title;c.appendChild(h);
+      for(let i=0;i<TOP_N;i++){const e=l[i],r=document.createElement('div'),a=document.createElement('b'),n=document.createElement('span'),s=document.createElement('b');r.className='row1';
+        a.textContent=['🥇','🥈','🥉'][i]||i+1+'.';n.textContent=e?e.n+(e.w?' 👑':''):'—';s.textContent=e?nice(e.s):'';if(!e)r.classList.add('none');else if(myEntry&&myEntry.hard===mine&&e.id===myEntry.id)r.classList.add('me');r.append(a,n,s);c.appendChild(r)}
+      $('boardList').appendChild(c)};
+    part(T('📅 Ove nedelje','📅 This week'),top.week);part(T('🏆 Svih vremena','🏆 All time'),top.all);
+    const d=daysLeft(),left=d===1?T('Nedeljna lista kreće iz početka sutra','The weekly list starts over tomorrow'):T('Nedeljna lista kreće iz početka za '+d+' dana','The weekly list starts over in '+d+' days');
+    $('boardInfo').textContent=note||left+(top.all.some(e=>e.w)?T(' · 👑 pobedio T-Reksa',' · 👑 beat the T-Rex'):'');
   }).catch(()=>{if(mine===boardHard)$('boardInfo').textContent=(note?note+' ':'')+T('Rang lista trenutno nije dostupna.','The high score list is not available right now.')});
 }
 $('boardBtn').onclick=()=>{if(!DB_ON)return elsewhere();myEntry=null;openBoard()};

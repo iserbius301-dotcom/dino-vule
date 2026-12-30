@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.39",
+      "name": "Nedeljna rang lista",
+      "date": "2026-12-30",
+      "file": "v4.39.html",
+      "size": 21904855,
+      "notes": "Top 5 ove nedelje i top 5 svih vremena",
+      "name_en": "Weekly high scores",
+      "notes_en": "Top 5 of the week and top 5 of all time"
+    },
+    {
       "id": "4.38",
       "name": "Spasi bebu",
       "date": "2026-12-30",
@@ -387,5 +397,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.38"
+  "latest": "4.39"
 }
