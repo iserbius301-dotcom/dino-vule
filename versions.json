@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.38",
+      "name": "Spasi bebu",
+      "date": "2026-12-30",
+      "file": "v4.38.html",
+      "size": 21902835,
+      "notes": "Nov događaj: odvedi izgubljenu bebu dinosaurusa do mame",
+      "name_en": "Save the baby",
+      "notes_en": "New event: take the lost baby dinosaur to its mother"
+    },
+    {
       "id": "4.37",
       "name": "Zlatni dinosaurus",
       "date": "2026-12-30",
@@ -377,5 +387,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.37"
+  "latest": "4.38"
 }
