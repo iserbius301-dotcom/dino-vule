@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.41",
+      "name": "Dnevna lista",
+      "date": "2026-12-30",
+      "file": "v4.41.html",
+      "size": 26479391,
+      "notes": "Dnevni top 5, i sve liste kreću od nule",
+      "name_en": "Daily high scores",
+      "notes_en": "A daily top 5, and all lists start from zero"
+    },
+    {
       "id": "4.40",
       "name": "Evolucije",
       "date": "2026-12-30",
@@ -407,5 +417,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.40"
+  "latest": "4.41"
 }
