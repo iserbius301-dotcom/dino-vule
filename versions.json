@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.44",
+      "name": "Deset novih bosova",
+      "date": "2026-12-31",
+      "file": "v4.44.html",
+      "size": 28192716,
+      "notes": "Deset bosova u partiji, nasumičnim redom, T-Reks poslednji",
+      "name_en": "Ten new bosses",
+      "notes_en": "Ten bosses in every game, in random order, the T-Rex last"
+    },
+    {
       "id": "4.43",
       "name": "Brža i manja igra",
       "date": "2026-12-31",
@@ -221,5 +231,5 @@
       "notes": "Podloga se nastavlja ispod i iza kamene ograde"
     }
   ],
-  "latest": "4.43"
+  "latest": "4.44"
 }
