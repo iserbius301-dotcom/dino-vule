@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.42",
+      "name": "Lakši Zlatni dino",
+      "date": "2026-12-31",
+      "file": "v4.42.html",
+      "size": 26479762,
+      "notes": "Zlatni dinosaurus je sporiji i pada posle manje pogodaka",
+      "name_en": "Easier golden dinosaur",
+      "notes_en": "He is slower and falls after fewer hits"
+    },
+    {
       "id": "4.41",
       "name": "Dnevna lista",
       "date": "2026-12-30",
@@ -417,5 +427,5 @@
       "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.41"
+  "latest": "4.42"
 }
