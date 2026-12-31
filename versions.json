@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.45",
+      "name": "Portreti bosova",
+      "date": "2026-12-31",
+      "file": "v4.45.html",
+      "size": 28220651,
+      "notes": "Prvih šest bosova ima svoje portrete",
+      "name_en": "Boss portraits",
+      "notes_en": "Portraits for the six first bosses"
+    },
+    {
       "id": "4.44",
       "name": "Deset novih bosova",
       "date": "2026-12-31",
@@ -231,5 +241,5 @@
       "notes": "Podloga se nastavlja ispod i iza kamene ograde"
     }
   ],
-  "latest": "4.44"
+  "latest": "4.45"
 }
