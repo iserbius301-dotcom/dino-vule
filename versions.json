@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.46",
+      "name": "Balans",
+      "date": "2026-12-31",
+      "file": "v4.46.html",
+      "size": 27558650,
+      "notes": "Izbačene slabe moći, jače patike, zub i fosil, red tvojih moći",
+      "name_en": "Balance",
+      "notes_en": "Weak powers removed, stronger shoes, tooth and fossil, a row of your powers"
+    },
+    {
       "id": "4.45",
       "name": "Portreti bosova",
       "date": "2026-12-31",
@@ -241,5 +251,5 @@
       "notes": "Podloga se nastavlja ispod i iza kamene ograde"
     }
   ],
-  "latest": "4.45"
+  "latest": "4.46"
 }
