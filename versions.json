@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.43",
+      "name": "Brža i manja igra",
+      "date": "2026-12-31",
+      "file": "v4.43.html",
+      "size": 15822023,
+      "notes": "Oko 40% manja, sa manje seckanja",
+      "name_en": "Faster and smaller",
+      "notes_en": "About 40% smaller, less stutter"
+    },
+    {
       "id": "4.42",
       "name": "Lakši Zlatni dino",
       "date": "2026-12-31",
@@ -209,223 +219,7 @@
       "file": "v4.21.html",
       "size": 12519146,
       "notes": "Podloga se nastavlja ispod i iza kamene ograde"
-    },
-    {
-      "id": "4.20",
-      "name": "Patch notes po kategorijama",
-      "date": "2026-12-28",
-      "file": "v4.20.html",
-      "size": 12519721,
-      "notes": "Sve novo od 4.0 u jednom tekstu, po kategorijama"
-    },
-    {
-      "id": "4.19",
-      "name": "Hardcore režim i lista",
-      "date": "2026-12-28",
-      "file": "v4.19.html",
-      "size": 12521921,
-      "notes": "Hardcore: duplo jači bosovi, duplo skuplje moći, posebna lista"
-    },
-    {
-      "id": "4.18",
-      "name": "Novi meni i težak režim",
-      "date": "2026-12-28",
-      "file": "v4.18.html",
-      "size": 12520504,
-      "notes": "Nova dugmad i težak režim sa jednim srcem"
-    },
-    {
-      "id": "4.17",
-      "name": "Kraj igre",
-      "date": "2026-12-28",
-      "file": "v4.17.html",
-      "size": 12299355,
-      "notes": "Kad nestanu srca igra je gotova; bez test dugmadi"
-    },
-    {
-      "id": "4.16",
-      "name": "Top 15 i kucanje imena",
-      "date": "2026-12-28",
-      "file": "v4.16.html",
-      "size": 12299520,
-      "notes": "Rang lista top 15, ime se kuca tastaturom"
-    },
-    {
-      "id": "4.15",
-      "name": "Jasnija rang lista",
-      "date": "2026-12-28",
-      "file": "v4.15.html",
-      "size": 12297879,
-      "notes": "Završi igru iz dremke; igra kaže zašto rezultat nije upisan"
-    },
-    {
-      "id": "4.14",
-      "name": "Ime samo za top 10",
-      "date": "2026-12-28",
-      "file": "v4.14.html",
-      "size": 12296839,
-      "notes": "Ime se upisuje samo ako je rezultat u top 10"
-    },
-    {
-      "id": "4.13",
-      "name": "Rang lista",
-      "date": "2026-12-28",
-      "file": "v4.13.html",
-      "size": 12295885,
-      "notes": "Rang lista sa imenima i ocene od 1 do 5"
-    },
-    {
-      "id": "4.12",
-      "name": "Ocene igre",
-      "date": "2026-12-28",
-      "file": "v4.12.html",
-      "size": 12287925,
-      "notes": "Oceni igru zvezdicama i vidi broj igrača (treba APK 4.12)"
-    },
-    {
-      "id": "4.11",
-      "name": "Dino jaje i novi dijamanti",
-      "date": "2026-12-28",
-      "file": "v4.11.html",
-      "size": 12282284,
-      "notes": "Novi događaj Dino jaje i dijamanti u tri boje"
-    },
-    {
-      "id": "4.10",
-      "name": "Stampedo",
-      "date": "2026-12-28",
-      "file": "v4.10.html",
-      "size": 11872818,
-      "notes": "Prvi nasumični događaj: Stampedo Centrosaurusa"
-    },
-    {
-      "id": "4.09",
-      "name": "Novi šiljak i Korgijev napad",
-      "date": "2026-12-28",
-      "file": "v4.09.html",
-      "size": 11700671,
-      "notes": "Nova slika šiljka prvog bosa i nova animacija Korgijevog napada"
-    },
-    {
-      "id": "4.08",
-      "name": "Kraći domet bacanja",
-      "date": "2026-12-28",
-      "file": "v4.08.html",
-      "size": 11705449,
-      "notes": "Vule baca na upola manji domet, igračka staje na prvom pogođenom dinosaurusu"
-    },
-    {
-      "id": "4.07",
-      "name": "Dino counter",
-      "date": "2026-12-28",
-      "file": "v4.07.html",
-      "size": 11705026,
-      "notes": "Counter of beaten dinosaurs in the bottom-left corner"
-    },
-    {
-      "id": "4.06",
-      "name": "Corgi throws a bouncing frisbee",
-      "date": "2026-12-28",
-      "file": "v4.06.html",
-      "size": 11704290,
-      "notes": "New corgi animations, ranged frisbee that chains to more dinos, +2 targets per upgrade"
-    },
-    {
-      "id": "4.05",
-      "name": "Corgi helper",
-      "date": "2026-12-28",
-      "file": "v4.05.html",
-      "size": 11612291,
-      "notes": "Corgi helper replaces the dino buddy, with idle, walk and attack animations"
-    },
-    {
-      "id": "4.04",
-      "name": "Serbian translation",
-      "date": "2026-12-28",
-      "file": "v4.04.html",
-      "size": 11312960,
-      "notes": "All in-game text translated to Serbian"
-    },
-    {
-      "id": "4.03",
-      "name": "New spike art",
-      "date": "2026-12-28",
-      "file": "v4.03.html",
-      "size": 11312571,
-      "notes": "Bone spike picture for the first boss"
-    },
-    {
-      "id": "4.02",
-      "name": "Safer downloads on phones",
-      "date": "2026-12-28",
-      "file": "v4.02.html",
-      "size": 11295340,
-      "notes": "Downloads stream to a file (no out-of-memory on weak phones), app asks for more memory"
-    },
-    {
-      "id": "4.01",
-      "name": "Phone touch abilities fix",
-      "date": "2026-12-28",
-      "file": "v4.01.html",
-      "size": 11295128,
-      "notes": "Ability buttons work by touch on Android phones"
-    },
-    {
-      "id": "4.0",
-      "name": "Sound button on main screen",
-      "date": "2026-12-27",
-      "file": "v4.0.html",
-      "size": 11294671,
-      "notes": "Sound on/off button on the main screen, remembers the choice"
-    },
-    {
-      "id": "3.9",
-      "name": "Wall not stretched",
-      "date": "2026-12-27",
-      "file": "v3.9.html",
-      "size": 11293973,
-      "notes": "Wall pieces laid one after another at natural proportions"
-    },
-    {
-      "id": "3.8",
-      "name": "Wall as one picture",
-      "date": "2026-12-27",
-      "file": "v3.8.html",
-      "size": 11293329,
-      "notes": "Fence is one stretched picture, no repeating"
-    },
-    {
-      "id": "3.7",
-      "name": "Stone fence, loading screen, main menu button",
-      "date": "2026-12-27",
-      "file": "v3.7.html",
-      "size": 11171566,
-      "notes": "Wall picture fence, loading bar, main menu button, less lag"
-    },
-    {
-      "id": "3.6",
-      "name": "Arena, wall and less lag",
-      "date": "2026-12-27",
-      "file": "v3.6.html",
-      "size": 10995921,
-      "notes": "5x5 arena with a stone wall, faster drawing, patch notes history"
-    },
-    {
-      "id": "3.5",
-      "name": "Patch notes",
-      "date": "2026-12-26",
-      "file": "v3.5.html",
-      "size": 10988959,
-      "notes": "Patch notes on the main menu"
-    },
-    {
-      "id": "3.4",
-      "name": "Versions menu",
-      "date": "2026-12-26",
-      "file": "v3.4.html",
-      "size": 10987993,
-      "notes": "Super Nova, new wave art"
     }
   ],
-  "latest": "4.42"
+  "latest": "4.43"
 }

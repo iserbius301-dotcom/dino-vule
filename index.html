@@ -265,6 +265,19 @@ const EVO_TIER=3, EVO_MAX=2, NOT_HARD=['heart','bubble','lolly'];     // NOT_HAR
 const evo=id=>!!G&&G.evo.includes(id);
 const powerPool=()=>POWERS.filter(p=>P(p.id)<p.max&&!(G.hard&&NOT_HARD.includes(p.id)));
 const ASSET_IMGS=[];const mkImg=()=>{const i=new Image();ASSET_IMGS.push(i);return i};
+// Every picture strip is shrunk once, while loading, to the size it really has on this screen (FITS: the largest size it is ever drawn at,
+// measured). Small bitmaps stay decoded; big strips were thrown out of memory and decoded again in the middle of a fight, which felt like lag.
+const FITS={"boss.anky.attack": 0.588, "boss.anky.death": 0.588, "boss.anky.roll": 0.75, "boss.anky.walk": 0.588, "boss.boss.attack": 0.588, "boss.boss.walk": 0.588, "boss.brachio.attack": 0.588, "boss.brachio.death": 0.588, "boss.brachio.walk": 0.588, "boss.horns.attack": 0.588, "boss.horns.death": 0.588, "boss.horns.gallop": 0.693, "boss.horns.walk": 0.588, "boss.queen.attack": 0.588, "boss.queen.death": 0.845, "boss.queen.fly": 0.877, "boss.queen.walk": 0.588, "boss.stego.attack": 0.588, "boss.stego.death": 0.588, "boss.stego.walk": 0.588, "corgi.attack": 0.52, "corgi.idle": 0.52, "corgi.walk": 0.52, "dino.allo.death": 0.444, "dino.allo.walk": 0.444, "dino.ankylo.death": 0.447, "dino.ankylo.walk": 0.447, "dino.carno.death": 0.68, "dino.carno.walk": 0.68, "dino.compy.death": 0.42, "dino.compy.walk": 0.42, "dino.ovi.death": 0.602, "dino.ovi.walk": 0.602, "dino.pachy.death": 0.602, "dino.pachy.walk": 0.602, "dino.raptor.death": 0.408, "dino.raptor.walk": 0.408, "dino.spino.death": 0.68, "dino.spino.walk": 0.68, "dino.steg.death": 0.683, "dino.steg.walk": 0.683, "dino.styra.death": 0.68, "dino.styra.walk": 0.68, "dino.theri.death": 0.576, "dino.theri.walk": 0.576, "egg.burst": 0.625, "egg.crack1": 0.625, "egg.crack2": 0.625, "egg.whole": 0.625, "ev.box": 0.81, "ev.boxhit": 0.81, "ev.boxopen": 0.825, "ev.crater": 0.625, "ev.fall": 0.9, "ev.hit": 1, "ev.sh0": 1.2, "ev.sh1": 1.2, "fx.b_cry": 0.754, "fx.b_found": 0.754, "fx.b_hit": 0.754, "fx.b_idle": 0.754, "fx.b_lost": 0.754, "fx.b_marker": 0.764, "fx.b_mother_call": 0.752, "fx.b_mother_wait": 0.752, "fx.b_run": 0.754, "fx.b_walk": 0.754, "fx.bat": 0.487, "fx.bi_event": 0.436, "fx.bi_heart_empty": 0.5, "fx.bi_heart_full": 0.5, "fx.bi_timer": 0.5, "fx.boom": 0.938, "fx.g_bonus25": 1.15, "fx.g_defeat": 0.718, "fx.g_escape": 0.718, "fx.g_hit": 0.718, "fx.g_run": 0.718, "fx.g_spawn": 0.718, "fx.i_diamond": 0.341, "fx.i_dust": 0.375, "fx.i_golden_dino": 0.54, "fx.i_sparkle": 0.429, "fx.ice": 0.96, "fx.lane": 1.77, "fx.leaf": 0.58, "fx.rocket": 0.473, "fx.snow": 0.986, "fx.u_balloon": 0.75, "fx.u_balloon_slow_puddle": 1.429, "fx.u_banana_peel": 0.914, "fx.u_banana_slip": 1.2, "fx.u_diamond_fever": 2.611, "fx.u_electric_arc": 1.92, "fx.u_electric_tornado": 1.571, "fx.u_explosive_toys": 1.5, "fx.u_fire_ground_fade": 0.917, "fx.u_fire_shoes": 0.917, "fx.u_fossil": 1.2, "fx.u_gold_magnet": 1.786, "fx.u_ice_age": 1.562, "fx.u_ice_ground": 1.583, "fx.u_ice_wave": 1.667, "fx.u_kite": 3.556, "fx.u_kite_flight": 1, "fx.u_lollipop": 0.944, "fx.u_rocket_barrage": 1.214, "fx.u_rocket_impact": 1.714, "fx.u_rocket_projectile": 0.954, "fx.u_rubber_ball": 0.812, "fx.u_rubber_bounce": 1, "fx.u_sharp_pierce": 1.132, "fx.u_slingshot": 1.127, "fx.u_soap_bubble": 1.2, "fx.u_spiky_pajamas": 2.353, "fx.u_teddy": 1.875, "fx.u_toy_bomb_projectile": 1.031, "fx.u_toy_chaos": 0.932, "fx.u_toy_train": 0.833, "fx.u_train_cargo": 0.833, "fx.u_train_wagon": 0.833, "fx.u_trex_jaw": 1.5, "fx.u_upgrade_unlock": 1.4, "ico.ball": 0.4424, "ico.batt": 0.4424, "ico.clover": 0.4424, "ico.diamond_fever": 0.4424, "ico.double_nova": 0.4424, "ico.electric_tornado": 0.4424, "ico.fire_shoes": 0.4424, "ico.ice": 0.4424, "ico.ice_age": 0.4424, "ico.ice_wave": 0.4424, "ico.kite": 0.4424, "ico.rocket_barrage": 0.4424, "ico.toy_chaos": 0.4424, "ico.trex_jaw": 0.4424, "one.centro": 0.844, "one.disc": 0.26, "one.fall": 1.152, "one.gem": 0.778, "one.rock": 0.65, "one.skull": 0.114, "one.spike": 0.219, "one.wall": 0.635, "toy.0": 0.331, "toy.1": 0.331, "toy.2": 0.331, "v.cast": 0.451, "v.idle": 0.42, "v.run": 0.433, "v.throw": 0.433, "v.wave": 2.89, "v.walk": 0.433, "v.ability": 0.451, "v.nova": 0.56, "v.novaring": 3, "ico.coco": 0.4424, "ico.fast": 0.4424, "ico.leaf": 0.4424, "ico.buddy": 0.4424, "ico.wave": 0.4424, "ico.roar": 0.4424, "ico.shoes": 0.4424, "ico.magnet": 0.4424, "ico.rocket": 0.4424, "ico.heart": 0.4424, "ico.tooth": 0.4424, "ico.hunter": 0.4424, "ico.boom": 0.4424, "ico.expl": 0.4424, "ico.pierce": 0.4424, "ico.zap": 0.4424, "ico.water": 0.4424, "ico.train": 0.4424, "ico.teddy": 0.4424, "ico.sling": 0.4424, "ico.bubble": 0.4424, "ico.banana": 0.4424, "ico.spiky": 0.4424, "ico.lolly": 0.4424, "ico.gmag": 0.4424, "ico.glow": 0.4424, "ico.pack": 0.4424, "ico.dice": 0.4424, "ico.fossil": 0.4424, "fx.b_scared": 0.754, "fx.b_happy": 0.754, "fx.b_reunion": 0.754, "fx.u_boomerang": 0.825, "fx.u_sharp_teeth": 0.933, "fx.u_glowing_shoes": 0.8, "fx.u_lollipop_heal": 1.667, "fx.u_backpack": 1.182};
+function dI(i,a,b,c,d,...o){                                        // drawImage that knows about the small copies
+  const q=i._b;if(!q){if(o.length)ctx.drawImage(i,a,b,c,d,...o);else if(c==null)ctx.drawImage(i,a,b);else ctx.drawImage(i,a,b,c,d);return}
+  if(o.length)ctx.drawImage(q,a*i._qx,b*i._qy,c*i._qx,d*i._qy,o[0],o[1],o[2],o[3]);else ctx.drawImage(q,a,b,c,d);
+}
+function fitImg(i){                                                // makes the small copy; the frames keep whole-pixel widths
+  const f=i._f;if(!f||!window.createImageBitmap)return null;
+  const w=i.naturalWidth,h=i.naturalHeight,n=i._n||1,sc=Math.min(1.25,Math.max(.6,(window.IS_TV?Math.min(innerWidth,innerHeight):Math.min(screen.width,screen.height)||innerHeight)/580))*DPR/RS,q=Math.min(1,f*sc*1.04);
+  const fw=Math.max(1,Math.round(w/n*q)),W2=fw*n,H2=Math.max(1,Math.round(h*q));
+  return createImageBitmap(i,0,0,w,h,q<.9?{resizeWidth:W2,resizeHeight:H2,resizeQuality:'high'}:{}).then(b=>{i._qx=b.width/w;i._qy=b.height/h;i._b=b;i._fit?.()});
+}
 // Vuk's animations: idle, walk, run, throw and ability (the roar). All face right.
 const ART_FILES = __D.art;
 const $ = id => document.getElementById(id);
@@ -317,10 +330,12 @@ const ART = {
   gem: pixelArt(12,14,p=>{p.tri(6,1,11,6,1,6,'#8ff6ff');p.tri(1,6,11,6,6,13,'#23bde0');p.box(4,4,2,2,'#fff')}),
 };
 
-function whiten(src){
-  const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');
-  x.drawImage(src,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(255,255,255,.75)';x.fillRect(0,0,c.width,c.height);return c;
+function tint(src,col){                                             // a coloured copy of a strip, as small as the strip itself
+  const b=src._b||src,c=document.createElement('canvas');c.width=b.width;c.height=b.height;const x=c.getContext('2d',{willReadFrequently:true});
+  x.drawImage(b,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);
+  c._b=c;c._qx=c.width/src.width;c._qy=c.height/src.height;return c;
 }
+const whiten=src=>tint(src,'rgba(255,255,255,.75)');
 
 // ---------- the three regular dinos: a walk strip and a falling strip each ----------
 const DINO_FILES = __D.dinos;
@@ -329,7 +344,7 @@ for(const [k,d] of Object.entries(DINO_FILES)){
   DINO[k]={s:d.s,feet:d.feet};
   for(const kind of['walk','death']){
     const img=mkImg(), strip={img,n:d[kind].n,white:null};
-    if(kind==='walk')img.onload=()=>strip.white=whiten(img);   // for the hit flash
+    if(kind==='walk')img._fit=()=>strip.white=whiten(img);   // for the hit flash
     img.src=d[kind].src; DINO[k][kind]=strip;
   }
 }
@@ -337,7 +352,7 @@ function drawDino(type,kind,frame,x,footY,face,scale=1,flash=false){
   const D=DINO[type], A=D[kind]; if(!A.img.complete||!A.img.width)return;
   const fw=A.img.width/A.n, h=A.img.height, s=D.s*scale;
   ctx.save();ctx.translate(x,footY);ctx.scale(face,1);ctx.imageSmoothingEnabled=true;
-  ctx.drawImage(flash&&A.white||A.img,(frame%A.n)*fw,0,fw,h,-fw*s/2,-D.feet*s,fw*s,h*s);
+  dI(flash&&A.white||A.img,(frame%A.n)*fw,0,fw,h,-fw*s/2,-D.feet*s,fw*s,h*s);
   ctx.restore();ctx.imageSmoothingEnabled=false;
 }
 
@@ -346,7 +361,7 @@ const BOSS_FILES = __D.boss;
 const BOSS = {};
 function loadStrip(d,flash){
   const img=mkImg(), strip={...d,img,white:null};
-  if(flash)img.onload=()=>strip.white=whiten(img);
+  if(flash)img._fit=()=>strip.white=whiten(img);
   img.src=d.src; return strip;
 }
 for(const [k,d] of Object.entries(BOSS_FILES))if(k!=='rock'){
@@ -355,14 +370,13 @@ for(const [k,d] of Object.entries(BOSS_FILES))if(k!=='rock'){
 }
 const ROCK=loadStrip(BOSS_FILES.rock);
 function redOf(A){                                                 // the angry red copy, made the first time it is needed
-  if(A.red)return A.red;const c=document.createElement('canvas');c.width=A.img.width;c.height=A.img.height;const x=c.getContext('2d');
-  x.drawImage(A.img,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(255,30,0,.34)';x.fillRect(0,0,c.width,c.height);return A.red=c;
+  return A.red||(A.red=tint(A.img,'rgba(255,30,0,.34)'));
 }
 function drawBoss(kind,act,frame,x,footY,face,flash=false,rage=false){
   const A=BOSS[kind][act]; if(!A.img.complete||!A.img.width)return;
   const fw=A.img.width/A.n, h=A.img.height, s=A.s;
   ctx.save();ctx.translate(x,footY);ctx.scale(face,1);ctx.imageSmoothingEnabled=true;
-  ctx.drawImage(flash&&A.white||(rage?redOf(A):A.img),Math.max(0,Math.min(A.n-1,frame))*fw,0,fw,h,-A.ax*s,-A.feet*s,fw*s,h*s);
+  dI(flash&&A.white||(rage?redOf(A):A.img),Math.max(0,Math.min(A.n-1,frame))*fw,0,fw,h,-A.ax*s,-A.feet*s,fw*s,h*s);
   ctx.restore();ctx.imageSmoothingEnabled=false;
 }
 // the rolling rock, turned to face the way it is flying
@@ -370,14 +384,14 @@ function drawRock(x,y,angle,t,size=62){
   if(!ROCK.img.complete||!ROCK.img.width)return;
   const fw=ROCK.img.width/ROCK.n, h=ROCK.img.height, s=size/ROCK.body;
   ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.imageSmoothingEnabled=true;
-  ctx.drawImage(ROCK.img,(3+(t*12|0)%5)*fw,0,fw,h,-ROCK.cx*s,-ROCK.cy*s,fw*s,h*s);
+  dI(ROCK.img,(3+(t*12|0)%5)*fw,0,fw,h,-ROCK.cx*s,-ROCK.cy*s,fw*s,h*s);
   ctx.restore();ctx.imageSmoothingEnabled=false;
 }
 // small picture for the progress bar and the off-screen pointer, at most `size` wide or tall
 function bossIcon(kind,cx,cy,size){
   const A=BOSS[kind].walk; if(!A.img.complete||!A.img.width)return;
   const fw=A.img.width/A.n, h=A.img.height, s=size/Math.max(fw,h);
-  ctx.imageSmoothingEnabled=true;ctx.drawImage(A.img,0,0,fw,h,cx-fw*s/2,cy-h*s/2,fw*s,h*s);
+  ctx.imageSmoothingEnabled=true;dI(A.img,0,0,fw,h,cx-fw*s/2,cy-h*s/2,fw*s,h*s);
 }
 
 // ---------- the toys he throws: a random one every time ----------
@@ -392,7 +406,7 @@ function drawToy(shot){
   if(T.kind==='brick'){           // flies with its swoosh trailing behind, studs always up
     ctx.rotate(Math.atan2(shot.vy,shot.vx));ctx.scale(1,shot.vx<0?-1:1);ctx.rotate(.36);
   }else ctx.rotate((1.3-shot.life)*(T.kind==='ball'?14:8)*(shot.vx<0?-1:1));   // ball and plush tumble
-  ctx.drawImage(T.img,-T.cx*k,-T.cy*k,T.img.width*k,T.img.height*k);
+  dI(T.img,-T.cx*k,-T.cy*k,T.img.width*k,T.img.height*k);
   ctx.restore();ctx.imageSmoothingEnabled=false;
 }
 
@@ -543,7 +557,7 @@ function drawCorgi(kind,frame,x,footY,face,scale=1){
   const A=CORGI[kind];if(!A.img.complete||!A.img.width)return;
   const fw=A.img.width/A.n,h=A.img.height,k=CORGI.s*scale;
   ctx.save();ctx.translate(x,footY);ctx.scale(face,1);ctx.imageSmoothingEnabled=true;
-  ctx.drawImage(A.img,(frame%A.n)*fw,0,fw,h,-A.cx*k,-A.feet*k,fw*k,h*k);
+  dI(A.img,(frame%A.n)*fw,0,fw,h,-A.cx*k,-A.feet*k,fw*k,h*k);
   ctx.restore();ctx.imageSmoothingEnabled=false;
 }
 // the grass tile is shrunk once to the size it has on this screen, so each frame only copies it (much cheaper than shrinking it every frame)
@@ -575,17 +589,17 @@ function drawWalls(g,vw,vh){
   ctx.imageSmoothingEnabled=true;
   const tw=WALL_T*SCENE.wallW/SCENE.wallH, step=tw-8;               // length of one piece at its natural proportions
   const row=(from,to,a,b,put)=>{for(let p=from;;p+=step){const last=p+tw>=to,q=last?to-tw:p;if(q<b&&q+tw>a)put(q);if(last)break}};
-  for(const x of [-AX-WALL_T,AX])if(x<R&&x+WALL_T>L)row(-AY-20,AY+20,T,B,q=>ctx.drawImage(WALL_RV,x,q,WALL_T,tw));
-  for(const y of [-AY-WALL_T,AY])if(y<B&&y+WALL_T>T)row(-AX-WALL_T,AX+WALL_T,L,R,q=>ctx.drawImage(WALL_IMG,q,y,tw,WALL_T));
+  for(const x of [-AX-WALL_T,AX])if(x<R&&x+WALL_T>L)row(-AY-20,AY+20,T,B,q=>dI(WALL_RV,x,q,WALL_T,tw));
+  for(const y of [-AY-WALL_T,AY])if(y<B&&y+WALL_T>T)row(-AX-WALL_T,AX+WALL_T,L,R,q=>dI(WALL_IMG,q,y,tw,WALL_T));
 }
 function drawNova(){
   const A=ANIM.novaring;if(!A.img.complete||!A.img.width)return;
   for(const f of G.fx){
     const fi=Math.min(A.n-1,f.t/NOVA_RING|0), side=A.w*f.R/A.half;
     ctx.imageSmoothingEnabled=true;
-    ctx.drawImage(A.img,fi*A.w,0,A.w,A.h,f.x-side/2,f.y-side/2,side,side);
+    dI(A.img,fi*A.w,0,A.w,A.h,f.x-side/2,f.y-side/2,side,side);
     if(!LOWFX()){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.55;
-    ctx.drawImage(A.img,fi*A.w,0,A.w,A.h,f.x-side/2,f.y-side/2,side,side);ctx.restore()}
+    dI(A.img,fi*A.w,0,A.w,A.h,f.x-side/2,f.y-side/2,side,side);ctx.restore()}
     ctx.imageSmoothingEnabled=false;
   }
 }
@@ -636,9 +650,9 @@ function drawBeam(){
   const sx=L/(A.w-A.ox), sy=st.w/A.bodyH, f=beamFrame(b);
   ctx.save();ctx.translate(o.x,o.y);ctx.rotate(b.ang);if(Math.cos(b.ang)<0)ctx.scale(1,-1);
   ctx.imageSmoothingEnabled=true;
-  ctx.drawImage(A.img,f*A.w,0,A.w,A.h,-A.ox*sx,-A.oy*sy,A.w*sx,A.h*sy);
+  dI(A.img,f*A.w,0,A.w,A.h,-A.ox*sx,-A.oy*sy,A.w*sx,A.h*sy);
   if(!LOWFX()){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35;       // a little extra glow
-  ctx.drawImage(A.img,f*A.w,0,A.w,A.h,-A.ox*sx,-A.oy*sy,A.w*sx,A.h*sy)}
+  dI(A.img,f*A.w,0,A.w,A.h,-A.ox*sx,-A.oy*sy,A.w*sx,A.h*sy)}
   ctx.restore();ctx.imageSmoothingEnabled=false;
 }
 
@@ -782,7 +796,7 @@ $('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.42';
+const VERSION='4.43';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 // everything new since 4.0 in one text, by category: a new change is added to its category here (older versions are listed one by one below)
@@ -795,7 +809,7 @@ const NEWS=[
  {c:'🔊 Zvuk',n:['Svaka nova moć i svaka evolucija ima svoj zvuk','Preko 70 novih zvukova: svaki bos i mini bos ima svoj dolazak i pad, a bosovi i zvuk za svaki napad','Svaki događaj ima svoj zvuk: meteori, magla, svetilište, kutija, jaje, stampedo, Swarm i slepi miševi','Novi zvukovi za bacanje, pogodak, dijamante, led, raketu, Mega talas, Super Novu, dugmad, novu moć, pobedu i kraj igre','Što je nešto dalje od Vuleta, to se tiše čuje']},
  {c:'🎨 Izgled',n:['Nove kartice za izbor moći: kamen, lišće i pergament','Svaka moć ima svoju nacrtanu sliku umesto emojija, i na karticama i na dugmadima za Mega talas i Super Novu','Nacrtani efekti umesto starih: list, raketa sa živim plamenom, eksplozija, led oko zaleđenog dinosaurusa i pahulje oko usporenog bosa','Crvena staza pokazuje kuda će bos da se zaleti','Ispod i iza kamene ograde se nastavlja ista podloga kao u areni, umesto tamne pozadine','Dijamanti u tri boje, ljubičasti, zeleni i plavi, sa animacijom; vredniji su veći','Korgi ima animacije za mirovanje, hod i napad','Šiljko, prvi boss, baca nove koštane šiljke','Nova dugmad: žuto IGRAJ, kamena u meniju i zlatna u igri']},
  {c:'🎮 Meni i upravljanje',n:['Igra je na srpskom ili engleskom: jezik se bira na glavnom meniju i igra ga pamti','Ocenjivanje igre je izbačeno','Dugmad u meniju su gore levo i sva su iste veličine','U meniju se džojstikom ide u sva četiri smera','Zvuk se isključuje na glavnom meniju i igra to pamti','Patch notes su od verzije 4.0 jedan tekst, podeljen po kategorijama']},
- {c:'🔧 Aplikacija i ispravke',n:['Nova ikonica aplikacije: Vule jaše T-Reksa (vidi se kad se instalira APK 4.26 ili noviji)','Na Android telefonu dugmad za Mega talas i Super Novu rade na dodir','Preuzimanje novih verzija troši manje memorije, pa ne puca na slabijim telefonima']},
+ {c:'🔧 Aplikacija i ispravke',n:['Igra je oko 40% manja, pa se nova verzija brže preuzima','Manje seckanja: slike se pri učitavanju smanje na veličinu tvog ekrana i troše manje memorije, a senke i natpisi se crtaju brže','Kad igra uspori, ranije sama malo smanji oštrinu slike da bi ostala tečna','Kad na travi ima mnogo dijamanata, novi se spajaju sa najbližim u veće, i nijedan se ne gubi','Verzije do 4.20 su obrisane sa interneta','Nova ikonica aplikacije: Vule jaše T-Reksa (vidi se kad se instalira APK 4.26 ili noviji)','Na Android telefonu dugmad za Mega talas i Super Novu rade na dodir','Preuzimanje novih verzija troši manje memorije, pa ne puca na slabijim telefonima']},
 ];
 const PATCHES=[
  {v:'3.9',n:['Zid se ne razvlači: slika zida se lepi komad do komada u svojoj pravoj proporciji, a poslednji komad se samo preseče']},
@@ -814,7 +828,7 @@ const NEWS_EN=[
  {c:'🔊 Sound',n:['Every new power and every evolution has its own sound','More than 70 new sounds: every boss and mini boss has its own arrival and fall, and bosses a sound for each attack','Every event has its own sound: meteors, fog, shrine, chest, egg, stampede, Swarm and bats','New sounds for throwing, hits, gems, ice, the rocket, Mega Wave, Super Nova, buttons, a new power, winning and the end of a game','The farther something is from Vule, the quieter it sounds']},
  {c:'🎨 Looks',n:['New cards for choosing powers: stone, leaves and parchment','Every power has its own painted picture instead of an emoji, on the cards and on the Mega Wave and Super Nova buttons','Painted effects: leaf, rocket with a living flame, explosion, ice around a frozen dinosaur and snowflakes around a slowed boss','A red lane shows where a boss is about to charge','The same ground continues under and behind the stone fence, instead of a dark background','Gems in three colours, purple, green and blue, with animation; the more valuable ones are bigger','The Corgi has animations for standing, walking and attacking','Spike, the first boss, throws new bone spikes','New buttons: a yellow PLAY, stone ones in the menu and golden ones in the game']},
  {c:'🎮 Menu and controls',n:['The game is in Serbian or English: choose the language in the main menu and the game remembers it','Rating the game has been removed','The menu buttons are at the top left and all the same size','The joystick moves in all four directions in the menu','Sound can be turned off in the main menu and the game remembers it','Since version 4.0 the patch notes are one text, split by category']},
- {c:'🔧 App and fixes',n:['New app icon: Vule riding the T-Rex (you see it after installing APK 4.26 or newer)','On Android phones the Mega Wave and Super Nova buttons work by touch','Downloading new versions uses less memory, so it does not crash on weaker phones']},
+ {c:'🔧 App and fixes',n:['The game is about 40% smaller, so a new version downloads faster','Less stutter: pictures are shrunk to the size of your screen while loading and need less memory, and shadows and texts are drawn faster','When the game slows down it lowers the sharpness a little sooner to stay smooth','When there are many gems on the grass, new ones join the nearest into bigger ones, and none is lost','Versions up to 4.20 were removed from the internet','New app icon: Vule riding the T-Rex (you see it after installing APK 4.26 or newer)','On Android phones the Mega Wave and Super Nova buttons work by touch','Downloading new versions uses less memory, so it does not crash on weaker phones']},
 ];
 const PATCHES_EN={
  '3.9':['The wall is no longer stretched: its picture is laid piece by piece in its true proportions, and only the last piece is cut'],
@@ -1035,10 +1049,10 @@ function stepRockets(dt){
   for(const b of G.booms)b.t+=dt;prune(G.booms,b=>b.t<.6);
   for(const p of G.pops)p.t+=dt;prune(G.pops,p=>p.t<.8);
 }
-const fxFrame=(k,f,x,y,w,h)=>{const A=FX[k];if(!A.img.naturalWidth)return;ctx.imageSmoothingEnabled=true;ctx.drawImage(A.img,f*A.w,0,A.w,A.h,x,y,w,h);ctx.imageSmoothingEnabled=false};
+const fxFrame=(k,f,x,y,w,h)=>{const A=FX[k];if(!A.img.naturalWidth)return;ctx.imageSmoothingEnabled=true;dI(A.img,f*A.w,0,A.w,A.h,x,y,w,h);ctx.imageSmoothingEnabled=false};
 function fxLane(k,x,L,w){                                          // a painted lane from x to x+L: the round ends keep their shape, only the middle stretches
   const A=FX[k],I=A.img,c=24,e=c*w/A.h;if(!I.naturalWidth)return;ctx.imageSmoothingEnabled=true;
-  ctx.drawImage(I,0,0,c,A.h,x,-w/2,e,w);ctx.drawImage(I,c,0,A.w-2*c,A.h,x+e,-w/2,L-2*e,w);ctx.drawImage(I,A.w-c,0,c,A.h,x+L-e,-w/2,e,w);ctx.imageSmoothingEnabled=false;
+  dI(I,0,0,c,A.h,x,-w/2,e,w);dI(I,c,0,A.w-2*c,A.h,x+e,-w/2,L-2*e,w);dI(I,A.w-c,0,c,A.h,x+L-e,-w/2,e,w);ctx.imageSmoothingEnabled=false;
 }
 function drawRockets(vis){
   ctx.imageSmoothingEnabled=true;
@@ -1058,7 +1072,7 @@ function drawWaveBar(){                                            // above his 
 function drawPops(vis){
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
   for(const p of G.pops)if(vis(p.x,p.y)){ctx.globalAlpha=Math.min(1,(.8-p.t)*3);ctx.font='900 34px system-ui';const y=p.y-16-50*p.t;
-    ctx.lineWidth=7;ctx.strokeStyle='#3b2410';ctx.fillStyle='#ffd84a';if(p.txt==='🍀'){ctx.imageSmoothingEnabled=true;ctx.drawImage(ICO.clover,p.x-24,y-24,48,48);ctx.imageSmoothingEnabled=false;continue}ctx.strokeText(p.txt,p.x,y);ctx.fillText(p.txt,p.x,y)}
+    ctx.lineWidth=7;ctx.strokeStyle='#3b2410';ctx.fillStyle='#ffd84a';if(p.txt==='🍀'){ctx.imageSmoothingEnabled=true;dI(ICO.clover,p.x-24,y-24,48,48);ctx.imageSmoothingEnabled=false;continue}tx(p.txt,p.x,y)}
   ctx.globalAlpha=1;
 }
 function snow(x,y,w){const z=w*2.7;fxFrame('snow',G.t*9%8|0,x-z/2,y-z*.36,z,z*.705)}                     // snowflakes circling the feet of a slowed boss
@@ -1086,10 +1100,11 @@ function hurt(e,dmg,quiet){
     for(let i=0;i<5;i++){const a=i*1.257+.3;G.gems.push({x:e.x,y:e.y,v:3,c:i%3,ph:rand(0,8),vx:Math.cos(a)*190,vy:Math.sin(a)*150,fly:.4})}
     return;
   }
-  G.gems.push({x:e.x,y:e.y,v:DESIGN.enemies[e.type].gem});
+  const gv=DESIGN.enemies[e.type].gem,near=G.gems.length>90?G.gems.find(g=>!g.got&&!g.pull&&g.c!==3&&!(g.fly>0)&&Math.abs(g.x-e.x)<110&&Math.abs(g.y-e.y)<110):null;
+  if(near)near.v+=gv;else G.gems.push({x:e.x,y:e.y,v:gv});                                                // many small gems on the grass become a few big ones
   if(P('lolly')&&!G.hard&&++G.kills30>=30){G.kills30=0;if(Math.random()<[.2,.35,.5,.65][P('lolly')-1]){G.lollies.push({x:e.x,y:e.y,t:0});sfx('Up_lollipop',{at:e})}}
   if(e.ice>0&&evo('ice_age')){const x=e.x,y=e.y;                   // Ice Age: the ice bursts and freezes the neighbours; those it beats burst in turn
-    G.later.push({t:.11,f:()=>{vfx('ice_age',x,y-14,250);sfx('Up_ice_age',{gap:.18,vol:.8,at:{x,y}});
+    G.later.push({t:.11,f:()=>{if(G.vfx.filter(v=>v.k==='u_ice_age').length<(window.IS_TV?5:9))vfx('ice_age',x,y-14,250);sfx('Up_ice_age',{gap:.18,vol:.8,at:{x,y}});
       for(const o of [...G.enemies])if(o.hp>0&&!o.up&&!o.gold&&Math.hypot(o.x-x,o.y-y)<130+o.r*.5){if(o.type==='boss'||o.mini)o.slow=1;else o.ice=2;hurt(o,plain(o,2),true)}}})}
 }
 const FALL_TIME=1.1;          // seconds a fallen dino stays on screen
@@ -1142,7 +1157,7 @@ function grantPower(p){
   if(p.id==='heart'){sfx('Srce',{vol:1.3,wait:.12});G.maxHp=Math.min(8,G.maxHp+1);G.hp=Math.min(G.maxHp,G.hp+2)}
   if(p.id==='buddy'&&!G.buddies.length)G.buddies.push({x:G.x,y:G.y,cd:.5,face:1,thr:null});
 }
-const evFrame=(k,f,x,y,z)=>{const A=EV[k],h=A.img.naturalHeight;if(!h)return;ctx.imageSmoothingEnabled=true;ctx.drawImage(A.img,f*h,0,h,h,x,y,z,z);ctx.imageSmoothingEnabled=false};
+const evFrame=(k,f,x,y,z)=>{const A=EV[k],h=A.img.naturalHeight;if(!h)return;ctx.imageSmoothingEnabled=true;dI(A.img,f*h,0,h,h,x,y,z,z);ctx.imageSmoothingEnabled=false};
 // Meteor shower: for 15 s rocks fall from the sky; a red circle shows each spot 1.4 s before. They hurt Vuk and the dinos alike.
 const METEOR={time:15,every:.42,warn:1.4,r:66,dmg:5};
 function startMeteor(){G.meteor={t:0,next:.8,n:0,list:[]};G.banner=T('Meteorska kiša!','Meteor shower!');G.bannerT=2.5;sfx('Meteor_upozorenje')}
@@ -1165,7 +1180,7 @@ function stepMeteor(dt){
 }
 function drawMeteorGround(vis){
   const C=EV.crater,w=150;
-  for(const c of G.craters)if(vis(c.x,c.y)&&C.img.naturalWidth){const h=w*C.img.naturalHeight/C.img.naturalWidth;ctx.globalAlpha=Math.min(1,(7-c.t)/1.5);ctx.imageSmoothingEnabled=true;ctx.drawImage(C.img,c.x-w/2,c.y-h/2,w,h);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1}
+  for(const c of G.craters)if(vis(c.x,c.y)&&C.img.naturalWidth){const h=w*C.img.naturalHeight/C.img.naturalWidth;ctx.globalAlpha=Math.min(1,(7-c.t)/1.5);ctx.imageSmoothingEnabled=true;dI(C.img,c.x-w/2,c.y-h/2,w,h);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1}
   if(G.meteor)for(const m of G.meteor.list)if(!m.hit&&vis(m.x,m.y)){
     ctx.fillStyle='rgba(255,60,40,.24)';ctx.strokeStyle='#ff4a36';ctx.lineWidth=5;ctx.beginPath();ctx.arc(m.x,m.y,METEOR.r,0,6.29);ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.arc(m.x,m.y,METEOR.r*Math.min(1,m.t/METEOR.warn),0,6.29);ctx.fill();
@@ -1388,6 +1403,7 @@ function stepUpgrades(dt){
   const c=G.cds;if(c.jaw>0)c.jaw-=dt;
   for(const q of G.later)q.t-=dt;for(let i=G.later.length-1;i>=0;i--)if(G.later[i].t<=0){const q=G.later.splice(i,1)[0];q.f()}
   for(const v of G.vfx)v.t+=dt;prune(G.vfx,v=>v.t<FX[v.k].n*FX[v.k].ms);
+  if(G.bolts.length>24)G.bolts.splice(0,G.bolts.length-24);
   for(const b of G.bolts)b.t+=dt;prune(G.bolts,b=>b.t<.3);
   // water balloon: flies in an arc to the crowd, splashes, and leaves a puddle that slows
   every('water',12-2*P('water'),()=>{const t=crowd(440);if(!t)return false;G.lobs.push({x:G.x,y:G.y-30,X:t.x,Y:t.y,t:0});sfx('Bacanje_1');return true},dt);
@@ -1458,7 +1474,7 @@ function drawFog(){                                                // painted sm
   const R=(FOG_R+(1-k)*500)*S/q,g=c.createRadialGradient(w/2,h/2,R*.55,w/2,h/2,R*1.12);
   g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.45,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');
   c.globalAlpha=1;c.globalCompositeOperation='destination-out';c.fillStyle=g;c.fillRect(0,0,w,h);
-  ctx.globalAlpha=k;ctx.imageSmoothingEnabled=true;ctx.drawImage(fogCv,0,0,w,h,0,0,w*q,h*q);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;
+  ctx.globalAlpha=k;ctx.imageSmoothingEnabled=true;dI(fogCv,0,0,w,h,0,0,w*q,h*q);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;
 }
 // Ancient shrine: stay inside the stone circle for 8 s while more dinos come; the reward is a random power. Stepping out does not start it over, the time slowly runs back.
 const SHRINE={need:8,life:32,z:480,rx:178,ry:88};
@@ -1484,7 +1500,7 @@ function drawShrine(){                                             // lies on th
 function drawShrineCount(){
   const s=G.shrine;if(!s||s.p<=0||s.done!=null)return;
   ctx.font='900 58px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=11;ctx.strokeStyle='#0c3d3d';ctx.fillStyle='#8ffcec';
-  const y=s.y-190,t=Math.ceil(SHRINE.need-s.p);ctx.strokeText(t,s.x,y);ctx.fillText(t,s.x,y);
+  const y=s.y-190,t=Math.ceil(SHRINE.need-s.p);tx(t,s.x,y);
 }
 // Lost toy chest: 12 toys open it. Inside: a random power and 15 gems. It uses the same place as the egg, so everything that cracks the egg opens it too.
 function startBox(){G.egg={egg:true,box:true,...nearSpot(340,460,120),t:0,hp:12,max:12,hit:0,wob:9,burst:null,r:56};G.banner=T('Izgubljena kutija igračaka!','Lost toy chest!');G.bannerT=3;sfx('Kutija_pojava')}
@@ -1534,7 +1550,7 @@ function drawEgg(e){
   const k=e.burst!=null?'burst':eggStage(e),A=EGG[k],h=A.img.naturalHeight;if(!h)return;
   const f=e.burst!=null?Math.min(A.n-1,e.burst/.08|0):(e.t*(k==='whole'?7:k==='crack1'?8:10)|0)%A.n,z=e.hit>0?150:142;
   if(e.burst==null)shadow(e.x,e.y+44,44);
-  ctx.imageSmoothingEnabled=true;ctx.drawImage(A.img,f*h,0,h,h,e.x-z/2,e.y+48-z*215/240,z,z);ctx.imageSmoothingEnabled=false;
+  ctx.imageSmoothingEnabled=true;dI(A.img,f*h,0,h,h,e.x-z/2,e.y+48-z*215/240,z,z);ctx.imageSmoothingEnabled=false;
 }
 function drawEggArrow(e=G.egg){                                           // a small egg at the screen edge shows where it lies
   if(!e||e.burst!=null||e.done!=null)return;
@@ -1543,7 +1559,7 @@ function drawEggArrow(e=G.egg){                                           // a s
   ctx.save();ctx.translate(x,y);ctx.scale(p,p);
   ctx.fillStyle='#ffd84a';ctx.strokeStyle='#3b2410';ctx.lineWidth=4;
   ctx.save();ctx.rotate(a);ctx.beginPath();ctx.arc(0,0,30,.55,5.73);ctx.lineTo(46,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-  ctx.imageSmoothingEnabled=true;ctx.drawImage(I,0,0,h,h,-32,-38,64,64);ctx.imageSmoothingEnabled=false;ctx.restore();
+  ctx.imageSmoothingEnabled=true;dI(I,0,0,h,h,-32,-38,64,64);ctx.imageSmoothingEnabled=false;ctx.restore();
 }
 // Mini boss: one of three, picked at random, a little bigger than the others. Takes 15 toys (30 in hardcore) and leaves 5 big gems.
 function startMini(){
@@ -1614,7 +1630,7 @@ function drawCentro(c,s){
   const fw=I.naturalWidth/SCENE.centro.n,h=I.naturalHeight,w=270*c.k,hh=w*h/fw,foot=c.y+44*c.k;
   shadow(c.x,foot-20*c.k,90*c.k);
   ctx.save();ctx.translate(c.x,foot);ctx.scale(s.dir,1);ctx.rotate(s.tilt);ctx.imageSmoothingEnabled=true;
-  ctx.drawImage(I,(c.f%SCENE.centro.n|0)*fw,0,fw,h,-w/2,-hh*.97,w,hh);ctx.restore();ctx.imageSmoothingEnabled=false;
+  dI(I,(c.f%SCENE.centro.n|0)*fw,0,fw,h,-w/2,-hh*.97,w,hh);ctx.restore();ctx.imageSmoothingEnabled=false;
 }
 function drawStampedeArrow(){                                       // big red arrow at the side they come from, pointing the way they run
   const s=G.stampede;if(!s||s.t>STAMPEDE_WARN+.5)return;
@@ -1991,7 +2007,7 @@ G.walk=G.moving?G.walk+dt*(G.running?12:8)*(1+P('shoes')*.16):0;
   for(const b of G.bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt}
   for(const r of G.rings)r.r+=600*dt;
 
-  prune(G.enemies,e=>e.hp>0);prune(G.shots,s=>s.life>0);prune(G.gems,g=>!g.got);if(G.gems.length>250)G.gems.splice(0,G.gems.length-250);
+  prune(G.enemies,e=>e.hp>0);prune(G.shots,s=>s.life>0);prune(G.gems,g=>!g.got);if(G.gems.length>200){const o=G.gems.splice(0,G.gems.length-200);let v=0;for(const g of o)v+=g.v;G.gems[0].v+=v}
   prune(G.discs,d=>d.life>0);prune(G.bits,b=>b.life>0);prune(G.rings,r=>r.r<r.max);
 
   if(state!=='play')return;
@@ -2005,17 +2021,17 @@ G.walk=G.moving?G.walk+dt*(G.running?12:8)*(1+P('shoes')*.16):0;
 function sprite(img,x,y,w,face=1,flash=false){
   const h=w*img.height/img.width;
   ctx.save();ctx.translate(x,y);ctx.scale(face,1);
-  ctx.drawImage(flash&&img.white||img,-w/2,-h/2,w,h);ctx.restore();
+  dI(flash&&img.white||img,-w/2,-h/2,w,h);ctx.restore();
 }
 function drawGem(g){                                              // big gems are the same three pictures, only larger
   if(g.c===3){const z=30,h=g.fly>0&&g.hop?Math.sin(Math.PI*(1-g.fly/g.hop))*46:0;fxFrame('i_diamond',0,g.x-z/2,g.y-z/2-h,z,z);return}      // the golden dinosaur's own gems
   if(!GEM_IMG.naturalWidth)return;
   const q=SCENE.gems.size,z=g.v>1?56:36,f=(G.t*10+g.ph|0)%SCENE.gems.n;
-  ctx.imageSmoothingEnabled=true;ctx.drawImage(GEM_IMG,f*q,g.c*q,q,q,g.x-z/2,g.y-z/2,z,z);ctx.imageSmoothingEnabled=false;
+  ctx.imageSmoothingEnabled=true;dI(GEM_IMG,f*q,g.c*q,q,q,g.x-z/2,g.y-z/2,z,z);ctx.imageSmoothingEnabled=false;
 }
 function drawFall(frame,x,y,whole){
   const F=SCENE.fallrock;if(!FALL_IMG.naturalWidth)return;const w=FALL_IMG.naturalWidth/F.n,h=FALL_IMG.naturalHeight,s=104/F.body;
-  ctx.imageSmoothingEnabled=true;ctx.drawImage(FALL_IMG,(whole?frame%4:Math.min(F.n-1,frame))*w,0,w,h,x-F.cx*s,y-F.cy*s,w*s,h*s);ctx.imageSmoothingEnabled=false;
+  ctx.imageSmoothingEnabled=true;dI(FALL_IMG,(whole?frame%4:Math.min(F.n-1,frame))*w,0,w,h,x-F.cx*s,y-F.cy*s,w*s,h*s);ctx.imageSmoothingEnabled=false;
 }
 function drawHardGround(){                                          // what the hardcore attacks paint on the grass
   for(const h of G.hazards)if(h.kind==='ring'){
@@ -2058,7 +2074,26 @@ function drawHardBoss(b){                                          // the boss w
   }
   drawBoss(b.kind,A.act,f,x,y,b.face,hit,b.rage);
 }
-function shadow(x,y,rx){ctx.fillStyle='rgba(0,20,0,.28)';ctx.beginPath();ctx.ellipse(x,y,rx,rx*.35,0,0,6.29);ctx.fill()}
+let SHADOW=null;
+function shadow(x,y,rx){                                           // one small picture for all of them: with 80 dinos much cheaper than 80 ellipses
+  if(!SHADOW){SHADOW=document.createElement('canvas');SHADOW.width=132;SHADOW.height=48;const c=SHADOW.getContext('2d',{willReadFrequently:true});c.fillStyle='rgba(0,20,0,.28)';c.beginPath();c.ellipse(66,24,64,22.4,0,0,6.29);c.fill()}
+  const k=rx/64;ctx.drawImage(SHADOW,x-66*k,y-24*k,132*k,48*k);
+}
+// text with the current font, colours and alignment, painted once and then copied: letters with a thick edge (and emoji) are slow to draw every frame
+const TXC=new Map();
+function tx(t,x,y,max,plain){
+  t=String(t);const m=ctx.getTransform(),z=Math.round(Math.hypot(m.a,m.b)*50)/50||1,k=t+'|'+ctx.font+ctx.fillStyle+(plain?'':ctx.strokeStyle+ctx.lineWidth)+z;
+  let c=TXC.get(k);
+  if(!c){
+    const px=parseFloat(ctx.font.match(/([\d.]+)px/)[1]),pad=plain?3:ctx.lineWidth/2+3,w=ctx.measureText(t).width;
+    c=document.createElement('canvas');c.width=Math.ceil((w+pad*2)*z);c.height=Math.ceil((px*1.5+pad*2)*z);c.pad=pad;c.w=w;c.h=c.height/z;
+    const q=c.getContext('2d',{willReadFrequently:true});q.scale(z,z);q.font=ctx.font;q.textBaseline='middle';q.lineJoin=ctx.lineJoin;q.fillStyle=ctx.fillStyle;
+    if(!plain){q.strokeStyle=ctx.strokeStyle;q.lineWidth=ctx.lineWidth;q.strokeText(t,pad,c.h/2)}q.fillText(t,pad,c.h/2);
+    if(TXC.size>70)TXC.delete(TXC.keys().next().value);TXC.set(k,c);
+  }
+  const f=max&&c.w>max?max/c.w:1,W1=c.width/z*f,l=ctx.textAlign==='center'?x-W1/2:x-c.pad*f,sm=ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled=true;ctx.drawImage(c,l,y-c.h/2,W1,c.h);ctx.imageSmoothingEnabled=sm;
+}
 const THP=[],THL=[];
 function draw(){
   const sk=G&&G.shake>0&&state==='play'?G.shake*14:0,g=!G?{x:0,y:0}:sk?{x:G.x+rand(-sk,sk),y:G.y+rand(-sk,sk)}:G;
@@ -2115,9 +2150,9 @@ function draw(){
         }else drawBoss(e.kind,'walk',(e.t*(e.dash>0?18:7)|0)%BOSS[e.kind].walk.n,e.x,footY,e.face,e.hit>0,e.rage);
         if(e.slow>0)snow(e.x,footY,e.r*1.25);
         if(e.stun>0){ctx.font='44px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffd84a';   // dazed
-          for(let i=0;i<3;i++){const q=G.t*5+i*2.09;ctx.fillText('⭐',e.x+Math.cos(q)*48,footY-tall-14+Math.sin(q)*12)}}
+          for(let i=0;i<3;i++){const q=G.t*5+i*2.09;tx('⭐',e.x+Math.cos(q)*48,footY-tall-14+Math.sin(q)*12,0,true)}}
         if(e.wind>0){ctx.font='900 54px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=8;ctx.strokeStyle='#3b2410';ctx.fillStyle='#ffd84a';
-          ctx.strokeText('!',e.x,footY-tall-30);ctx.fillText('!',e.x,footY-tall-30)}
+          tx('!',e.x,footY-tall-30)}
       }else if(th.c){if(th.c.draw)th.c.draw();else if(th.c.egg)drawEgg(th.c);else drawCentro(th.c,G.stampede)}
       else if(th.b){const b=th.b;
         // the corgi helper, with a gold ring like Vuk's so he is not mistaken for an enemy
@@ -2144,7 +2179,7 @@ function draw(){
         ctx.imageSmoothingEnabled=true;
         if(A.img.complete&&A.img.width){
           const fw=A.img.width/A.n, h=A.img.height;
-          ctx.drawImage(A.img,(frame%A.n)*fw,0,fw,h,-A.ax*A.s,-h*A.s,fw*A.s,h*A.s);
+          dI(A.img,(frame%A.n)*fw,0,fw,h,-A.ax*A.s,-h*A.s,fw*A.s,h*A.s);
         }
         ctx.restore();ctx.imageSmoothingEnabled=false;
       }
@@ -2152,7 +2187,7 @@ function draw(){
     for(const r of G.rubble)drawFall(4+(r.t/.09|0),r.x,r.y);
     for(const h of G.hazards){
       if(h.kind==='spike'){ctx.save();ctx.translate(h.x,h.y);ctx.rotate(Math.atan2(h.vy,h.vx));
-        const L=84,Hh=L*SCENE.spikeH/SCENE.spikeW;ctx.drawImage(SPIKE_IMG,-L*.4,-Hh/2,L,Hh);ctx.restore()}      // the bone spike picture, tip first
+        const L=84,Hh=L*SCENE.spikeH/SCENE.spikeW;dI(SPIKE_IMG,-L*.4,-Hh/2,L,Hh);ctx.restore()}      // the bone spike picture, tip first
       else if(h.kind==='fall'){                                      // drops from above in the last .55 s
         const k=(h.delay-h.t)/.55;if(k<1)drawFall(h.t*12|0,h.x,h.y-k*(H/S*.75),true);
       }
@@ -2166,11 +2201,11 @@ function draw(){
     for(const d of G.discs)if(vis(d.x,d.y)){                          // the red frisbee: a shadow on the grass and the disc wobbling above it
       const w=50,h=w*SCENE.corgi.disc.h/SCENE.corgi.disc.w,wob=.65+.35*Math.abs(Math.sin(d.t*26));
       ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(d.x,d.y+10,w*.4,6,0,0,6.29);ctx.fill();
-      ctx.save();ctx.translate(d.x,d.y-22);ctx.rotate(Math.sin(d.t*9)*.12);ctx.imageSmoothingEnabled=true;ctx.drawImage(DISC_IMG,-w/2,-h*wob/2,w,h*wob);ctx.restore();ctx.imageSmoothingEnabled=false}
+      ctx.save();ctx.translate(d.x,d.y-22);ctx.rotate(Math.sin(d.t*9)*.12);ctx.imageSmoothingEnabled=true;dI(DISC_IMG,-w/2,-h*wob/2,w,h*wob);ctx.restore();ctx.imageSmoothingEnabled=false}
     drawRockets(vis);drawBeam();drawNova();
     const lf=leafStats();
     ctx.imageSmoothingEnabled=true;
-    for(let i=0;i<lf.n;i++){const a=G.t*2.6+i*6.283/lf.n;ctx.save();ctx.translate(G.x+Math.cos(a)*lf.R,G.y+Math.sin(a)*lf.R);ctx.rotate(a+1.57);{const lw=46*lf.k,lh=lw*FX.leaf.h/FX.leaf.w;ctx.drawImage(FX.leaf.img,-lw/2,-lh/2,lw,lh)};ctx.restore()}
+    for(let i=0;i<lf.n;i++){const a=G.t*2.6+i*6.283/lf.n;ctx.save();ctx.translate(G.x+Math.cos(a)*lf.R,G.y+Math.sin(a)*lf.R);ctx.rotate(a+1.57);{const lw=46*lf.k,lh=lw*FX.leaf.h/FX.leaf.w;dI(FX.leaf.img,-lw/2,-lh/2,lw,lh)};ctx.restore()}
     ctx.imageSmoothingEnabled=false;
     for(const b of G.bits)if(vis(b.x,b.y)){ctx.fillStyle=b.col;ctx.fillRect(b.x-4,b.y-4,8,8)}
     drawUpgradesTop(vis);drawPops(vis);drawWaveBar();drawMeteors(vis);drawGold(vis);drawBats(vis);drawBabyTop();drawShrineCount();
@@ -2195,41 +2230,42 @@ function hud(){
   const hs=Math.min(28,(W-150)/G.maxHp);
   const mx=window.IS_TV?Math.round(W*.04):0,my=window.IS_TV?Math.round(H*.05):0;   // TVs crop the edges
   ctx.font=`${hs-3}px system-ui`;
-  for(let i=0;i<G.maxHp;i++){const c=heartPic(i<G.hp?'❤️':'🖤',hs-3);ctx.drawImage(c,10+mx+i*hs,28+my-c.height/DPR/2,c.width/DPR,c.height/DPR)}
-  if(G.hard&&SKULL_IMG.naturalWidth){ctx.imageSmoothingEnabled=true;ctx.drawImage(SKULL_IMG,14+mx+hs,13+my,34,30);ctx.imageSmoothingEnabled=false}
+  for(let i=0;i<G.maxHp;i++){const c=heartPic(i<G.hp?'❤️':'🖤',hs-3);dI(c,10+mx+i*hs,28+my-c.height/DPR/2,c.width/DPR,c.height/DPR)}
+  if(G.hard&&SKULL_IMG.naturalWidth){ctx.imageSmoothingEnabled=true;dI(SKULL_IMG,14+mx+hs,13+my,34,30);ctx.imageSmoothingEnabled=false}
   bar(13+mx,52+my,Math.min(220,W-150),12,G.xp/G.need,'#4fe3ff');
-  ctx.font='900 18px ui-rounded,system-ui';ctx.lineWidth=5;ctx.strokeStyle='#3b2410';ctx.fillStyle='#ffd84a';ctx.strokeText(nice(score()),12+mx,82+my);ctx.fillText(nice(score()),12+mx,82+my);
+  ctx.font='900 18px ui-rounded,system-ui';ctx.lineWidth=5;ctx.strokeStyle='#3b2410';ctx.fillStyle='#ffd84a';tx(nice(score()),12+mx,82+my);
   const bw=Math.min(420,W-70),bx=(W-bw)/2,by=H-30-my;
   const def=DESIGN.bosses[Math.min(G.bossI,DESIGN.bosses.length-1)];
   if(G.boss){
     bar(bx,by,bw,14,G.boss.hp/G.boss.def.hp,'#ff5a48');
     ctx.font='900 18px ui-rounded,system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#3b2410';ctx.fillStyle='#fff';
-    ctx.strokeText(nameOf(def),W/2,by-16);ctx.fillText(nameOf(def),W/2,by-16);
+    tx(nameOf(def),W/2,by-16);
     // little arrow picture at the screen edge when the boss is out of view
     const up=G.boss.up&&G.boss.mv,sx=((up?up.sx:G.boss.x)-G.x)*S+W/2, sy=((up?up.sy:G.boss.y)-G.y)*S+H/2;       // in the sky: points at her shadow
     if(sx<0||sx>W||sy<0||sy>H){const ix=Math.max(34,Math.min(W-34,sx)),iy=Math.max(110,Math.min(H-80,sy));
       ctx.fillStyle='rgba(255,90,72,.85)';ctx.beginPath();ctx.arc(ix,iy,28,0,6.29);ctx.fill();bossIcon(def.kind,ix,iy,46)}
   }else bar(bx,by,bw,14,(G.t-G.restFrom)/(G.nextBossAt-G.restFrom),'#ffd84a');
   bossIcon(def.kind,bx+bw+8,by+2,44);
-  ctx.font='800 13px system-ui';ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText(`${Math.min(G.bossI+1,DESIGN.bosses.length)}/${DESIGN.bosses.length}`,bx,by-14);
+  ctx.font='800 13px system-ui';ctx.textAlign='left';ctx.fillStyle='#fff';tx(`${Math.min(G.bossI+1,DESIGN.bosses.length)}/${DESIGN.bosses.length}`,bx,by-14,0,true);
   {                                                              // how many dinos were beaten: bottom-left corner (above the boss bar on a narrow phone screen)
     const cy=bx>=150?H-20-my:by-48, ix=12+mx+24;
     drawDino('raptor','walk',0,ix,cy+16,1,.5);                    // a little Velociraptor as the icon (works on every TV, no emoji needed)
     ctx.font='900 24px ui-rounded,system-ui';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle='#3b2410';ctx.fillStyle='#fff';
-    ctx.strokeText('× '+G.popped,ix+30,cy+1);ctx.fillText('× '+G.popped,ix+30,cy+1);ctx.textBaseline='alphabetic';
+    tx('× '+G.popped,ix+30,cy+1);ctx.textBaseline='alphabetic';
   }
   drawStampedeArrow();drawEggArrow();drawEggArrow(G.shrine);if(G.gold&&G.gold.ph==='run')drawEggArrow(G.gold);drawDinoArrow(G.swarm,'compy',.75);if(G.mini)drawDinoArrow({t:G.mini.age,list:[G.mini]},G.mini.type,.36);
   if(G.bannerT>0){ctx.font='900 40px ui-rounded,system-ui';ctx.lineWidth=8;ctx.strokeStyle='#3b2410';ctx.fillStyle='#ffd84a';
-    ctx.textAlign='center';ctx.strokeText(G.banner,W/2,H*.22,W-24);ctx.fillText(G.banner,W/2,H*.22,W-24);
-    const bi=G.bannerIco;if(bi&&bi.text===G.banner){const z=Math.min(92,H*.17);ctx.imageSmoothingEnabled=true;ctx.drawImage(ICO[bi.id],W/2-z/2,H*.22+22,z,z);ctx.imageSmoothingEnabled=false}}
+    ctx.textAlign='center';tx(G.banner,W/2,H*.22,W-24);
+    const bi=G.bannerIco;if(bi&&bi.text===G.banner){const z=Math.min(92,H*.17);ctx.imageSmoothingEnabled=true;dI(ICO[bi.id],W/2-z/2,H*.22+22,z,z);ctx.imageSmoothingEnabled=false}}
 }
 
 let last=performance.now(), perfT=0, perfN=0, btnCache={};
 function frame(now){
+  if(now-last<9.3){requestAnimationFrame(frame);return}          // a 120 or 144 Hz screen: every second picture is enough, the phone stays cooler
   const raw=(now-last)/1000, dt=Math.min(.05,raw);last=now;
   if(state==='play'){                                          // slow for a while? draw smaller (never below 55%)
     perfT+=Math.min(.1,raw);perfN++;
-    if(perfN>=90){if(perfT/perfN>.03&&RS>.52){RS=Math.max(.5,RS*.88);resize()}perfT=perfN=0}
+    if(perfN>=90){const a=perfT/perfN;if(a>.03&&RS>.52){RS=Math.max(.5,RS*.88);resize()}else if(a>.0225&&RS>.76){RS=Math.max(.75,RS*.92);resize()}perfT=perfN=0}      // a little smaller already below 45 pictures a second
   }else perfT=perfN=0;
   pollGamepad();
   if(state==='play')update(dt);
@@ -2265,7 +2301,7 @@ function waitForAssets(report){
   const imgs=[...new Set([...ASSET_IMGS,...document.images])], auds=[MUSIC.menu,MUSIC.game];
   const total=imgs.length+auds.length+1;let done=0;
   const one=(start,ms)=>new Promise(res=>{let ok=false;const fin=()=>{if(ok)return;ok=true;done++;report(done/total);res()};start(fin);setTimeout(fin,ms)});
-  const dec=(img,fin)=>{try{(img.decode?img.decode():Promise.resolve()).then(fin,fin)}catch(e){fin()}};
+  const dec=(img,fin)=>{try{const f=fitImg(img);if(f)return void f.catch(()=>{img._fit?.()}).then(fin,fin);img._fit?.();if(img._k)img._big=true;(img.decode?img.decode():Promise.resolve()).then(fin,fin)}catch(e){fin()}};
   const ps=[one(fin=>sfxReady.then(fin,fin),9000)].concat(imgs.map(img=>one(fin=>{
     if(!img.getAttribute('src')&&!img.src)return fin();
     if(img.complete)dec(img,fin);else{img.addEventListener('load',()=>dec(img,fin),{once:true});img.addEventListener('error',fin,{once:true})}
@@ -2276,6 +2312,13 @@ function waitForAssets(report){
     a.addEventListener('canplay',fin,{once:true});a.addEventListener('canplaythrough',fin,{once:true});a.addEventListener('error',fin,{once:true});
   },12000));
   return Promise.all(ps);
+}
+{                                                                  // which picture is which, for FITS
+  const tag=(p,o,g)=>{for(const k in o){const v=o[k],i=g?g(v):v.img||v,f=FITS[p+k];if(i&&i.tagName==='IMG'){i._k=p+k;i._f=f;i._n=v.n||1}}};
+  tag('v.',ANIM);tag('fx.',FX);tag('ico.',ICO);tag('ev.',EV);tag('corgi.',CORGI);tag('egg.',EGG);tag('toy.',TOYS);
+  for(const k in DINO)tag('dino.'+k+'.',{walk:DINO[k].walk,death:DINO[k].death});
+  for(const k in BOSS)tag('boss.'+k+'.',BOSS[k],v=>v.img);
+  tag('one.',{rock:ROCK,wall:WALL_IMG,spike:SPIKE_IMG,skull:SKULL_IMG,gem:{img:GEM_IMG,n:SCENE.gems.n},centro:{img:CENTRO_IMG,n:SCENE.centro.n},fall:{img:FALL_IMG,n:SCENE.fallrock.n},disc:DISC_IMG});
 }
 const LD_BASE=window.LD_BASE||0;
 waitForAssets(f=>{const v=LD_BASE+(1-LD_BASE)*f;$('ldFill').style.width=(v*100).toFixed(0)+'%';$('ldTxt').textContent=T('Učitavanje… ','Loading… ')+(v*100|0)+'%'}).then(()=>{
