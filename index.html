@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <title>Dino Vule!</title>
 <meta name="claude:search" content="A gentle arcade survival game in a pixel-art dinosaur jungle, in the style of horde survivor games. Drag or use arrow keys to move while the hero throws toys on his own, collect gems, pick picture power-ups and meet a big T-rex boss.">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f4d2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dino Vule"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
   html,body{margin:0;height:100%;overflow:hidden;background:#1f4d2e;color:#fff;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
   canvas#game{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
   #bg{position:fixed;left:0;top:0;background-repeat:repeat;will-change:transform;pointer-events:none}
-  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:16px;text-align:center;background:rgba(10,34,20,.82);overflow:auto}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));text-align:center;background:rgba(10,34,20,.82);overflow:auto}
   .screen[hidden]{display:none}
   h1{margin:0;font-size:clamp(34px,9vw,64px);line-height:1;color:#ffd84a;text-shadow:0 4px 0 #7a3b12,0 0 18px rgba(0,0,0,.4)}
   h2{margin:0;font-size:clamp(26px,7vw,44px);color:#ffd84a;text-shadow:0 3px 0 #7a3b12}
@@ -105,8 +105,9 @@
   #versInfo{margin:0;min-height:1.3em;font-weight:700}
   button.focus{outline:6px solid #fff;outline-offset:4px;transform:scale(1.06)}
   .tv .corner{display:none}
-  #pauseBtn{right:10px}#muteBtn{right:68px}
+  #pauseBtn{right:max(10px,env(safe-area-inset-right))}#muteBtn{right:calc(max(10px,env(safe-area-inset-right)) + 58px)}
   .corner[hidden]{display:none}
+  #safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
   /* Vule's energy wave button (bottom right): a ring fills up, then it glows */
   #waveBtn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px);z-index:3;width:96px;height:96px;padding:0;border-radius:50%;border:5px solid #3b2410;
     background:conic-gradient(#4fe3ff calc(var(--p,0)*360deg),#2c4f66 0);box-shadow:0 4px 0 #3b2410;touch-action:none;display:flex;align-items:center;justify-content:center}
@@ -149,6 +150,7 @@
 <div id="loader"><div id="ldBox"><div id="ldTitle">Dino Vule!</div><div id="ldBar"><i id="ldFill"></i></div><div id="ldTxt">Učitavanje… 0%</div></div></div>
 <div id="bg"></div>
 <canvas id="game"></canvas>
+<div id="safe"></div>
 <button class="corner" id="muteBtn" aria-label="Zvuk uključen ili isključen">🔊</button>
 <button class="corner" id="pauseBtn" aria-label="Pauza" hidden>⏸</button>
 <button id="waveBtn" aria-label="Energetski talas" hidden><span class="wIco"></span><b class="wKey">A</b></button>
@@ -280,11 +282,12 @@ function dI(i,a,b,c,d,...o){                                        // drawImage
   const q=i._b;if(!q){if(o.length)ctx.drawImage(i,a,b,c,d,...o);else if(c==null)ctx.drawImage(i,a,b);else ctx.drawImage(i,a,b,c,d);return}
   if(o.length)ctx.drawImage(q,a*i._qx,b*i._qy,c*i._qx,d*i._qy,o[0],o[1],o[2],o[3]);else ctx.drawImage(q,a,b,c,d);
 }
+function shrink(b,w,h){if(b.width===w)return b;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(b,0,0,w,h);b.close?.();return c}      // for browsers that do not resize by themselves
 function fitImg(i){                                                // makes the small copy; the frames keep whole-pixel widths
   const f=i._f;if(!f||!window.createImageBitmap)return null;
   const w=i.naturalWidth,h=i.naturalHeight,n=i._n||1,sc=Math.min(1.25,Math.max(.6,(window.IS_TV?Math.min(innerWidth,innerHeight):Math.min(screen.width,screen.height)||innerHeight)/580))*DPR/RS,q=Math.min(1,f*sc*1.04);
   const fw=Math.max(1,Math.round(w/n*q)),W2=fw*n,H2=Math.max(1,Math.round(h*q));
-  return createImageBitmap(i,0,0,w,h,q<.9?{resizeWidth:W2,resizeHeight:H2,resizeQuality:'high'}:{}).then(b=>{i._qx=b.width/w;i._qy=b.height/h;i._b=b;i._fit?.()});
+  return createImageBitmap(i,0,0,w,h,q<.9?{resizeWidth:W2,resizeHeight:H2,resizeQuality:'high'}:{}).then(b=>{if(q<.9)b=shrink(b,W2,H2);i._qx=b.width/w;i._qy=b.height/h;i._b=b;i._fit?.()});
 }
 // Vuk's animations: idle, walk, run, throw and ability (the roar). All face right.
 const ART_FILES = __D.art;
@@ -300,16 +303,19 @@ addEventListener('resize',place); place();
 $('winImg').src=ART_FILES.screens.ability; $('napImg').src=ART_FILES.screens.sleep;
 const rand = (a,b) => a + Math.random()*(b-a);
 let redraw=3;                    // how many more times to draw while nothing is moving (pause, menus)
+let SAFE={t:0,r:0,b:0,l:0};            // what a notch or a round corner covers, in pixels (iPhone)
 let W=0, H=0, S=1, DPR=1, RS=1;      // RS: render scale, lowered automatically when the game runs slowly
 const LOWFX=()=>window.IS_TV||RS<1;
 function resize(){
   W = innerWidth; H = innerHeight;
+  {const c=getComputedStyle($('safe')),p=k=>parseFloat(c['padding'+k])||0;SAFE={t:p('Top'),r:p('Right'),b:p('Bottom'),l:p('Left')}}
   DPR = Math.min(window.IS_TV?1.25:2, window.devicePixelRatio||1)*RS;
   if(window.IS_TV)DPR=Math.min(DPR,1152*RS/W);              // a TV never draws more than about 1150 pixels across
   cv.width = W*DPR; cv.height = H*DPR; redraw=3;
   S = Math.max(.6, Math.min(1.25, Math.min(W,H)/580));
 }
 addEventListener('resize', resize); resize();
+addEventListener('orientationchange',()=>{for(const t of [120,400,900])setTimeout(resize,t)});      // an iPhone tells the new size a moment later
 
 // ---------- pixel art painter ----------
 function pixelArt(w,h,paint){
@@ -448,6 +454,7 @@ const sfxReady=(async()=>{                                        // unpacked wh
     SFX[k]=await new Promise((ok,no)=>{const p=c.decodeAudioData(u.buffer,ok,no);if(p&&p.catch)p.catch(no)});
   }catch(e){}
 })();
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}      // iPhone: sounds and music follow the same volume, also with the silent switch on
 function wakeAudio(){                                              // browsers allow sound only after the first touch or key
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}
 }
@@ -709,7 +716,7 @@ function nbLoad(kind){
     for(const n in src.png){                                        // one after another, off the main thread, so the game does not stutter
       if(J.stop)return;const [N,ms,loop]=M.clips[n],blob=new Blob([nbBytes(src.png[n])],{type:'image/webp'});let b=await createImageBitmap(blob);const h0=b.height;
       const h=Math.min(h0,Math.max(40,Math.ceil((n in NB_BIG?NB_BIG[n]:D.z)*sc)));
-      if(h<h0*.9){const s=await createImageBitmap(b,0,0,b.width,b.height,{resizeWidth:h*N,resizeHeight:h,resizeQuality:'high'}).catch(()=>null);if(s){b.close?.();b=s}}
+      if(h<h0*.9){const s=await createImageBitmap(b,0,0,b.width,b.height,{resizeWidth:h*N,resizeHeight:h,resizeQuality:'high'}).catch(()=>null);if(s){b.close?.();b=s}b=shrink(b,h*N,h)}
       if(J.stop){b.close?.();return}
       J.c[n]={b,n:N,ms,loop,w:b.width/N,h:b.height};await new Promise(r=>setTimeout(r,12));
     }
@@ -1168,7 +1175,7 @@ $('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start
 $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.47';
+const VERSION='4.48';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 // everything new since 4.0 in one text, by category: a new change is added to its category here (older versions are listed one by one below)
@@ -1181,7 +1188,7 @@ const NEWS=[
  {c:'🔊 Zvuk',n:['Svaki od deset novih bosova ima svoje zvukove','Svaka nova moć i svaka evolucija ima svoj zvuk','Preko 70 novih zvukova: svaki bos i mini bos ima svoj dolazak i pad, a bosovi i zvuk za svaki napad','Svaki događaj ima svoj zvuk: meteori, magla, svetilište, kutija, jaje, stampedo, Swarm i slepi miševi','Novi zvukovi za bacanje, pogodak, dijamante, led, raketu, Mega talas, Super Novu, dugmad, novu moć, pobedu i kraj igre','Što je nešto dalje od Vuleta, to se tiše čuje']},
  {c:'🎨 Izgled',n:['Red tvojih moći iznad kartica ima novi izgled: drvena tabla sa fosilom i lobanjom, okvir za svaku moć i zlatnik sa nivoom','Šiljko, Kamenko, Veliki Tup, Nebeska Kraljica, Kapetan Rogovi i T-Reks Kralj imaju svoje portrete, pored trake zdravlja i kad se pojave','Nove kartice za izbor moći: kamen, lišće i pergament','Svaka moć ima svoju nacrtanu sliku umesto emojija, i na karticama i na dugmadima za Mega talas i Super Novu','Nacrtani efekti umesto starih: list, raketa sa živim plamenom, eksplozija, led oko zaleđenog dinosaurusa i pahulje oko usporenog bosa','Crvena staza pokazuje kuda će bos da se zaleti','Ispod i iza kamene ograde se nastavlja ista podloga kao u areni, umesto tamne pozadine','Dijamanti u tri boje, ljubičasti, zeleni i plavi, sa animacijom; vredniji su veći','Korgi ima animacije za mirovanje, hod i napad','Šiljko baca nove koštane šiljke','Nova dugmad: žuto IGRAJ, kamena u meniju i zlatna u igri']},
  {c:'🎮 Meni i upravljanje',n:['Igra je na srpskom ili engleskom: jezik se bira na glavnom meniju i igra ga pamti','Ocenjivanje igre je izbačeno','Dugmad u meniju su gore levo i sva su iste veličine','U meniju se džojstikom ide u sva četiri smera','Zvuk se isključuje na glavnom meniju i igra to pamti','Patch notes su od verzije 4.0 jedan tekst, podeljen po kategorijama']},
- {c:'🔧 Aplikacija i ispravke',n:['Igra je oko 40% manja, pa se nova verzija brže preuzima','Manje seckanja: slike se pri učitavanju smanje na veličinu tvog ekrana i troše manje memorije, a senke i natpisi se crtaju brže','Kad igra uspori, ranije sama malo smanji oštrinu slike da bi ostala tečna','Kad na travi ima mnogo dijamanata, novi se spajaju sa najbližim u veće, i nijedan se ne gubi','Verzije do 4.20 su obrisane sa interneta','Nova ikonica aplikacije: Vule jaše T-Reksa (vidi se kad se instalira APK 4.26 ili noviji)','Na Android telefonu dugmad za Mega talas i Super Novu rade na dodir','Preuzimanje novih verzija troši manje memorije, pa ne puca na slabijim telefonima']},
+ {c:'🔧 Aplikacija i ispravke',n:['Igra radi i na iPhone-u i iPad-u: otvori stranicu u Safariju i dodaj je na početni ekran. Radi i bez interneta, a nove verzije stižu same','Igra je oko 40% manja, pa se nova verzija brže preuzima','Manje seckanja: slike se pri učitavanju smanje na veličinu tvog ekrana i troše manje memorije, a senke i natpisi se crtaju brže','Kad igra uspori, ranije sama malo smanji oštrinu slike da bi ostala tečna','Kad na travi ima mnogo dijamanata, novi se spajaju sa najbližim u veće, i nijedan se ne gubi','Verzije do 4.20 su obrisane sa interneta','Nova ikonica aplikacije: Vule jaše T-Reksa (vidi se kad se instalira APK 4.26 ili noviji)','Na Android telefonu dugmad za Mega talas i Super Novu rade na dodir','Preuzimanje novih verzija troši manje memorije, pa ne puca na slabijim telefonima']},
 ];
 const PATCHES=[
  {v:'3.9',n:['Zid se ne razvlači: slika zida se lepi komad do komada u svojoj pravoj proporciji, a poslednji komad se samo preseče']},
@@ -1200,7 +1207,7 @@ const NEWS_EN=[
  {c:'🔊 Sound',n:['Each of the ten new bosses has its own sounds','Every new power and every evolution has its own sound','More than 70 new sounds: every boss and mini boss has its own arrival and fall, and bosses a sound for each attack','Every event has its own sound: meteors, fog, shrine, chest, egg, stampede, Swarm and bats','New sounds for throwing, hits, gems, ice, the rocket, Mega Wave, Super Nova, buttons, a new power, winning and the end of a game','The farther something is from Vule, the quieter it sounds']},
  {c:'🎨 Looks',n:['The row of your powers above the cards has a new look: a wooden board with a fossil and a skull, a frame for each power and a gold coin with its level','The six first bosses have their own portraits, next to the health bar and when they arrive','New cards for choosing powers: stone, leaves and parchment','Every power has its own painted picture instead of an emoji, on the cards and on the Mega Wave and Super Nova buttons','Painted effects: leaf, rocket with a living flame, explosion, ice around a frozen dinosaur and snowflakes around a slowed boss','A red lane shows where a boss is about to charge','The same ground continues under and behind the stone fence, instead of a dark background','Gems in three colours, purple, green and blue, with animation; the more valuable ones are bigger','The Corgi has animations for standing, walking and attacking','Spike, the first boss, throws new bone spikes','New buttons: a yellow PLAY, stone ones in the menu and golden ones in the game']},
  {c:'🎮 Menu and controls',n:['The game is in Serbian or English: choose the language in the main menu and the game remembers it','Rating the game has been removed','The menu buttons are at the top left and all the same size','The joystick moves in all four directions in the menu','Sound can be turned off in the main menu and the game remembers it','Since version 4.0 the patch notes are one text, split by category']},
- {c:'🔧 App and fixes',n:['The game is about 40% smaller, so a new version downloads faster','Less stutter: pictures are shrunk to the size of your screen while loading and need less memory, and shadows and texts are drawn faster','When the game slows down it lowers the sharpness a little sooner to stay smooth','When there are many gems on the grass, new ones join the nearest into bigger ones, and none is lost','Versions up to 4.20 were removed from the internet','New app icon: Vule riding the T-Rex (you see it after installing APK 4.26 or newer)','On Android phones the Mega Wave and Super Nova buttons work by touch','Downloading new versions uses less memory, so it does not crash on weaker phones']},
+ {c:'🔧 App and fixes',n:['The game works on iPhone and iPad: open the page in Safari and add it to the Home Screen. It works offline too, and new versions come by themselves','The game is about 40% smaller, so a new version downloads faster','Less stutter: pictures are shrunk to the size of your screen while loading and need less memory, and shadows and texts are drawn faster','When the game slows down it lowers the sharpness a little sooner to stay smooth','When there are many gems on the grass, new ones join the nearest into bigger ones, and none is lost','Versions up to 4.20 were removed from the internet','New app icon: Vule riding the T-Rex (you see it after installing APK 4.26 or newer)','On Android phones the Mega Wave and Super Nova buttons work by touch','Downloading new versions uses less memory, so it does not crash on weaker phones']},
 ];
 const PATCHES_EN={
  '3.9':['The wall is no longer stretched: its picture is laid piece by piece in its true proportions, and only the last piece is cut'],
@@ -2593,13 +2600,13 @@ function bar(x,y,w,h,f,col){ctx.fillStyle='#1b1208';ctx.fillRect(x-3,y-3,w+6,h+6
 function hud(){
   ctx.textBaseline='middle';ctx.textAlign='left';
   const hs=Math.min(28,(W-150)/G.maxHp);
-  const mx=window.IS_TV?Math.round(W*.04):0,my=window.IS_TV?Math.round(H*.05):0;   // TVs crop the edges
+  const mx=window.IS_TV?Math.round(W*.04):SAFE.l,my=window.IS_TV?Math.round(H*.05):Math.max(0,SAFE.t-6),mb=window.IS_TV?my:Math.max(0,SAFE.b-10);   // TVs crop the edges, iPhones have a notch
   ctx.font=`${hs-3}px system-ui`;
   for(let i=0;i<G.maxHp;i++){const c=heartPic(i<G.hp?'❤️':'🖤',hs-3);dI(c,10+mx+i*hs,28+my-c.height/DPR/2,c.width/DPR,c.height/DPR)}
   if(G.hard&&SKULL_IMG.naturalWidth){ctx.imageSmoothingEnabled=true;dI(SKULL_IMG,14+mx+hs,13+my,34,30);ctx.imageSmoothingEnabled=false}
   bar(13+mx,52+my,Math.min(220,W-150),12,G.xp/G.need,'#4fe3ff');
   ctx.font='900 18px ui-rounded,system-ui';ctx.lineWidth=5;ctx.strokeStyle='#3b2410';ctx.fillStyle='#ffd84a';tx(nice(score()),12+mx,82+my);
-  const bw=Math.min(420,W-70),bx=(W-bw)/2,by=H-30-my;
+  const bw=Math.min(420,W-70),bx=(W-bw)/2,by=H-30-mb;
   const def=G.order[Math.min(G.bossI,G.order.length-1)];
   if(G.boss){
     bar(bx,by,bw,14,G.boss.hp/G.boss.def.hp,'#ff5a48');
@@ -2613,7 +2620,7 @@ function hud(){
   bossIcon(def.kind,bx+bw+8,by+2,44);
   ctx.font='800 13px system-ui';ctx.textAlign='left';ctx.fillStyle='#fff';tx(`${Math.min(G.bossI+1,G.order.length)}/${G.order.length}`,bx,by-14,0,true);
   {                                                              // how many dinos were beaten: bottom-left corner (above the boss bar on a narrow phone screen)
-    const cy=bx>=150?H-20-my:by-48, ix=12+mx+24;
+    const cy=bx-mx>=150?H-20-mb:by-48, ix=12+mx+24;
     drawDino('raptor','walk',0,ix,cy+16,1,.5);                    // a little Velociraptor as the icon (works on every TV, no emoji needed)
     ctx.font='900 24px ui-rounded,system-ui';ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineWidth=6;ctx.strokeStyle='#3b2410';ctx.fillStyle='#fff';
     tx('× '+G.popped,ix+30,cy+1);ctx.textBaseline='alphabetic';
@@ -2696,6 +2703,34 @@ waitForAssets(f=>{const v=LD_BASE+(1-LD_BASE)*f;$('ldFill').style.width=(v*100).
 
 Object.assign(window,{padMove,padButton,padBack,appPause});
 const pb=document.getElementById('playBtn');pb.disabled=false;hardLabel();
+})();
+</script>
+<script>
+// The page as an app: works without the internet, updates itself, and tells iPhone owners how to put it on the Home Screen.
+(()=>{
+  const inMenu=()=>{const m=document.getElementById('menu');return !!m&&!m.hidden};
+  if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',async()=>{
+    try{
+      const had=!!navigator.serviceWorker.controller,g=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});let done=false;
+      const next=()=>{if(g.waiting&&had&&inMenu())g.waiting.postMessage('go')};                    // a new version starts only from the menu, never in the middle of a game
+      g.addEventListener('updatefound',()=>{const w=g.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')next()})});
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&inMenu()){done=true;location.reload()}});
+      next();document.addEventListener('visibilitychange',()=>{if(!document.hidden){g.update().catch(()=>{});next()}});
+    }catch(e){}
+  });
+  addEventListener('gesturestart',e=>e.preventDefault());                                          // no zooming with two fingers
+  let lock=null;const awake=async()=>{try{if(!document.hidden&&navigator.wakeLock&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch(e){}};
+  addEventListener('pointerup',awake);document.addEventListener('visibilitychange',awake);          // the screen stays on while he plays with a joystick
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
+  let seen=false;try{seen=localStorage.getItem('vuleIos')==='1'}catch(e){}
+  if(ios&&!app&&!seen){
+    let en=false;try{en=localStorage.getItem('vuleLang')==='en'}catch(e){}
+    const d=document.createElement('div');d.id='iosHint';d.style.cssText='position:fixed;z-index:20;padding:10px 44px 10px 14px;border-radius:14px;border:3px solid #3b2410;background:#ffe9b0;color:#3b2410;font:700 14px/1.35 system-ui;box-shadow:0 4px 0 #3b2410';
+    d.innerHTML=(en?'📱 Play it as an app: tap <b>Share</b>, then <b>Add to Home Screen</b>.':'📱 Igraj kao aplikaciju: dodirni <b>Podeli</b> (Share), pa <b>Dodaj na početni ekran</b> (Add to Home Screen).')+'<button aria-label="OK" style="position:absolute;right:6px;top:6px;width:32px;height:32px;padding:0;border:0;box-shadow:none;border-radius:10px;background:#3b2410;color:#fff;font:900 16px system-ui">✕</button>';
+    const place=()=>{const L=innerWidth>innerHeight;d.style.left=L?'auto':'4vw';d.style.right=L?'max(10px,env(safe-area-inset-right,0px))':'4vw';d.style.top=L?'62px':'auto';d.style.bottom=L?'auto':'calc(96px + env(safe-area-inset-bottom,0px))';d.style.width=L?'min(36vw,300px)':'auto'};place();addEventListener('resize',place);
+    d.querySelector('button').onclick=()=>{d.remove();try{localStorage.setItem('vuleIos','1')}catch(e){}};document.body.appendChild(d);
+    setInterval(()=>{d.hidden=!inMenu()},400);
+  }
 })();
 </script>
 </body>

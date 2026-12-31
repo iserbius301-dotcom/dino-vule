@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.48",
+      "name": "iPhone i iPad",
+      "date": "2027-01-01",
+      "file": "v4.48.html",
+      "size": 27583984,
+      "notes": "Igra može da se doda na početni ekran iPhone-a",
+      "name_en": "iPhone and iPad",
+      "notes_en": "The game can be added to the Home Screen of an iPhone"
+    },
+    {
       "id": "4.47",
       "name": "Novi red moći",
       "date": "2027-01-01",
@@ -261,5 +271,5 @@
       "notes": "Podloga se nastavlja ispod i iza kamene ograde"
     }
   ],
-  "latest": "4.47"
+  "latest": "4.48"
 }
