@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.52",
+      "name": "Džojstik na računaru",
+      "date": "2027-01-01",
+      "file": "v4.52.html",
+      "size": 28993042,
+      "notes": "Radi više vrsta džojstika, i početni ekran pokazuje da li je povezan",
+      "name_en": "Joystick on the computer",
+      "notes_en": "More kinds of joysticks work on Windows, and the main screen shows whether one is connected"
+    },
+    {
       "id": "4.51",
       "name": "Lenka oživela u meniju",
       "date": "2027-01-01",
@@ -301,5 +311,5 @@
       "notes": "Podloga se nastavlja ispod i iza kamene ograde"
     }
   ],
-  "latest": "4.51"
+  "latest": "4.52"
 }

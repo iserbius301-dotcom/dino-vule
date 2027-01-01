@@ -40,6 +40,7 @@
   .tv #hardBtn{left:3vw;bottom:3vh}
   #hardBtn span{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:8px;padding:2px 10px;border-radius:10px;background:rgba(40,8,4,.85);color:#ffe9a8;font-size:clamp(11px,2.9vh,20px);white-space:nowrap}
   #hardBtn span:empty{display:none}
+  #padTag{position:absolute;z-index:2;right:max(12px,env(safe-area-inset-right));bottom:max(34px,env(safe-area-inset-bottom));padding:5px 12px;border-radius:12px;background:rgba(20,40,20,.8);color:#ffe9a8;font-weight:800;font-size:clamp(12px,2.3vh,18px)}
   [hidden]{display:none!important}
   @media (max-aspect-ratio:1/1){
     #playBtn{position:relative;bottom:auto;margin:18px auto 0;--h:min(84px,21vw)}
@@ -179,7 +180,7 @@
     <button class="art" id="soundBtn">🔊 Zvuk: UKLJUČEN</button>
     <button class="art" id="versBtn" hidden data-en="⚙ Versions">⚙ Verzije</button>
   </div>
-  <small id="verTag"></small>
+  <small id="verTag"></small><small id="padTag" hidden></small>
   <p id="howTo" data-en="Drag your finger, or use the arrow keys or a joystick to run.">Prevuci prst, koristi strelice ili džojstik da trčiš.</p>
 </div>
 <div class="screen" id="hero" hidden><div id="heroBg"></div><h2 data-en="Who is playing?">Ko danas igra?</h2><div id="heroes"><button data-h="vule" aria-label="Vule"><img alt=""><b>Vule</b></button><button class="lenka" data-h="lenka" aria-label="Magična Lenka"><img alt=""><b data-en="Magic Lenka">Magična Lenka</b></button></div><div class="row"><button class="art" id="heroBack" data-en="◀ Back">◀ Nazad</button></div></div>
@@ -1215,18 +1216,46 @@ function padBack(){
   return state==='menu'?'exit':state==='win'?($('winMenuBtn').click(),'stay'):'stay';
 }
 let gpDown=false, gpSeen=false;
+const GPS={};                                                     // every controller the browser lists: how it looked at first, how it looks now, when it last changed
+function activePad(){                                             // the one somebody is really using: keyboards, mice and virtual devices are sometimes listed as a controller too
+  let list;try{list=navigator.getGamepads?.()||[]}catch(e){return null}
+  let best=null,at=-1e9;
+  for(const gp of list){
+    if(!gp||gp.connected===false)continue;
+    const k=gp.index+'|'+gp.id,sig=Array.from(gp.axes,v=>Math.round((v||0)*4)).join()+'|'+Array.from(gp.buttons,b=>b&&b.pressed?1:0).join('');
+    let p=GPS[k];if(!p)p=GPS[k]={rest:[...gp.axes],sig,at:-gp.index};
+    if(p.sig!==sig){p.sig=sig;p.at=performance.now()}
+    if(p.at>at){at=p.at;best=gp;best_=p}
+  }
+  return best;
+}
+let best_=null;
+function readPad(gp,p){                                           // the same answer for every kind of controller
+  const dz=v=>Math.abs(v||0)>.25?v:0, on=i=>!!gp.buttons[i]?.pressed, c=v=>Math.max(-1,Math.min(1,v)), ax=gp.axes;
+  if(gp.mapping==='standard')return {x:c(dz(ax[0])+on(15)-on(14)),y:c(dz(ax[1])+on(13)-on(12)),ax:dz(ax[2]),ay:dz(ax[3]),b:['a','b','x','y'].find((k,i)=>on(i))||null,st:on(8)||on(9)};
+  // an older or plain USB joystick: its buttons and sticks are numbered differently, and the cross is often one axis with eight values
+  let hx=0,hy=0;
+  if(ax.length>9&&ax[9]&&ax[9]>=-1.01&&ax[9]<=1.01){const a=Math.round((ax[9]+1)*3.5)*Math.PI/4;hx=Math.round(Math.sin(a));hy=-Math.round(Math.cos(a))}
+  if(gp.buttons.length>=16){hx+=on(15)-on(14);hy+=on(13)-on(12)}
+  const ok=i=>Math.abs(p.rest[i]||0)<.5?dz(ax[i]):0, r=ax.length>5?5:3;      // a trigger rests at the end of its axis: that is not a stick
+  const f=[0,1,2,3].find(on);
+  return {x:c(dz(ax[0])+hx),y:c(dz(ax[1])+hy),ax:ok(2),ay:ok(r),b:f==null?null:state==='play'?(f===1||f===2?'a':'x'):'ok',st:on(8)||on(9)};
+}
+function padTag(gp){                                              // the main screen of a computer says whether a joystick is there
+  const e=$('padTag'),t=gp?'🎮 '+(gp.id.replace(/\(.*$|^[0-9a-f]{4}-[0-9a-f]{4}-/gi,'').replace(/\s+/g,' ').trim().slice(0,28)||T('Džojstik','Joystick'))+' ✓':T('🎮 Džojstik: pritisni bilo koje dugme na njemu','🎮 Joystick: press any button on it');
+  if(e.textContent!==t)e.textContent=t;
+}
+const IS_PC=!window.IS_TV&&typeof Android==='undefined'&&matchMedia('(pointer:fine)').matches;
 function pollGamepad(){           // controllers plugged into a computer or phone
   if(window.IS_TV)return;         // the TV app sends its own input
-  let list;try{list=navigator.getGamepads?.()||[]}catch(e){return}
-  const gp=[...list].find(Boolean);
-  if(!gp){if(gpSeen){gpSeen=false;padMove(0,0);padAim(0,0)}return}
+  const gp=activePad();
+  if(state==='menu'){$('padTag').hidden=!gp&&!IS_PC;padTag(gp)}
+  if(!gp){if(gpSeen){gpSeen=gpDown=false;padMove(0,0);padAim(0,0)}return}
   gpSeen=true;
-  const dz=v=>Math.abs(v||0)>.25?v:0, on=i=>!!gp.buttons[i]?.pressed;
-  padMove(Math.max(-1,Math.min(1,dz(gp.axes[0])+on(15)-on(14))),Math.max(-1,Math.min(1,dz(gp.axes[1])+on(13)-on(12))));
-  padAim(dz(gp.axes[2]),dz(gp.axes[3]));
-  const face=['a','b','x','y'].find((k,i)=>on(i)), st=on(8)||on(9);
-  if((face||st)&&!gpDown)padButton(st?'start':face);
-  gpDown=!!face||st;
+  const r=readPad(gp,best_);
+  padMove(r.x,r.y);padAim(r.ax,r.ay);
+  if((r.b||r.st)&&!gpDown)padButton(r.st?'start':r.b);
+  gpDown=!!r.b||r.st;
 }
 addEventListener('pointerdown',e=>{
   // the TV app installed on a phone: the first finger on the screen turns it into the phone version (touch buttons work)
@@ -1252,7 +1281,7 @@ $('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam();i
 $('waveBtn').addEventListener('pointermove',dragAim);for(const ev of['pointerup','pointercancel','lostpointercapture'])$('waveBtn').addEventListener(ev,dropAim);
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.51';
+const VERSION='4.52';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 // everything new since 4.0 in one text, by category: a new change is added to its category here (older versions are listed one by one below)
@@ -1265,7 +1294,7 @@ const NEWS=[
  {c:'🏆 Rang lista',n:['Tri liste preko interneta: 5 najboljih danas, 5 najboljih ove nedelje i 5 najboljih svih vremena, posebno za običnu i za hardcore igru','Dnevna lista kreće iz početka svake ponoći, a nedeljna svakog ponedeljka','Sve liste su krenule od nule u verziji 4.41','Na kraju igre se upisuje ime ako je rezultat u današnjih top 5 i ima bar 500 poena; ako nije, igra kaže zašto','Ime se kuca tastaturom, a na TV-u džojstikom. Može i ćirilica, na listi se piše latinicom','Za svako ime se pamti najbolji rezultat']},
  {c:'🔊 Zvuk',n:['Svaki od deset novih bosova ima svoje zvukove','Svaka nova moć i svaka evolucija ima svoj zvuk','Preko 70 novih zvukova: svaki bos i mini bos ima svoj dolazak i pad, a bosovi i zvuk za svaki napad','Svaki događaj ima svoj zvuk: meteori, magla, svetilište, kutija, jaje, stampedo, Swarm i slepi miševi','Novi zvukovi za bacanje, pogodak, dijamante, led, raketu, Mega talas, Super Novu, dugmad, novu moć, pobedu i kraj igre','Što je nešto dalje od Vuleta, to se tiše čuje']},
  {c:'🎨 Izgled',n:['Red tvojih moći iznad kartica ima novi izgled: drvena tabla sa fosilom i lobanjom, okvir za svaku moć i zlatnik sa nivoom','Šiljko, Kamenko, Veliki Tup, Nebeska Kraljica, Kapetan Rogovi i T-Reks Kralj imaju svoje portrete, pored trake zdravlja i kad se pojave','Nove kartice za izbor moći: kamen, lišće i pergament','Svaka moć ima svoju nacrtanu sliku umesto emojija, i na karticama i na dugmadima za Mega talas i Super Novu','Nacrtani efekti umesto starih: list, raketa sa živim plamenom, eksplozija, led oko zaleđenog dinosaurusa i pahulje oko usporenog bosa','Crvena staza pokazuje kuda će bos da se zaleti','Ispod i iza kamene ograde se nastavlja ista podloga kao u areni, umesto tamne pozadine','Dijamanti u tri boje, ljubičasti, zeleni i plavi, sa animacijom; vredniji su veći','Korgi ima animacije za mirovanje, hod i napad','Šiljko baca nove koštane šiljke','Nova dugmad: žuto IGRAJ, kamena u meniju i zlatna u igri']},
- {c:'🎮 Meni i upravljanje',n:['Igra je na srpskom ili engleskom: jezik se bira na glavnom meniju i igra ga pamti','Ocenjivanje igre je izbačeno','Dugmad u meniju su gore levo i sva su iste veličine','U meniju se džojstikom ide u sva četiri smera','Zvuk se isključuje na glavnom meniju i igra to pamti','Patch notes su od verzije 4.0 jedan tekst, podeljen po kategorijama']},
+ {c:'🎮 Meni i upravljanje',n:['Na računaru sada radi više vrsta džojstika, i kad je uz njega priključen još neki uređaj. Početni ekran pokazuje da li je džojstik povezan','Igra je na srpskom ili engleskom: jezik se bira na glavnom meniju i igra ga pamti','Ocenjivanje igre je izbačeno','Dugmad u meniju su gore levo i sva su iste veličine','U meniju se džojstikom ide u sva četiri smera','Zvuk se isključuje na glavnom meniju i igra to pamti','Patch notes su od verzije 4.0 jedan tekst, podeljen po kategorijama']},
  {c:'🔧 Aplikacija i ispravke',n:['Igra radi i na iPhone-u i iPad-u: otvori stranicu u Safariju i dodaj je na početni ekran. Radi i bez interneta, a nove verzije stižu same','Igra je oko 40% manja, pa se nova verzija brže preuzima','Manje seckanja: slike se pri učitavanju smanje na veličinu tvog ekrana i troše manje memorije, a senke i natpisi se crtaju brže','Kad igra uspori, ranije sama malo smanji oštrinu slike da bi ostala tečna','Kad na travi ima mnogo dijamanata, novi se spajaju sa najbližim u veće, i nijedan se ne gubi','Verzije do 4.20 su obrisane sa interneta','Nova ikonica aplikacije: Vule jaše T-Reksa (vidi se kad se instalira APK 4.26 ili noviji)','Na Android telefonu dugmad za Mega talas i Super Novu rade na dodir','Preuzimanje novih verzija troši manje memorije, pa ne puca na slabijim telefonima']},
 ];
 const PATCHES=[
@@ -1285,7 +1314,7 @@ const NEWS_EN=[
  {c:'🏆 High scores',n:['Three online lists: the 5 best of today, the 5 best of this week and the 5 best of all time, separate for the normal and the hardcore game','The daily list starts over every midnight, the weekly one every Monday','All lists started from zero in version 4.41','At the end you enter a name if the score is in the top 5 of today and at least 500 points; if not, the game says why','The name is typed on a keyboard, on a TV with the joystick. Cyrillic works too and is shown in Latin letters','Every name keeps its best score']},
  {c:'🔊 Sound',n:['Each of the ten new bosses has its own sounds','Every new power and every evolution has its own sound','More than 70 new sounds: every boss and mini boss has its own arrival and fall, and bosses a sound for each attack','Every event has its own sound: meteors, fog, shrine, chest, egg, stampede, Swarm and bats','New sounds for throwing, hits, gems, ice, the rocket, Mega Wave, Super Nova, buttons, a new power, winning and the end of a game','The farther something is from Vule, the quieter it sounds']},
  {c:'🎨 Looks',n:['The row of your powers above the cards has a new look: a wooden board with a fossil and a skull, a frame for each power and a gold coin with its level','The six first bosses have their own portraits, next to the health bar and when they arrive','New cards for choosing powers: stone, leaves and parchment','Every power has its own painted picture instead of an emoji, on the cards and on the Mega Wave and Super Nova buttons','Painted effects: leaf, rocket with a living flame, explosion, ice around a frozen dinosaur and snowflakes around a slowed boss','A red lane shows where a boss is about to charge','The same ground continues under and behind the stone fence, instead of a dark background','Gems in three colours, purple, green and blue, with animation; the more valuable ones are bigger','The Corgi has animations for standing, walking and attacking','Spike, the first boss, throws new bone spikes','New buttons: a yellow PLAY, stone ones in the menu and golden ones in the game']},
- {c:'🎮 Menu and controls',n:['The game is in Serbian or English: choose the language in the main menu and the game remembers it','Rating the game has been removed','The menu buttons are at the top left and all the same size','The joystick moves in all four directions in the menu','Sound can be turned off in the main menu and the game remembers it','Since version 4.0 the patch notes are one text, split by category']},
+ {c:'🎮 Menu and controls',n:['More kinds of joysticks now work on a computer, even with other devices plugged in. The main screen shows whether the joystick is connected','The game is in Serbian or English: choose the language in the main menu and the game remembers it','Rating the game has been removed','The menu buttons are at the top left and all the same size','The joystick moves in all four directions in the menu','Sound can be turned off in the main menu and the game remembers it','Since version 4.0 the patch notes are one text, split by category']},
  {c:'🔧 App and fixes',n:['The game works on iPhone and iPad: open the page in Safari and add it to the Home Screen. It works offline too, and new versions come by themselves','The game is about 40% smaller, so a new version downloads faster','Less stutter: pictures are shrunk to the size of your screen while loading and need less memory, and shadows and texts are drawn faster','When the game slows down it lowers the sharpness a little sooner to stay smooth','When there are many gems on the grass, new ones join the nearest into bigger ones, and none is lost','Versions up to 4.20 were removed from the internet','New app icon: Vule riding the T-Rex (you see it after installing APK 4.26 or newer)','On Android phones the Mega Wave and Super Nova buttons work by touch','Downloading new versions uses less memory, so it does not crash on weaker phones']},
 ];
 const PATCHES_EN={
