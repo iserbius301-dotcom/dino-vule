@@ -1233,7 +1233,7 @@ function readPad(gp,p){                                           // the same an
   return {x:c(dz(ax[0])+hx),y:c(dz(ax[1])+hy),ax:ok(2),ay:ok(r),b:f==null?null:state==='play'?(f===1||f===2?'a':'x'):'ok',st:on(8)||on(9)};
 }
 function padTag(gp){                                              // the main screen of a computer says whether a joystick is there
-  const e=$('padTag'),t=gp?'🎮 '+(gp.id.replace(/\(.*$|^[0-9a-f]{4}-[0-9a-f]{4}-/gi,'').replace(/\s+/g,' ').trim().slice(0,28)||T('Džojstik','Joystick'))+' ✓':T('🎮 Džojstik: pritisni bilo koje dugme na njemu','🎮 Joystick: press any button on it');
+  const e=$('padTag'),t=gp?'🎮 '+(String(gp.id||'').replace(/\(.*$|^[0-9a-f]{4}-[0-9a-f]{4}-/gi,'').replace(/\s+/g,' ').trim().slice(0,28)||T('Džojstik','Joystick'))+' ✓':T('🎮 Džojstik: pritisni bilo koje dugme na njemu','🎮 Joystick: press any button on it');
   if(e.textContent!==t)e.textContent=t;
 }
 const IS_PC=!window.IS_TV&&typeof Android==='undefined'&&matchMedia('(pointer:fine)').matches;
@@ -2756,7 +2756,7 @@ function frame(now){
     perfT+=Math.min(.1,raw);perfN++;
     if(perfN>=90){const a=perfT/perfN;if(a>.03&&RS>.52){RS=Math.max(.5,RS*.88);resize()}else if(a>.0225&&RS>.76){RS=Math.max(.75,RS*.92);resize()}perfT=perfN=0}      // a little smaller already below 45 pictures a second
   }else perfT=perfN=0;
-  pollGamepad();
+  try{pollGamepad()}catch(e){}                                  // a strange controller must never stop the game
   if(state==='play')update(dt);
   if(G&&state==='play'){                                       // only touch the page when something changed
     const busy=!!G.beam||!!G.nova;
