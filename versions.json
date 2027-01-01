@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.50",
+      "name": "Magična Lenka",
+      "date": "2027-01-01",
+      "file": "v4.50.html",
+      "size": 28818218,
+      "notes": "Nova junakinja: pre igre biraš Vuleta ili Lenku",
+      "name_en": "Magic Lenka",
+      "notes_en": "A new hero: choose Vule or Lenka before the game"
+    },
+    {
       "id": "4.49",
       "name": "Mega talas u pokretu",
       "date": "2027-01-01",
@@ -281,5 +291,5 @@
       "notes": "Podloga se nastavlja ispod i iza kamene ograde"
     }
   ],
-  "latest": "4.49"
+  "latest": "4.50"
 }
