@@ -500,7 +500,7 @@ function startBeam(){
   let t=G.boss&&G.boss.hp>0&&!G.boss.up?G.boss:null,best=1e9;           // starts pointing at the boss, else the nearest dino
   if(!t)for(const e of G.enemies){const d=Math.hypot(e.x-G.x,e.y-G.y);if(e.hp>0&&d<best){best=d;t=e}}
   const face=t?(t.x<G.x?-1:1):G.face;
-  G.beam={t:0,ang:0,face,ticks:0};
+  G.beam={t:0,ang:0,face,ticks:0,hand:0,at:performance.now()-250};
   const o=beamOrigin();G.beam.ang=t?Math.atan2(t.y-o.y,t.x-o.x):(face<0?Math.PI:0);
   G.charge=0;G.ready=false;G.throwing=null;
   tune([392,523,659]);
@@ -640,16 +640,28 @@ function beamHit(){
   if(eg&&eg.burst==null){const rx=eg.x-o.x,ry=eg.y-o.y,k=Math.max(0,Math.min(beamLen(b),rx*dx+ry*dy));if(Math.hypot(rx-dx*k,ry-dy*k)<eg.r+st.w/2)hurtEgg(eg.max/12)}
   if(b.ticks%3===1)beep(rand(300,420),.07,'square',.04,200);
 }
-function stepBeam(dt,ax,ay){
+const BEAM_WAIST=30;                                              // pixels above his feet: below it the legs are drawn from the walk
+const BEAM_SPEED=.6;                                               // how fast he runs while the wave lasts
+let aim=null; const padA={x:0,y:0}, mouseAt={x:0,y:0,t:-9e9};      // aim: the finger that turns the wave {id,x,y,dx,dy}
+function beamTarget(){                                             // where the wave should point now, as an angle; hand: a person is aiming
+  const b=G.beam,o=beamOrigin();
+  if(Math.hypot(padA.x,padA.y)>.35)return {a:Math.atan2(padA.y,padA.x),hand:true};
+  if(aim){if(Math.hypot(aim.dx,aim.dy)>10)aim.a=Math.atan2(aim.dy,aim.dx);if(aim.a!=null)return {a:aim.a,hand:true}}
+  if(mouseAt.t>b.at)return {a:Math.atan2((mouseAt.y-H/2)/S+G.y-o.y,(mouseAt.x-W/2)/S+G.x-o.x),hand:true};
+  if(b.hand>0)return null;                                          // he has just let go: the wave stays where it is for a moment
+  const t=G.boss&&G.boss.hp>0&&!G.boss.up?G.boss:null;if(t)return {a:Math.atan2(t.y-o.y,t.x-o.x)};
+  if(!(b.tgt&&b.tgt.hp>0&&!b.tgt.up)){let best=1e9;b.tgt=null;for(const e of G.enemies){if(e.hp<=0||e.up||e.gold)continue;let da=Math.atan2(e.y-o.y,e.x-o.x)-b.ang;da=Math.abs(Math.atan2(Math.sin(da),Math.cos(da)));const d=Math.hypot(e.x-o.x,e.y-o.y);if(d>560)continue;const q=d+da*130;if(q<best){best=q;b.tgt=e}}}
+  return b.tgt?{a:Math.atan2(b.tgt.y-o.y,b.tgt.x-o.x)}:null;
+}
+function stepBeam(dt){
   const st=waveStats();
   G.charge=Math.min(st.cd,G.charge+dt);                       // keeps filling while he fires, so it is 15 s from press to press
   if(G.charge>=st.cd&&!G.ready){G.ready=true;if(!G.beam)beep(1175,.14,'triangle',.06,200)}
   const b=G.beam;if(!b)return;
   b.t+=dt;
-  if(Math.hypot(ax,ay)>.3){                                    // steer with the stick, finger or arrow keys
-    let da=Math.atan2(ay,ax)-b.ang;da=Math.atan2(Math.sin(da),Math.cos(da));
-    b.ang+=Math.max(-6.5*dt,Math.min(6.5*dt,da));
-  }
+  if(b.hand>0)b.hand-=dt;
+  const to=beamTarget();
+  if(to){let da=to.a-b.ang;da=Math.atan2(Math.sin(da),Math.cos(da));const v=(to.hand?9:3.2)*dt;b.ang+=Math.max(-v,Math.min(v,da));if(to.hand)b.hand=.8}
   const c=Math.cos(b.ang);if(c>.25)b.face=1;else if(c<-.25)b.face=-1;
   const tf=b.t-WAVE_WIND;
   if(tf>=0&&!b.fired){b.fired=true;sfx('Mega_talas',{vol:1.2});if(evo('ice_wave')){const o=beamOrigin();vfx('ice_wave',o.x+Math.cos(b.ang)*150,o.y+Math.sin(b.ang)*150,300,{rot:Math.abs(b.ang)>1.57?b.ang+Math.PI:b.ang,flip:Math.abs(b.ang)>1.57});sfx('Up_ice_wave')}}
@@ -1055,7 +1067,7 @@ function show(name){
   screens.forEach(s=>$(s).hidden=s!==name);
   $('pauseBtn').hidden=state!=='play';
   $('waveBtn').hidden=state!=='play';$('novaBtn').hidden=state!=='play';
-  stick=null;keys.clear();
+  stick=aim=null;keys.clear();
   focusI=0;paintFocus?.();
   music();
 }
@@ -1085,16 +1097,28 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{if(e.key===' '&&state==='play')e.preventDefault()});
 addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
-addEventListener('blur',()=>{keys.clear();stick=null});
+addEventListener('blur',()=>{keys.clear();stick=aim=null});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')show('paused');else music()});
-cv.addEventListener('pointerdown',e=>{if(state!=='play')return;stick={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};cv.setPointerCapture(e.pointerId)});
+const aimWith=(e,x,y)=>{aim={id:e.pointerId,x,y,dx:0,dy:0,a:null}};
+cv.addEventListener('pointerdown',e=>{
+  if(state!=='play')return;
+  // the first finger moves him. While the wave lasts, a second one (or a first one on the right half) turns the wave
+  if(G.beam&&!aim&&e.pointerType!=='mouse'&&(stick||e.clientX>W*.55))aimWith(e,e.clientX,e.clientY);
+  else if(!stick)stick={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};
+  else return;
+  cv.setPointerCapture(e.pointerId);
+});
+function dragAim(e){if(aim&&e.pointerId===aim.id){aim.dx=e.clientX-aim.x;aim.dy=e.clientY-aim.y;const d=Math.hypot(aim.dx,aim.dy),R=60;if(d>R){aim.x+=aim.dx*(1-R/d);aim.y+=aim.dy*(1-R/d);aim.dx*=R/d;aim.dy*=R/d}}}
+function dropAim(e){if(aim&&e.pointerId===aim.id)aim=null}
 cv.addEventListener('pointermove',e=>{
+  if(e.pointerType==='mouse'&&!(stick&&e.pointerId===stick.id)){if(Math.hypot(e.clientX-mouseAt.x,e.clientY-mouseAt.y)>2)mouseAt.t=performance.now();mouseAt.x=e.clientX;mouseAt.y=e.clientY}
+  dragAim(e);
   if(!stick||e.pointerId!==stick.id)return;
   let dx=e.clientX-stick.x,dy=e.clientY-stick.y;const d=Math.hypot(dx,dy),R=50;
   if(d>R){stick.x+=dx*(1-R/d);stick.y+=dy*(1-R/d);dx*=R/d;dy*=R/d}
   stick.dx=dx/R;stick.dy=dy/R;
 });
-for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(stick&&e.pointerId===stick.id)stick=null});
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{dropAim(e);if(stick&&e.pointerId===stick.id)stick=null});
 
 // ---------- joystick, gamepad and TV remote ----------
 const pad={x:0,y:0,held:false};
@@ -1105,6 +1129,7 @@ function paintFocus(){
   document.documentElement.classList.toggle('pad',usingPad);
   if(usingPad){const b=buttons()[focusI];b?.classList.add('focus');b?.scrollIntoView?.({block:'nearest'})}
 }
+function padAim(x,y){padA.x=x;padA.y=y;if(Math.hypot(x,y)>.35)usingPad=true}        // the right stick
 function padMove(x,y){
   pad.x=x;pad.y=y;
   const big=Math.max(Math.abs(x),Math.abs(y)), tilted=big>(pad.held?.3:.55);
@@ -1146,10 +1171,11 @@ function pollGamepad(){           // controllers plugged into a computer or phon
   if(window.IS_TV)return;         // the TV app sends its own input
   let list;try{list=navigator.getGamepads?.()||[]}catch(e){return}
   const gp=[...list].find(Boolean);
-  if(!gp){if(gpSeen){gpSeen=false;padMove(0,0)}return}
+  if(!gp){if(gpSeen){gpSeen=false;padMove(0,0);padAim(0,0)}return}
   gpSeen=true;
   const dz=v=>Math.abs(v||0)>.25?v:0, on=i=>!!gp.buttons[i]?.pressed;
   padMove(Math.max(-1,Math.min(1,dz(gp.axes[0])+on(15)-on(14))),Math.max(-1,Math.min(1,dz(gp.axes[1])+on(13)-on(12))));
+  padAim(dz(gp.axes[2]),dz(gp.axes[3]));
   const face=['a','b','x','y'].find((k,i)=>on(i)), st=on(8)||on(9);
   if((face||st)&&!gpDown)padButton(st?'start':face);
   gpDown=!!face||st;
@@ -1172,15 +1198,17 @@ $('langBtn').onclick=e=>{setLang(LANG==='en'?'sr':'en');try{localStorage.setItem
 $('playBtn').onclick=start;
 $('hardBtn').onclick=()=>{HARD=!HARD;$('hardBtn').classList.toggle('on',HARD);$('hardBtn').setAttribute('aria-pressed',HARD);hardLabel();if(HARD)sfx('T_reks_rika')};
 $('againBtn').onclick=()=>finish(start);$('restartBtn').onclick=()=>finish(start);
-$('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam()});
+// press and hold the wave button, then drag: the same finger turns the wave
+$('waveBtn').addEventListener('pointerdown',e=>{e.preventDefault();startBeam();if(G&&G.beam&&!aim){aimWith(e,e.clientX,e.clientY);try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}}});
+$('waveBtn').addEventListener('pointermove',dragAim);for(const ev of['pointerup','pointercancel','lostpointercapture'])$('waveBtn').addEventListener(ev,dropAim);
 $('novaBtn').addEventListener('pointerdown',e=>{e.preventDefault();startNova()});
 // ---------- versions (TV app only): choose which published version of the game to play ----------
-const VERSION='4.48';
+const VERSION='4.49';
 $('verTag').textContent='v'+VERSION;
 // one entry per version, newest first. Every change that goes into a version is written here.
 // everything new since 4.0 in one text, by category: a new change is added to its category here (older versions are listed one by one below)
 const NEWS=[
- {c:'⚔️ Vule i moći',n:['Izbačene moći: Svetleće patike, Vozić, Kora od banane, Zmaj, Plišani meda, Vodeni balon i Zlatni magnet, i evolucija Vatrene patike','Super patike: 20, 40, 60, pa 80% brže trčanje, sada sa četiri nivoa','Fosil je duplo jači: do 20, 40, 60, pa 80% veća šteta','T-Reksov zub: duplo veća šansa za dvostruku štetu, 10, 20, 30, pa 40%','Dupla Nova: drugi talas ima isti domet kao prvi i dolazi malo kasnije','Vule baca igračke 20% dalje','Kad imaš jednu polovinu evolucije, svaki izbor ima bar jednu karticu koja vodi ka njoj','Iznad kartica za izbor vidi se red svih moći koje imaš, sa njihovim nivoom. Pune sijaju i imaju crveni broj, a ljubičaste su evolucije','✨ Evolucije: kad su dve prave moći na nivou 3, posle pobeđenog bosa nudi se ljubičasta kartica. Najviše dve evolucije u jednoj partiji','Osam evolucija: Ledeno doba (Ledene grudve i Eksplozivne igračke), Električni tornado (Lisni vrtlog i Električna igračka), Raketna paljba (Igračka raketa i Više igračaka), T-Reksova čeljust (T-Reksov zub i Oštri zubići), Dijamantska groznica (Magnet i Detelina sreće), Haos u igraonici (Bumerang i Gumena loptica), Dupla Nova (Baterija i Super Nova), Ledeni talas (Mega talas i Ledene grudve)','Mala slika na kartici pokazuje koja moć zajedno sa onom koju već imaš pravi evoluciju','Dvanaest novih moći. Za igračke: Bumerang, Gumena loptica, Eksplozivne igračke, Oštri zubići, Električna igračka, Praćka i Fosil','Zaštita i sreća: Mehur od sapunice, Bodljikava pidžama, Lizalica, Školski ranac i Kockica sreće','Moći koje već imaš dolaze malo češće, pa je lakše stići do evolucije','Dok traje Mega talas, traka iznad Vuleta pokazuje koliko je još ostalo','Šest novih moći: Detelina sreće, T-Reksov zub, Ledene grudve, Lovac na bosseve, Igračka raketa i Baterija','🍀 Detelina sreće: 5, 10, 15, pa 20% šanse da pobeđeni dinosaurus ispusti još jedan dijamant','🦷 T-Reksov zub: 10, 20, 30, pa 40% šanse da igračka nanese dvostruku štetu','❄️ Ledene grudve: 5, 10, 15, pa 20% šanse da igračka zaledi dinosaurusa na 2 sekunde; boss i mini boss samo uspore na 1 sekundu','🏹 Lovac na bosseve: +10, 20, 30, pa 40% štete bossevima i mini bossevima (igračke, lišće, frizbi i raketa)','🚀 Igračka raketa: na 12, 10, 8, pa 6 sekundi sama nađe metu i eksplodira, šteta 5 svima u blizini; boss joj je uvek prva meta','🔋 Baterija: svaki pobeđeni dinosaurus puni Mega talas i Super Novu za 0,1, 0,2, pa 0,3 sekunde','Domet bacanja je upola manji: 215 umesto 430','Igračka staje na prvom dinosaurusu kog pogodi, i kad gađa bosa, i ne leti iza svoje mete','Korgi pomagač zamenjuje Dino drugara: baca crveni frizbi na najbližeg dinosaurusa (domet oko 420, šteta 2)','Frizbi se odbija na sledeće dinose; svaki nivo dodaje 2 mete: 1, 3, 5, pa 7','Postoji samo jedan Korgi, najviši nivo je 4']},
+ {c:'⚔️ Vule i moći',n:['Mega talas: Vule sada može da se kreće dok ga ispaljuje, malo sporije nego inače','Jedan prst pomera Vuleta, a drugi okreće talas: drži dugme talasa i vuci, ili vuci po desnoj strani ekrana. Na džojstiku talas okreće desna palica, a na računaru miš','Kad niko ne cilja, talas sam polako prati bosa ili najbližeg dinosaurusa','Izbačene moći: Svetleće patike, Vozić, Kora od banane, Zmaj, Plišani meda, Vodeni balon i Zlatni magnet, i evolucija Vatrene patike','Super patike: 20, 40, 60, pa 80% brže trčanje, sada sa četiri nivoa','Fosil je duplo jači: do 20, 40, 60, pa 80% veća šteta','T-Reksov zub: duplo veća šansa za dvostruku štetu, 10, 20, 30, pa 40%','Dupla Nova: drugi talas ima isti domet kao prvi i dolazi malo kasnije','Vule baca igračke 20% dalje','Kad imaš jednu polovinu evolucije, svaki izbor ima bar jednu karticu koja vodi ka njoj','Iznad kartica za izbor vidi se red svih moći koje imaš, sa njihovim nivoom. Pune sijaju i imaju crveni broj, a ljubičaste su evolucije','✨ Evolucije: kad su dve prave moći na nivou 3, posle pobeđenog bosa nudi se ljubičasta kartica. Najviše dve evolucije u jednoj partiji','Osam evolucija: Ledeno doba (Ledene grudve i Eksplozivne igračke), Električni tornado (Lisni vrtlog i Električna igračka), Raketna paljba (Igračka raketa i Više igračaka), T-Reksova čeljust (T-Reksov zub i Oštri zubići), Dijamantska groznica (Magnet i Detelina sreće), Haos u igraonici (Bumerang i Gumena loptica), Dupla Nova (Baterija i Super Nova), Ledeni talas (Mega talas i Ledene grudve)','Mala slika na kartici pokazuje koja moć zajedno sa onom koju već imaš pravi evoluciju','Dvanaest novih moći. Za igračke: Bumerang, Gumena loptica, Eksplozivne igračke, Oštri zubići, Električna igračka, Praćka i Fosil','Zaštita i sreća: Mehur od sapunice, Bodljikava pidžama, Lizalica, Školski ranac i Kockica sreće','Moći koje već imaš dolaze malo češće, pa je lakše stići do evolucije','Dok traje Mega talas, traka iznad Vuleta pokazuje koliko je još ostalo','Šest novih moći: Detelina sreće, T-Reksov zub, Ledene grudve, Lovac na bosseve, Igračka raketa i Baterija','🍀 Detelina sreće: 5, 10, 15, pa 20% šanse da pobeđeni dinosaurus ispusti još jedan dijamant','🦷 T-Reksov zub: 10, 20, 30, pa 40% šanse da igračka nanese dvostruku štetu','❄️ Ledene grudve: 5, 10, 15, pa 20% šanse da igračka zaledi dinosaurusa na 2 sekunde; boss i mini boss samo uspore na 1 sekundu','🏹 Lovac na bosseve: +10, 20, 30, pa 40% štete bossevima i mini bossevima (igračke, lišće, frizbi i raketa)','🚀 Igračka raketa: na 12, 10, 8, pa 6 sekundi sama nađe metu i eksplodira, šteta 5 svima u blizini; boss joj je uvek prva meta','🔋 Baterija: svaki pobeđeni dinosaurus puni Mega talas i Super Novu za 0,1, 0,2, pa 0,3 sekunde','Domet bacanja je upola manji: 215 umesto 430','Igračka staje na prvom dinosaurusu kog pogodi, i kad gađa bosa, i ne leti iza svoje mete','Korgi pomagač zamenjuje Dino drugara: baca crveni frizbi na najbližeg dinosaurusa (domet oko 420, šteta 2)','Frizbi se odbija na sledeće dinose; svaki nivo dodaje 2 mete: 1, 3, 5, pa 7','Postoji samo jedan Korgi, najviši nivo je 4']},
  {c:'💀 Hardcore režim',n:['Novi bosovi su u hardcore igri jači: lokve se šire, vulkane spaja vatra, jaja su u tri boje, Brzonja skače tri puta, igračke se vraćaju od Bodljanovog štita, a iz rupa niču kameni stubovi','Mehur od sapunice i Lizalica ne postoje u hardcore igri, a Bodljikava pidžama tamo bode čim dinosaurus priđe, najviše jednom u 8 sekundi','Novi događaj samo za hardcore, Talas slepih miševa: red slepih miševa preleti ceo ekran, a zatim još jedan, ukršten sa prvim. Ne mogu da se povrede, pa Vule mora da se provuče između njih. Crvene strelice pokazuju kuda će proleteti','Hardcore igra ima svoju muziku','Uključuje se lobanjom u donjem levom uglu menija, a dugme za igru tada pita „Jesi li siguran?“','Vule ima samo jedno srce i nema moći Dodatno srce','Moći su duplo skuplje','Bosovi imaju duplo više života','Mega talas se puni 60 sekundi, a svaki nivo skraćuje za 4. Ceo talas skida 50% zdravlja bosa','Super Nova se puni 30 sekundi, a svaki nivo skraćuje za 3. I dalje ošamuti bosa, ali ne skuplja dijamante','Svaki boss ima nov napad: Šiljko dva talasa šiljaka, Kamenko kotrljanje sa odbijanjem o ogradu, Veliki Tup prsten sa jednim prolazom, Nebeska Kraljica obrušavanje sa neba, Kapetan Rogovi tri zaleta zaredom, a T-Reks Kralj riku od koje padaju stene','Bes: na pola života boss pocrveni i napada oko 30% češće','Svaki nov napad se najavi: crvena staza ili krug pokazuje opasnost, a zeleni prolaz siguran put','Ima svoju rang listu']},
  {c:'🎲 Događaji',n:['Spasi bebu dinosaurusa: kad joj Vule priđe, uplakana beba krene za njim. Za 30 sekundi treba da je odvede do mame, a dinosaurusi pokušavaju da je uhvate. Beba ima tri srca, a nagrada je izbor jedne od tri moći','Zlatni dinosaurus: beži od Vuleta i krije se među ostalim dinosaurusima. Svaki pogodak izbaci dva dijamanta, a kad padne ostavi još 25. Nestaje posle 20 sekundi','Zlatni dinosaurus je sporiji, duže se odmara i pada posle manje pogodaka: 10 posle prvog bosa, i 2 više posle svakog sledećeg','Četiri nova događaja: Meteorska kiša, Gusta magla, Drevno svetilište i Izgubljena kutija igračaka','Meteorska kiša: 10 sekundi padaju meteoriti na mesta označena crvenim krugom. Pogađaju i Vuleta i dinosauruse','Gusta magla: 20 sekundi se vidi samo prostor oko Vuleta, a dinosaurusi izranjaju iz magle','Drevno svetilište: ako Vule ostane u krugu 8 sekundi, dobija nasumičnu moć. Dok stoji u njemu dolazi više dinosaurusa, a kad izađe vreme se polako vraća','Izgubljena kutija igračaka: otvara se posle 12 pogodaka i daje nasumičnu moć i 15 dijamanata','Događaji dolaze mnogo češće, sa kratkom pauzom od oko 9 sekundi između njih','Stampedo: jedan veliki i dva mala Centrosaurusa protrče preko ekrana u trouglu. Najave ih poruka i crvena strelica','Stampedo ne može da se povredi ni zaustavi: Vuletu uzima jedno srce, a male dinose zgazi','Dino jaje: stoji u blizini 36 sekundi, puca u tri koraka i iz njega izleti 26 dijamanata. Razbijaju ga igračke, Mega talas i Super Nova','Swarm: gomila malih brzih dinosaurusa stvori se daleko i juri Vuleta. Dovoljan je po jedan pogodak, a crvena strelica pokazuje odakle dolaze','Mini boss: jedan od tri, Spinosaurus, Carnotaurus ili Styracosaurus, malo veći od ostalih. Treba mu 15 udaraca (30 u hardcore režimu) i ostavlja 5 velikih dijamanata','Dolaze u nasumično vreme između bosova, a nijedan se ne ponavlja dok ne prođu svi']},
  {c:'🏁 Tok igre i poeni',n:['Pada 30% više dijamanata','Deset novih bosova. U svakoj partiji ih dolazi deset: devet nasumičnih od petnaest, a T-Reks Kralj uvek poslednji','Slabiji bosovi uglavnom dolaze ranije, a jači kasnije, ali je redosled svaki put drugačiji','Otrović pljuje otrovne kugle, Ledeni Zmaj duva led koji usporava, Vulkan pravi vulkane, Kralj Jaja leže jaja, Brzonja nestane i skoči na Vuleta','Bodljan ima štit od kog se igračke odbijaju, Čeljust iz dubine izranja iz jezera, Besni Rog se vrti, Dugovrati zamahuje vratom, a Kopač kopa rupe','Pauza između bosova je kraća, pa partija i sa deset bosova traje oko 10 i po minuta','T-Reks Kralj u običnoj igri ima više zdravlja: 320','Četiri nova, tvrđa dinosaurusa koji dolaze povremeno, jedan po jedan','Posle 2 pobeđena bosa: Therizinosaurus i Oviraptor, treba im po 5 udaraca','Posle 4 pobeđena bosa: Stegosaurus i Pachycephalosaurus, treba im po 10 udaraca','Ostavljaju vrednije dijamante, a Mega talas i Super Nova ih pobede odmah','Prvi bos dolazi posle 1 minut i 10 sekundi, a sledeći oko 45 sekundi posle pobede','Dinosaurusa je mnogo više, a moći se dobijaju brže, pa ih se do T-Reksa skupi oko 50 (u hardcore režimu oko 30)','Kad se izgube sva srca, igra je gotova','Poeni: dinosaurus 10, boss 1.000. Vide se u igri gore levo','Brojač pobeđenih dinosaurusa je u donjem levom uglu']},
@@ -1199,7 +1227,7 @@ const PATCHES=[
  {v:'3.4',n:['Dodat meni ⚙ Verzije: igra se može ažurirati i birati verzija direktno na TV-u preko interneta']},
 ];
 const NEWS_EN=[
- {c:'⚔️ Vule and his powers',n:['Removed powers: Glowing Shoes, Toy Train, Banana Peel, Kite, Teddy Bear, Water Balloon and Golden Magnet, and the evolution Fire Shoes','Super Shoes: 20, 40, 60, then 80% faster running, now with four levels','Fossil is twice as strong: up to 20, 40, 60, then 80% more damage','T-Rex Tooth: twice the chance of double damage, 10, 20, 30, then 40%','Double Nova: the second wave reaches as far as the first and comes a little later','Vule throws toys 20% further','When you have one half of an evolution, every choice holds at least one card that leads to it','Above the cards you see a row of all the powers you have, with their level. Full ones glow and have a red number, purple ones are evolutions','✨ Evolutions: when two matching powers reach level 3, a purple card is offered after a beaten boss. Two evolutions in one game at most','Eight evolutions: Ice Age (Snowballs and Exploding Toys), Electric Tornado (Leaf Spinner and Electric Toy), Rocket Barrage (Toy Rocket and More Toys), T-Rex Jaw (T-Rex Tooth and Sharp Teeth), Gem Fever (Gem Magnet and Lucky Clover), Playroom Chaos (Boomerang and Rubber Ball), Double Nova (Battery and Super Nova), Ice Wave (Mega Wave and Snowballs)','A small picture on a card shows which power makes an evolution together with one you already have','Twelve new powers. For the toys: Boomerang, Rubber Ball, Exploding Toys, Sharp Teeth, Electric Toy, Slingshot and Fossil','Protection and luck: Soap Bubble, Spiky Pajamas, Lollipop, School Bag and Lucky Dice','Powers you already have come a little more often, so an evolution is easier to reach','While the Mega Wave lasts, a bar above Vule shows how much of it is left','Six new powers: Lucky Clover, T-Rex Tooth, Snowballs, Boss Hunter, Toy Rocket and Battery','🍀 Lucky Clover: 5, 10, 15, then 20% chance that a beaten dinosaur drops one more gem','🦷 T-Rex Tooth: 10, 20, 30, then 40% chance that a toy does double damage','❄️ Snowballs: 5, 10, 15, then 20% chance that a toy freezes a dinosaur for 2 seconds; bosses and mini bosses only slow down for 1 second','🏹 Boss Hunter: +10, 20, 30, then 40% damage to bosses and mini bosses (toys, leaves, frisbee and rocket)','🚀 Toy Rocket: every 12, 10, 8, then 6 seconds it finds a target and blows up, 5 damage to everyone near; a boss is always its first target','🔋 Battery: every beaten dinosaur charges Mega Wave and Super Nova by 0.1, 0.2, then 0.3 seconds','The throwing range is half as long: 215 instead of 430','A toy stops at the first dinosaur it hits, bosses included, and does not fly past its target','The Corgi Helper replaces the Dino Buddy: it throws a red frisbee at the nearest dinosaur (range about 420, damage 2)','The frisbee bounces on to more dinosaurs; every level adds 2 targets: 1, 3, 5, then 7','There is only one Corgi, the highest level is 4']},
+ {c:'⚔️ Vule and his powers',n:['Mega Wave: Vule can now run while he fires it, a little slower than usual','One finger moves Vule and the other turns the wave: hold the wave button and drag, or drag on the right side of the screen. On a joystick the right stick turns the wave, on a computer the mouse','When nobody is aiming, the wave slowly follows the boss or the nearest dinosaur by itself','Removed powers: Glowing Shoes, Toy Train, Banana Peel, Kite, Teddy Bear, Water Balloon and Golden Magnet, and the evolution Fire Shoes','Super Shoes: 20, 40, 60, then 80% faster running, now with four levels','Fossil is twice as strong: up to 20, 40, 60, then 80% more damage','T-Rex Tooth: twice the chance of double damage, 10, 20, 30, then 40%','Double Nova: the second wave reaches as far as the first and comes a little later','Vule throws toys 20% further','When you have one half of an evolution, every choice holds at least one card that leads to it','Above the cards you see a row of all the powers you have, with their level. Full ones glow and have a red number, purple ones are evolutions','✨ Evolutions: when two matching powers reach level 3, a purple card is offered after a beaten boss. Two evolutions in one game at most','Eight evolutions: Ice Age (Snowballs and Exploding Toys), Electric Tornado (Leaf Spinner and Electric Toy), Rocket Barrage (Toy Rocket and More Toys), T-Rex Jaw (T-Rex Tooth and Sharp Teeth), Gem Fever (Gem Magnet and Lucky Clover), Playroom Chaos (Boomerang and Rubber Ball), Double Nova (Battery and Super Nova), Ice Wave (Mega Wave and Snowballs)','A small picture on a card shows which power makes an evolution together with one you already have','Twelve new powers. For the toys: Boomerang, Rubber Ball, Exploding Toys, Sharp Teeth, Electric Toy, Slingshot and Fossil','Protection and luck: Soap Bubble, Spiky Pajamas, Lollipop, School Bag and Lucky Dice','Powers you already have come a little more often, so an evolution is easier to reach','While the Mega Wave lasts, a bar above Vule shows how much of it is left','Six new powers: Lucky Clover, T-Rex Tooth, Snowballs, Boss Hunter, Toy Rocket and Battery','🍀 Lucky Clover: 5, 10, 15, then 20% chance that a beaten dinosaur drops one more gem','🦷 T-Rex Tooth: 10, 20, 30, then 40% chance that a toy does double damage','❄️ Snowballs: 5, 10, 15, then 20% chance that a toy freezes a dinosaur for 2 seconds; bosses and mini bosses only slow down for 1 second','🏹 Boss Hunter: +10, 20, 30, then 40% damage to bosses and mini bosses (toys, leaves, frisbee and rocket)','🚀 Toy Rocket: every 12, 10, 8, then 6 seconds it finds a target and blows up, 5 damage to everyone near; a boss is always its first target','🔋 Battery: every beaten dinosaur charges Mega Wave and Super Nova by 0.1, 0.2, then 0.3 seconds','The throwing range is half as long: 215 instead of 430','A toy stops at the first dinosaur it hits, bosses included, and does not fly past its target','The Corgi Helper replaces the Dino Buddy: it throws a red frisbee at the nearest dinosaur (range about 420, damage 2)','The frisbee bounces on to more dinosaurs; every level adds 2 targets: 1, 3, 5, then 7','There is only one Corgi, the highest level is 4']},
  {c:'💀 Hardcore mode',n:['The new bosses are stronger in the hardcore game: puddles spread, fire joins the volcanoes, eggs come in three colours, Speedy jumps three times, toys fly back from the shield of Prickles, and stone pillars grow out of the holes','Soap Bubble and Lollipop do not exist in the hardcore game, and there the Spiky Pajamas sting as soon as a dinosaur comes near, once in 8 seconds at most','New event only for hardcore, Bat waves: a row of bats flies right across the screen, then another one crosswise to the first. They cannot be hurt, so Vule has to slip between them. Red arrows show where they will fly','The hardcore game has its own music','The skull at the bottom left of the menu turns it on, and the play button then asks “Are you sure?”','Vule has only one heart and cannot get Extra Heart','Powers cost twice as much','Bosses have twice as much health','Mega Wave needs 60 seconds to charge, 4 less with every level. A full wave takes 50% of a boss\'s health','Super Nova needs 30 seconds to charge, 3 less with every level. It still stuns bosses, but does not collect gems','Every boss has a new attack: Spike two rings of spikes, Rocky a roll that bounces off the fence, Big Stomp a ring with a single gap, Sky Queen a dive from the sky, Captain Horns three charges in a row, and T-Rex King a roar that makes rocks fall','Rage: at half health a boss turns red and attacks about 30% more often','Every new attack is announced: a red lane or circle shows the danger, green shows the safe way','It has its own high score list']},
  {c:'🎲 Events',n:['Save the baby dinosaur: when Vule comes near, the crying baby follows him. He has 30 seconds to take it to its mother while the dinosaurs try to catch it. The baby has three hearts, and the reward is a choice of three powers','Golden dinosaur: runs away from Vule and hides among the other dinosaurs. Every hit throws out two gems, and when he falls he leaves 25 more. He is gone after 20 seconds','The golden dinosaur is slower, rests longer and falls after fewer hits: 10 after the first boss, and 2 more after every next one','Four new events: Meteor shower, Thick fog, Ancient shrine and Lost toy chest','Meteor shower: for 10 seconds meteors fall on spots marked with a red circle. They hit both Vule and the dinosaurs','Thick fog: for 20 seconds you only see what is close to Vule, and dinosaurs step out of the fog','Ancient shrine: if Vule stays in the circle for 8 seconds he gets a random power. More dinosaurs come while he stands there, and the time slowly runs back when he leaves','Lost toy chest: opens after 12 hits and gives a random power and 15 gems','Events come much more often, with a short break of about 9 seconds between them','Stampede: one big and two small Centrosaurus run across the screen in a triangle. A message and a red arrow announce them','A stampede cannot be hurt or stopped: it takes one heart from Vule and flattens small dinosaurs','Dino egg: lies near by for 36 seconds, cracks in three steps and 26 gems fly out. Toys, Mega Wave and Super Nova break it','Swarm: a crowd of small quick dinosaurs appears far away and runs after Vule. One hit is enough for each, and a red arrow shows where they come from','Mini boss: one of three, Spinosaurus, Carnotaurus or Styracosaurus, a little bigger than the others. Takes 15 hits (30 in hardcore) and drops 5 big gems','They come at random times between bosses, and none repeats until all have been played']},
  {c:'🏁 Game flow and points',n:['30% more gems drop','Ten new bosses. Ten of them come in every game: nine random ones out of fifteen, and the T-Rex King always last','Weaker bosses mostly come earlier and stronger ones later, but the order is different every time','Venomo spits poison balls, Ice Dragon blows ice that slows, Volcano makes volcanoes, Egg King lays eggs, Speedy vanishes and jumps at Vule','Prickles has a shield that toys bounce off, Deep Jaw comes out of a pond, Raging Horn spins, Longneck swings his neck, and Digger digs holes','The rest between bosses is shorter, so a game with ten bosses still takes about 10 and a half minutes','T-Rex King has more health in the normal game: 320','Four new, tougher dinosaurs that come now and then, one by one','After 2 beaten bosses: Therizinosaurus and Oviraptor, they take 5 hits','After 4 beaten bosses: Stegosaurus and Pachycephalosaurus, they take 10 hits','They drop more valuable gems, and Mega Wave and Super Nova beat them at once','The first boss comes after 1 minute 10 seconds, the next about 45 seconds after each win','There are many more dinosaurs and powers come faster, about 50 of them before the T-Rex (about 30 in hardcore)','When all hearts are gone, the game is over','Points: dinosaur 10, boss 1,000. They are shown at the top left','The number of beaten dinosaurs is at the bottom left']},
@@ -2239,13 +2267,12 @@ function update(dt){
   const m=Math.hypot(mx,my);
   if(m>1){mx/=m;my/=m}
   const sp=DESIGN.heroSpeed*(1+P('shoes')*.2)*(G.chill>0?NBC.slow:1);
-  const aimX=mx,aimY=my;
-  if(G.beam||G.nova){mx=0;my=0}
-  G.x+=mx*sp*dt;G.y+=my*sp*dt;clampArena(G,40);
-  G.moving=!G.beam&&!G.nova&&m>.1;G.running=m>.75;      // a gentle push walks, a full push runs
+  if(G.nova){mx=0;my=0}
+  const bs1=G.beam?BEAM_SPEED:1;G.x+=mx*sp*bs1*dt;G.y+=my*sp*bs1*dt;clampArena(G,40);
+  G.moving=!G.nova&&m>.1;G.running=m>.75&&!G.beam;G.mvx=mx;      // a gentle push walks, a full push runs
 G.walk=G.moving?G.walk+dt*(G.running?12:8)*(1+P('shoes')*.2):0;
   if(Math.abs(mx)>.15)G.face=mx<0?-1:1;
-  stepBeam(dt,aimX,aimY);stepNova(dt);
+  stepBeam(dt);stepNova(dt);
 
   G.spawnIn-=dt;
   if(G.winAt)G.spawnIn=1;
@@ -2542,7 +2569,7 @@ function draw(){
         else if(rr){name='ability';frame=Math.min(7,rr.t/rr.dur*8|0);face=rr.face}
         else if(th){name='throw';frame=Math.min(th.to-1,th.from+(th.t/th.dur*(th.to-th.from)|0));face=th.face}
         else if(G.moving){name=G.running?'run':'walk';frame=G.walk|0}
-        const A=ANIM[name];
+        const A=ANIM[name], legs=G.beam&&G.moving?ANIM.walk:null;
         // a soft gold ring so the green dino suit stands out from the green jungle
         ctx.fillStyle='rgba(255,236,120,.30)';ctx.strokeStyle='rgba(255,226,90,.85)';ctx.lineWidth=3;
         ctx.beginPath();ctx.ellipse(G.x,G.y+46,36,13,0,0,6.29);ctx.fill();ctx.stroke();
@@ -2551,7 +2578,13 @@ function draw(){
         ctx.imageSmoothingEnabled=true;
         if(A.img.complete&&A.img.width){
           const fw=A.img.width/A.n, h=A.img.height;
+          if(legs){                                                  // while he runs with the wave: the legs of the walk under the arms of the cast
+            const L=legs,lw=L.img.width/L.n,lh=L.img.height,back=(G.mvx||0)*face<-.1,f=(G.walk|0)%L.n;
+            ctx.save();ctx.beginPath();ctx.rect(-90,-BEAM_WAIST,180,BEAM_WAIST+10);ctx.clip();dI(L.img,(back?L.n-1-f:f)*lw,0,lw,lh,-L.ax*L.s,-lh*L.s,lw*L.s,lh*L.s);ctx.restore();
+            ctx.save();ctx.beginPath();ctx.rect(-90,-170,180,170-BEAM_WAIST+1);ctx.clip();ctx.translate(0,(f%4<2?0:-1.5));
+          }
           dI(A.img,(frame%A.n)*fw,0,fw,h,-A.ax*A.s,-h*A.s,fw*A.s,h*A.s);
+          if(legs)ctx.restore();
         }
         ctx.restore();ctx.imageSmoothingEnabled=false;
       }
@@ -2585,6 +2618,10 @@ function draw(){
   ctx.restore();
   if(!G||state==='menu')return;
   drawFog();drawBabyHud();
+  if(aim&&G.beam){                                                  // the aiming finger: a blue ring with an arrow
+    const a=aim.a??G.beam.ang,c=Math.cos(a),n=Math.sin(a);ctx.lineWidth=4;ctx.strokeStyle='rgba(120,230,255,.75)';ctx.beginPath();ctx.arc(aim.x,aim.y,60,0,6.29);ctx.stroke();
+    ctx.fillStyle='rgba(120,230,255,.9)';ctx.beginPath();ctx.moveTo(aim.x+c*92,aim.y+n*92);ctx.lineTo(aim.x+c*70-n*13,aim.y+n*70+c*13);ctx.lineTo(aim.x+c*70+n*13,aim.y+n*70-c*13);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.arc(aim.x+aim.dx,aim.y+aim.dy,22,0,6.29);ctx.fill()}
   if(stick){ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.arc(stick.x,stick.y,50,0,6.29);ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(stick.x+stick.dx*50,stick.y+stick.dy*50,22,0,6.29);ctx.fill()}
   hud();
@@ -2701,7 +2738,7 @@ waitForAssets(f=>{const v=LD_BASE+(1-LD_BASE)*f;$('ldFill').style.width=(v*100).
   setTimeout(()=>{$('loader').classList.add('done');setTimeout(()=>$('loader').remove(),500);go();if(DB_ON){loadTop(false).catch(()=>{});loadTop(true).catch(()=>{})}},150);
 });
 
-Object.assign(window,{padMove,padButton,padBack,appPause});
+Object.assign(window,{padMove,padAim,padButton,padBack,appPause});
 const pb=document.getElementById('playBtn');pb.disabled=false;hardLabel();
 })();
 </script>

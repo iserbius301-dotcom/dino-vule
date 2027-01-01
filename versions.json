@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "id": "4.49",
+      "name": "Mega talas u pokretu",
+      "date": "2027-01-01",
+      "file": "v4.49.html",
+      "size": 27588672,
+      "notes": "Vule se kreće dok ispaljuje, drugi prst okreće talas",
+      "name_en": "Mega Wave on the run",
+      "notes_en": "Vule moves while he fires, a second finger turns the wave"
+    },
+    {
       "id": "4.48",
       "name": "iPhone i iPad",
       "date": "2027-01-01",
@@ -271,5 +281,5 @@
       "notes": "Podloga se nastavlja ispod i iza kamene ograde"
     }
   ],
-  "latest": "4.48"
+  "latest": "4.49"
 }
